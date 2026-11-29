@@ -1,18 +1,25 @@
 # Forside A/B — hvad vi kan måle
 
-To versioner af forsiden ligger på hver sin URL:
+To versioner af forsiden ligger på hver sin URL. Fra denne runde er det
+**overskriften**, der testes (teksten står i `frontHooks` i `src/content/pageCopy.ts`):
 
-| Version | URL           | Rådgiverens note ved den markerede linje                                    |
-| ------- | ------------- | --------------------------------------------------------------------------- |
-| A       | `/`           | "Kan du betale 8.000 kr. i morgen? Hvis ikke, er forsikringen billig det forkerte sted." |
-| B       | `/forside-b`  | "En dækket skade koster 20.000 kr. I dette eksempel betaler du selv 8.000 kr." |
+| Version | URL           | Overskrift |
+| ------- | ------------- | ---------- |
+| A       | `/`           | "Du kender prisen på dine forsikringer. Kender du regningen, når noget sker?" |
+| B       | `/forside-b`  | "Hvad betaler du for – og hvad står du selv med?" |
 
-Alt andet er identisk: samme overskrift, samme to døre (firma og privat),
-samme markerede linjer, samme tre indgange. Kun noten i den private dør
-skifter; erhvervsdørens note er ens i begge versioner (fra `b54628b`).
+Alt andet er identisk: samme policeudsnit, samme tre sætninger, samme to
+indgange til `/privat` og `/erhverv`. Den tidligere test af rådgivernoten
+ligger i historikken (før denne runde).
 
 `/forside-b` er `noindex` og står i `robots.txt`, så den ikke konkurrerer med
 forsiden i søgeresultaterne.
+
+**Bemærk:** Forsiden fører nu til en landingsside, ikke direkte ind i
+funnelen. "Trin 2" er derfor to klik væk. Den mest direkte måling af
+overskriften er klik på indgangene (`cta_click`, `cta_location = "hero_starter"`)
+pr. `hero_variant`. `lead_flow_started` og leads kan stadig fordeles på
+version via first-touch `landing_page`.
 
 ## Kan den eksisterende tracking skelne A fra B?
 

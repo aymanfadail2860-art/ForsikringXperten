@@ -84,34 +84,31 @@ test.describe("forsikringstjek", () => {
     expect(payload.website).toBe("");
   });
 
-  test("the front page asks step one and carries the answer into the funnel", async ({
-    page,
-  }) => {
+  test("privat: front page → landing page → funnel on step two", async ({ page }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
     await page.goto("/");
     await acceptCookies(page);
 
-    // Step one is answered by choosing a door on the front page.
-    await expect(page.getByRole("heading", { name: "Til mig og familien" })).toBeVisible();
+    // The segment is chosen once, on the front page…
+    await page.getByRole("main").getByRole("link", { name: /^Privat/ }).click();
+    await expect(page).toHaveURL(/\/privat$/);
 
-    // The hero door, the comparison and the segment panel can carry the same
-    // label by design, so the hero one is addressed by position.
-    await page.getByRole("link", { name: /Sammenlign mine forsikringer/ }).first().click();
-
-    // …and the funnel opens on step two, not back at the start.
+    // …and the landing page carries it into the funnel.
+    await page.getByRole("link", { name: "Få gennemgået mine forsikringer" }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=privat/);
     await expect(page.getByText("Trin 2 af 5")).toBeVisible();
     await expect(page.getByRole("heading", { name: /Hvilke forsikringer/ })).toBeVisible();
   });
 
-  test("the business entry lands in the business flow", async ({ page }) => {
+  test("erhverv: front page → landing page → business flow", async ({ page }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
     await page.goto("/");
     await acceptCookies(page);
 
-    // The hero entry and the segment panel now carry the same label by
-    // design, so the hero one is addressed by position.
-    await page.getByRole("link", { name: /Få et modbud til mit firma/ }).first().click();
+    await page.getByRole("main").getByRole("link", { name: /^Erhverv/ }).click();
+    await expect(page).toHaveURL(/\/erhverv$/);
+
+    await page.getByRole("link", { name: "Få et modbud til mit firma" }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=erhverv/);
     await expect(
       page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" }),
@@ -122,10 +119,10 @@ test.describe("forsikringstjek", () => {
     page,
   }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
-    await page.goto("/");
+    await page.goto("/erhverv");
     await acceptCookies(page);
 
-    await page.getByRole("link", { name: /Jeg har fået et tilbud/ }).click();
+    await page.getByRole("link", { name: "Få det set efter, før du skriver under" }).click();
     await expect(page).toHaveURL(/intent=tilbud/);
     await expect(
       page.getByRole("heading", { level: 1, name: /tilbuddet set efter/i }),

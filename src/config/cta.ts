@@ -55,7 +55,7 @@ export const ctaTrustLine =
  */
 export const segmentCta = {
   private: {
-    label: "Sammenlign mine forsikringer",
+    label: "Få gennemgået mine forsikringer",
     href: `${LEAD_FLOW_PATH}?type=privat`,
   },
   business: {
@@ -78,3 +78,19 @@ export const offerReviewCta = {
   shortLabel: "Få et tilbud vurderet",
   href: `${LEAD_FLOW_PATH}?intent=tilbud`,
 } as const;
+
+/**
+ * The primary action for a given page. On a segment landing page it carries
+ * the segment, so the header button and the sticky bar never send someone
+ * who has already chosen Privat or Erhverv back to "what do you want
+ * reviewed?". Everywhere else it is the general forsikringstjek.
+ */
+export function ctaForPath(pathname: string): { label: string; shortLabel: string; href: string } {
+  if (pathname === "/privat") {
+    return { label: segmentCta.private.label, shortLabel: segmentCta.private.label, href: segmentCta.private.href };
+  }
+  if (pathname === "/erhverv") {
+    return { label: segmentCta.business.label, shortLabel: segmentCta.business.label, href: segmentCta.business.href };
+  }
+  return { label: primaryCta.label, shortLabel: primaryCta.shortLabel, href: primaryCta.href };
+}

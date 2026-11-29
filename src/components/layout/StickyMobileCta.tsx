@@ -3,12 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { primaryCta } from "@/config/cta";
+import { ctaForPath } from "@/config/cta";
 import { useConsent } from "@/lib/analytics/useConsent";
 import { trackCtaClick } from "@/lib/analytics/track";
 
 /** Routes where a sticky CTA would compete with the page's own primary action. */
 const HIDDEN_ON = ["/forsikringstjek", "/book", "/admin"];
+
+/**
+ * The front page is one screen and a footer, and its job is the choice
+ * between Privat and Erhverv. A bar offering a third, unsegmented way in
+ * would undo that choice, so it never appears there.
+ */
+const HIDDEN_EXACT = ["/", "/forside-b"];
 
 /**
  * Mobile sticky CTA.
@@ -78,7 +85,10 @@ export function StickyMobileCta() {
   }, [pathname]);
 
   if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  if (HIDDEN_EXACT.includes(pathname)) return null;
   if (!scrolledPastHero || !consentDecided) return null;
+
+  const cta = ctaForPath(pathname);
 
   return (
     <div
@@ -97,12 +107,12 @@ export function StickyMobileCta() {
       }`}
     >
       <Link
-        href={primaryCta.href}
+        href={cta.href}
         tabIndex={yielding ? -1 : undefined}
-        onClick={() => trackCtaClick("sticky_mobile", primaryCta.shortLabel, primaryCta.href)}
+        onClick={() => trackCtaClick("sticky_mobile", cta.shortLabel, cta.href)}
         className="flex w-full items-center justify-center rounded-lg bg-accent-600 px-5 py-3.5 text-body font-semibold text-white shadow-sm"
       >
-        {primaryCta.shortLabel}
+        {cta.shortLabel}
       </Link>
     </div>
   );

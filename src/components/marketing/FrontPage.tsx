@@ -1,49 +1,56 @@
-import { Hero } from "./Hero";
-import { CompareSection } from "./CompareSection";
-import { SegmentSplit } from "./SegmentSplit";
-import { ProcessSection } from "./ProcessSection";
-import { CategoryGrid } from "./CategoryGrid";
-import { CasesTeaser } from "./CasesTeaser";
-import { FaqSection } from "./FaqSection";
-import { CtaBand } from "./CtaBand";
-import { homepageFaq } from "@/content/faq";
-import type { HeroVariant } from "@/content/policyExamples";
+import { Container } from "@/components/ui/Layout";
+import { PolicySlip } from "./PolicySlip";
+import { SegmentEntry } from "./FunnelLinks";
+import { frontCopy, frontHooks, type FrontVariant } from "@/content/pageCopy";
 
 /**
- * The front page, shared by both hero variants.
+ * The front page: one short story and two ways on.
  *
- * Only the advisor's note in the hero differs between A and B. Everything
- * else — headline, excerpt, buttons, every section below — is literally the
- * same component tree, so a difference in behaviour between the two URLs can
- * only come from the note.
+ * A question the reader already has (the headline), the same question shown
+ * as two lines of a policy (the slip), three sentences on what we do about
+ * it, and the choice between Privat and Erhverv. Then the footer. Everything
+ * the earlier front page explained in sections now lives on the landing page
+ * of the segment it belongs to.
  *
- * Order, chosen for a phone arriving from an ad:
- *
- *   1  Hero            two doors   firm / family, each with its marked line
- *   2  CompareSection  grey        the first scroll: two agreements, one line
- *                                  apart, switchable between firm and family
- *   3  ProcessSection  white       what happens after the tap — a person calls
- *   4  SegmentSplit    navy        "is this me?" for those still deciding
- *   5  CategoryGrid    grey        the areas, as navigation
- *   6  Cases           —           renders nothing until a real case exists
- *   7  Faq             white       objections
- *   8  CtaBand         navy        ask
- *
- * The trust strip that sat under the old hero is folded into the hero's
- * closing line: three facts a phone user read in two seconds were pushing
- * the comparison a whole screen further away.
+ * "/" and "/forside-b" differ only in the headline — see `frontHooks`.
  */
-export function FrontPage({ variant = "a" }: { variant?: HeroVariant }) {
+export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
   return (
-    <>
-      <Hero variant={variant} />
-      <CompareSection />
-      <ProcessSection />
-      <SegmentSplit />
-      <CategoryGrid />
-      <CasesTeaser />
-      <FaqSection items={homepageFaq} context="homepage" />
-      <CtaBand />
-    </>
+    <section className="bg-surface">
+      <Container width="content" className="pb-12 pt-5 sm:pb-20 sm:pt-14 lg:pt-20">
+        {/* Phone order: question, slip, story. From lg the slip takes its
+            own column beside the question and the story. */}
+        <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
+          <h1 className="max-w-[20ch] text-[1.8125rem] font-extrabold leading-[1.06] tracking-[-0.032em] text-ink-900 hyphens-manual sm:text-[2.75rem] lg:col-start-1 lg:row-start-1 lg:text-[3.25rem]">
+            {frontHooks[variant]}
+          </h1>
+          <PolicySlip
+            slip={frontCopy.slip}
+            drawMark
+            className="mt-4 sm:mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0"
+          />
+          <div className="mt-4 max-w-[38rem] space-y-2.5 text-body text-ink-700 sm:mt-8 sm:space-y-3 sm:text-body-lg lg:col-start-1 lg:row-start-2">
+            {frontCopy.story.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </div>
+
+        <h2 className="mt-6 text-body-lg font-bold text-ink-900 sm:mt-12">
+          {frontCopy.choiceHeading}
+        </h2>
+        <div className="mt-2.5 grid gap-2.5 sm:mt-3 sm:grid-cols-2 sm:gap-4">
+          {frontCopy.entries.map((entry) => (
+            <SegmentEntry
+              key={entry.key}
+              label={entry.label}
+              detail={entry.detail}
+              href={entry.href}
+              tone={entry.key === "erhverv" ? "dark" : "light"}
+            />
+          ))}
+        </div>
+      </Container>
+    </section>
   );
 }

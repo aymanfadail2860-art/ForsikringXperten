@@ -10,24 +10,10 @@ export type NavItem = NavLink & { children?: NavLink[] };
  * until the content volume demands it.
  */
 export const mainNav: NavItem[] = [
-  {
-    label: "Privat",
-    href: "/privat",
-    children: privateProducts.map((p) => ({
-      label: p.title,
-      href: `/privat/${p.slug}`,
-      description: p.name,
-    })),
-  },
-  {
-    label: "Erhverv",
-    href: "/erhverv",
-    children: businessProducts.map((p) => ({
-      label: p.title,
-      href: `/erhverv/${p.slug}`,
-      description: p.name,
-    })),
-  },
+  // Plain links: the visitor chooses a segment once, and lands on the page
+  // that tells that segment's story. Product pages stay in the footer.
+  { label: "Privat", href: "/privat" },
+  { label: "Erhverv", href: "/erhverv" },
   {
     label: "Brancher",
     href: "/brancher",

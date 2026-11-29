@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { FrontPage } from "@/components/marketing/FrontPage";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { frontCopy } from "@/content/pageCopy";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Forsikringxperten — få læst din police igennem",
-  description:
-    "Der står noget i din police, du aldrig har læst. En rådgiver gennemgår dine forsikringer og fortæller dig på dansk, hvad der står — og hvad der ikke gør. Privat og erhverv.",
+  title: frontCopy.meta.title,
+  description: frontCopy.meta.description,
   path: "/",
 });
 

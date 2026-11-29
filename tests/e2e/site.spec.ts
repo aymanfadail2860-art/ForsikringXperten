@@ -75,6 +75,25 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(/\/forsikringstjek/);
   });
 
+  test("Privat and Erhverv are plain links in the top bar", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop top bar");
+    await page.goto("/");
+    await acceptCookies(page);
+
+    const nav = page.getByRole("navigation", { name: "Hovedmenu" });
+    // No dropdown buttons for the two segments — they are links.
+    await expect(nav.getByRole("button", { name: "Privat" })).toHaveCount(0);
+    await expect(nav.getByRole("button", { name: "Erhverv" })).toHaveCount(0);
+
+    await nav.getByRole("link", { name: "Privat", exact: true }).click();
+    await expect(page).toHaveURL(/\/privat$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Forsikringen er lige trukket");
+
+    await nav.getByRole("link", { name: "Erhverv", exact: true }).click();
+    await expect(page).toHaveURL(/\/erhverv$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("modbud");
+  });
+
   test("mobile menu opens, navigates and closes", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Mobile menu only exists on small viewports");
 
@@ -84,10 +103,16 @@ test.describe("navigation", () => {
     await page.getByRole("button", { name: "Åbn menu" }).click();
     const menu = page.locator("#mobile-menu");
     await expect(menu).toBeVisible();
+    // The segments have no sub-lists of products any more.
+    await expect(menu.getByRole("link", { name: "Bilforsikring" })).toHaveCount(0);
 
     await menu.getByRole("link", { name: "Erhverv", exact: true }).click();
     await expect(page).toHaveURL(/\/erhverv$/);
     await expect(page.locator("#mobile-menu")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Åbn menu" }).click();
+    await page.locator("#mobile-menu").getByRole("link", { name: "Privat", exact: true }).click();
+    await expect(page).toHaveURL(/\/privat$/);
   });
 
   test("the sticky mobile CTA appears after scrolling, not before", async ({
@@ -96,19 +121,21 @@ test.describe("navigation", () => {
   }) => {
     test.skip(!isMobile, "Sticky CTA is mobile-only");
 
-    await page.goto("/");
+    await page.goto("/privat");
     await acceptCookies(page);
 
-    const sticky = page.getByRole("link", { name: "Start forsikringstjek" });
-    await expect(sticky).toHaveCount(0);
+    const bar = page.locator("[data-sticky-cta]");
+    await expect(bar).toHaveCount(0);
 
     // Scroll programmatically: wheel events are unreliable under touch emulation.
-    // The steps section is the first place below the hero with no green
-    // button of its own, so the bar must be there.
+    // The expert's questions are the first place with no green button of
+    // their own, so the bar must be there — carrying the segment.
     await page
-      .getByRole("heading", { name: "Det sker der, når du har trykket" })
+      .getByRole("heading", { name: "Det ville en rådgiver spørge jer om" })
       .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
-    await expect(sticky).toBeVisible();
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole("link")).toHaveAttribute("href", "/forsikringstjek?type=privat");
+    await expect(bar.getByRole("link")).toHaveText("Få gennemgået mine forsikringer");
   });
 
   test("footer product links resolve", async ({ page }) => {

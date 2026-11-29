@@ -4,14 +4,19 @@ import { industries } from "@/content/industries";
 import { guides } from "@/content/guides";
 import { cases } from "@/content/cases";
 import { landingPages } from "@/content/landingPages";
-import {
-  heroExcerpt,
-  heroNotes,
-  businessDoorExcerpt,
-  compareExamples,
-} from "@/content/policyExamples";
+import { frontCopy, frontHooks, privatCopy, erhvervCopy } from "@/content/pageCopy";
 import { siteConfig } from "@/config/site";
 import { primaryCta } from "@/config/cta";
+
+/** Every string in a copy object, however deeply nested. */
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(strings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+  return [];
+}
+
+const pageCopy = [frontCopy, frontHooks, privatCopy, erhvervCopy];
 
 /**
  * Content integrity.
@@ -144,17 +149,8 @@ describe("compliance guardrails", () => {
       l.metaDescription,
       ...l.points.flatMap((p) => [p.title, p.body]),
     ]),
-    // The signature device renders policy text, so it is held to the same rule.
-    // Both hero versions' notes are live copy, so both are checked.
-    ...Object.values(heroNotes).flatMap((n) => [n.heading, n.body]),
-    ...heroExcerpt.lines.map((l) => l.text),
-    ...businessDoorExcerpt.lines.map((l) => l.text),
-    businessDoorExcerpt.note.heading,
-    businessDoorExcerpt.note.body,
-    ...Object.values(compareExamples).flatMap((e) => [
-      e.meaning,
-      ...e.rows.flatMap((r) => [r.label, r.a, r.b]),
-    ]),
+    // The front page and the two segment landing pages.
+    ...strings(pageCopy),
   ].map((text) => text.toLowerCase());
 
   it("no undocumented market-coverage or savings claims in content", () => {
@@ -166,53 +162,42 @@ describe("compliance guardrails", () => {
   });
 
   it("every policy example is marked as an example, never as a real policy", () => {
-    // The excerpts carry amounts and clause numbers. The components render a
-    // visible "Eksempel" badge; this guards the data side — no example may
-    // name a customer, a company or an insurer.
+    // The slips carry amounts. PolicySlip renders a visible "Eksempel" label;
+    // this guards the data side — no example may name a customer, a company
+    // or an insurer.
     const named = /\b(lars|mette|anders|jensen|tryg|topdanmark|alka|codan|gjensidige|if\b)/i;
-    const allText = [
-      heroExcerpt.title,
-      ...Object.values(heroNotes).flatMap((n) => [n.heading, n.body]),
-      ...heroExcerpt.lines.map((l) => l.text),
-      businessDoorExcerpt.title,
-      businessDoorExcerpt.note.heading,
-      businessDoorExcerpt.note.body,
-      ...businessDoorExcerpt.lines.map((l) => l.text),
-      ...Object.values(compareExamples).flatMap((e) => [
-        e.title,
-        e.meaning,
-        ...e.rows.flatMap((r) => [r.label, r.a, r.b]),
-      ]),
-    ];
-    for (const text of allText) {
-      expect(named.test(text), `Example names a real party: ${text}`).toBe(false);
+    for (const text of strings(pageCopy)) {
+      expect(named.test(text), `Copy names a real party: ${text}`).toBe(false);
     }
-    // Each comparison must differ in exactly the marked row and agree
-    // everywhere else, or the section demonstrates nothing — or too much.
-    for (const example of Object.values(compareExamples)) {
-      const differing = example.rows.filter((r) => r.differs);
-      expect(differing).toHaveLength(1);
-      expect(differing[0]!.a).not.toEqual(differing[0]!.b);
-      for (const row of example.rows.filter((r) => !r.differs)) {
-        expect(row.a).toEqual(row.b);
-      }
+    // Each slip marks exactly one line — the one an advisor would stop at.
+    for (const slip of [frontCopy.slip, privatCopy.story.slip, erhvervCopy.story.slip]) {
+      expect(slip.rows.filter((r) => r.marked)).toHaveLength(1);
     }
-    // The business door has exactly one marked line, like the private one.
-    expect(businessDoorExcerpt.lines.filter((l) => l.marked)).toHaveLength(1);
   });
 
-  it("the two hero versions differ only in the advisor's note", () => {
-    const [a, b] = [heroNotes.a, heroNotes.b];
-    expect(a.heading).not.toEqual(b.heading);
-    expect(a.body).not.toEqual(b.body);
-    // The marked line is the shared motif — it must not drift between them.
-    const marked = heroExcerpt.lines.filter((l) => l.marked);
-    expect(marked).toHaveLength(1);
-    expect(marked[0]!.text).toContain("8.000 kr.");
-    // Version B names a damage amount; the deductible must be the smaller of
-    // the two, or the example says the opposite of what it means to say.
-    expect(b.heading).toContain("20.000 kr.");
-    expect(b.body).toContain("8.000 kr.");
+  it("the page copy promises nothing the business has not confirmed", () => {
+    const text = strings(pageCopy).join(" ").toLowerCase();
+    if (!siteConfig.businessModel.reviewIsFree.verified) {
+      expect(text).not.toContain("gratis");
+      expect(text).not.toContain("uforpligtende");
+    }
+    if (!siteConfig.service.responseTime.verified) {
+      expect(text).not.toMatch(/inden for \d|\d+ timer|samme dag|hverdage/);
+    }
+    // No promised result: we look for savings, we do not guarantee them.
+    expect(text).not.toMatch(/du sparer|i sparer|spar \d|garanti/);
+  });
+
+  it("the two front-page versions differ only in the headline", () => {
+    expect(frontHooks.a).not.toEqual(frontHooks.b);
+    expect(frontCopy.entries.map((e) => e.href)).toEqual(["/privat", "/erhverv"]);
+  });
+
+  it("each landing page sends its button into its own flow", () => {
+    expect(privatCopy.offer.cta.href).toBe("/forsikringstjek?type=privat");
+    expect(erhvervCopy.offer.cta.href).toBe("/forsikringstjek?type=erhverv");
+    expect(privatCopy.offer.cta.label).toBe("Få gennemgået mine forsikringer");
+    expect(erhvervCopy.offer.cta.label).toBe("Få et modbud til mit firma");
   });
 
   it("no fabricated social proof is published", () => {
