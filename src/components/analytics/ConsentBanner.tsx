@@ -136,7 +136,7 @@ export function ReopenConsentButton() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("fx:consent-reopen"))}
-      className="text-small text-ink-300 underline underline-offset-4 hover:text-white"
+      className="text-small text-ink-500 underline underline-offset-4 hover:text-ink-900"
     >
       Cookieindstillinger
     </button>

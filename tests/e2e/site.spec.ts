@@ -64,14 +64,14 @@ test.describe("public pages", () => {
 });
 
 test.describe("navigation", () => {
-  test("the primary CTA reaches the funnel from the home page", async ({ page }) => {
+  test("the primary CTA reaches the funnel from the home page", async ({ page, isMobile }) => {
     await page.goto("/");
     await acceptCookies(page);
 
-    await page
-      .getByRole("link", { name: /forsikringstjek/i })
-      .first()
-      .click();
+    // Desktop: the header button. Mobile: the button in the menu.
+    if (isMobile) await page.getByRole("button", { name: "Åbn menu" }).click();
+    const scope = isMobile ? page.locator("#mobile-menu") : page.getByRole("banner");
+    await scope.getByRole("link", { name: /^Book (gratis )?gennemgang$/ }).click();
     await expect(page).toHaveURL(/\/forsikringstjek/);
   });
 
@@ -87,11 +87,11 @@ test.describe("navigation", () => {
 
     await nav.getByRole("link", { name: "Privat", exact: true }).click();
     await expect(page).toHaveURL(/\/privat$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Forsikringen er lige trukket");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Dine privatforsikringer");
 
     await nav.getByRole("link", { name: "Erhverv", exact: true }).click();
     await expect(page).toHaveURL(/\/erhverv$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("modbud");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("overforsikret");
   });
 
   test("mobile menu opens, navigates and closes", async ({ page, isMobile }) => {
@@ -103,8 +103,9 @@ test.describe("navigation", () => {
     await page.getByRole("button", { name: "Åbn menu" }).click();
     const menu = page.locator("#mobile-menu");
     await expect(menu).toBeVisible();
-    // The segments have no sub-lists of products any more.
+    // Plain links only — no sub-lists of products or industries.
     await expect(menu.getByRole("link", { name: "Bilforsikring" })).toHaveCount(0);
+    await expect(menu.getByRole("button")).toHaveCount(0);
 
     await menu.getByRole("link", { name: "Erhverv", exact: true }).click();
     await expect(page).toHaveURL(/\/erhverv$/);
@@ -128,14 +129,14 @@ test.describe("navigation", () => {
     await expect(bar).toHaveCount(0);
 
     // Scroll programmatically: wheel events are unreliable under touch emulation.
-    // The expert's questions are the first place with no green button of
-    // their own, so the bar must be there — carrying the segment.
+    // The policy cards have only small text links, so the bar must be there —
+    // carrying the segment.
     await page
-      .getByRole("heading", { name: "Det ville en rådgiver spørge jer om" })
+      .getByRole("heading", { name: "Indboforsikring" })
       .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(bar).toBeVisible();
-    await expect(bar.getByRole("link")).toHaveAttribute("href", "/forsikringstjek?type=privat");
-    await expect(bar.getByRole("link")).toHaveText("Få gennemgået mine forsikringer");
+    await expect(bar.getByRole("link").first()).toHaveAttribute("href", "/forsikringstjek?type=privat");
+    await expect(bar.getByRole("link").first()).toHaveText(/^Book (gratis )?gennemgang$/);
   });
 
   test("footer product links resolve", async ({ page }) => {

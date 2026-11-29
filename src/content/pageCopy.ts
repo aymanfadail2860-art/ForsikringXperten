@@ -1,52 +1,39 @@
 /**
- * The copy for the front page and the two segment landing pages, in one place.
+ * Copy for the front page and the two segment landing pages.
  *
- * Each page tells one story in three movements — an opening question the
- * reader already has, one recognisable situation, and what we offer next.
- * The reasoning, the rejected headlines and the rules for what we may promise
- * live in docs/copy/arbejdsudkast.md.
+ * Source: the Lovable version of the site (forsikring-savings-guide.lovable.app),
+ * which is the reference for both design and wording. Headlines, phrasing and
+ * button texts are kept where they describe what we actually do. Where the
+ * reference states something the business has not documented — ratings,
+ * customer counts, average savings, savings ranges, named cases, "certificeret",
+ * negotiating "på tværs af selskaberne" — the sentence is rewritten in the same
+ * rhythm without the claim. docs/copy/arbejdsudkast.md lists every change.
  *
- * ⚠️ Every amount here is an invented example and every component that shows
- * one renders a visible "Eksempel" label. No customer, saving or response
- * time is stated, because none is documented (see src/config/site.ts).
+ * "Gratis" follows `reviewIsDocumentedFree` in src/config/site.ts: flip
+ * `reviewIsFree.verified` and the Lovable wording ("Book gratis gennemgang",
+ * "– gennemgået gratis") appears everywhere at once.
  */
+import { reviewIsDocumentedFree } from "@/config/site";
+import { primaryCta, segmentCta } from "@/config/cta";
 
-export type SlipRow = { label: string; value: string; marked?: boolean };
+const free = reviewIsDocumentedFree;
 
-export type Slip = {
-  title: string;
-  rows: SlipRow[];
-  /** One line under the slip, tied to the marked row. */
-  note?: string;
-};
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
 
-export type Question = { question: string; why: string };
+export const ctaLabels = {
+  general: primaryCta.label,
+  privat: segmentCta.private.label,
+  erhverv: segmentCta.business.label,
+  check: free ? "Få den tjekket gratis" : "Få den tjekket",
+  branch: "Book gennemgang",
+} as const;
 
-export type LandingCopy = {
-  meta: { title: string; description: string };
-  /** The opening question, and the same moment shown as a slip. */
-  hook: { headline: string; lead: string; slip: Slip };
-  story: {
-    heading: string;
-    paragraphs: string[];
-    slip: Slip;
-    /** The point the reader takes away, set large after the slip. */
-    insight: string;
-    questionsHeading: string;
-    questions: Question[];
-    /** Optional sentence that widens the example to the whole audience. */
-    reach?: string;
-  };
-  offer: {
-    heading: string;
-    body: string;
-    /** What happens after the click, in order. */
-    steps: string[];
-    cta: { label: string; href: string };
-    footnote: string;
-    offerReview: { lead: string; label: string };
-  };
-};
+/** The three short facts under a hero button. All true without documentation. */
+export const heroChecks: string[] = free
+  ? ["100 % gratis", "Ingen binding", "Tager ca. 2 minutter"]
+  : ["Ingen binding", "Tager ca. 2 minutter", "Ingen CPR-nummer"];
 
 /* ------------------------------------------------------------------ */
 /* Front page                                                          */
@@ -55,116 +42,133 @@ export type LandingCopy = {
 export type FrontVariant = "a" | "b";
 
 /**
- * The A/B test on the front page is now the headline itself. Everything else
- * on "/" and "/forside-b" is identical.
+ * The front-page A/B test is the headline. A is the Lovable headline; B is the
+ * other side of the same question.
  */
 export const frontHooks: Record<FrontVariant, string> = {
-  a: "Du kender prisen på dine forsikringer. Kender du regningen, når noget sker?",
+  a: "Betaler du for meget for dine forsikringer?",
   b: "Hvad betaler du for – og hvad står du selv med?",
 };
 
 export const frontCopy = {
   meta: {
-    title: "Forsikringxperten — hvad betaler du, og hvad står du selv med?",
+    title: "Forsikringxperten — betaler du for meget for dine forsikringer?",
     description:
-      "Vi gennemgår dine forsikringer og finder ud af to ting: om du kan betale mindre, og om der er huller i dækningen. For privatpersoner og virksomheder.",
+      "Vi gennemgår dine forsikringer og finder huller og dobbeltdækning, der koster dig penge. For privatpersoner og virksomheder.",
   },
-  slip: {
-    title: "Din forsikring",
-    rows: [
-      { label: "Det, du betaler hvert år", value: "9.840 kr." },
-      { label: "Det, du selv betaler pr. skade", value: "8.000 kr.", marked: true },
+  badge: "Forsikringstjek for privat og erhverv",
+  lead: "Vi gennemgår dine forsikringer og finder huller og dobbeltdækning, der koster dig penge. Du får et klart svar på, om du betaler for meget – og hvad du selv står med, hvis uheldet er ude.",
+  buttons: {
+    privat: { label: "Se privatforsikringer", href: "/privat" },
+    erhverv: { label: "Se erhvervsforsikringer", href: "/erhverv" },
+  },
+  /** The card beside the headline: the price that keeps rising, and what we check. */
+  card: {
+    title: "Din forsikringspris, år for år",
+    value: "9.840 kr.",
+    valueNote: "i år",
+    /** Relative bar heights, oldest first. The last bar is this year. */
+    bars: [52, 58, 56, 64, 68, 76, 80, 100],
+    tiles: [
+      { label: "Pris", detail: "Betaler du for meget?" },
+      { label: "Dækning", detail: "Er der huller?" },
+      { label: "Selvrisiko", detail: "Hvad står du selv med?" },
     ],
-  } satisfies Slip,
-  story: [
-    "Prisen ser du, hver gang forsikringen bliver trukket. Det, du selv skal betale, ser du først den dag, noget går galt.",
-    "Vi gennemgår dine forsikringer og finder ud af to ting: om du kan betale mindre, og om der er huller i dækningen.",
-  ],
-  choiceHeading: "Hvad skal vi se på?",
-  entries: [
-    {
-      key: "privat" as const,
-      label: "Privat",
-      detail: "Bil, bolig, indbo og familie",
-      href: "/privat",
+  },
+  segments: {
+    heading: "Vi rådgiver privat og erhverv",
+    lead: "Fra børnefamilien med hus og to biler til produktionsvirksomheden med 80 ansatte.",
+    privat: {
+      title: "Privat",
+      detail: "Familier, bilister, husejere og lejere.",
+      items: ["Bil", "Indbo", "Hus", "Rejse", "Ulykke", "Sundhed"],
     },
-    {
-      key: "erhverv" as const,
-      label: "Erhverv",
-      detail: "Firmaets forsikringer og et modbud",
-      href: "/erhverv",
+    erhverv: {
+      title: "Erhverv",
+      detail: "SMV'er, selvstændige, landbrug, ejendom, transport og produktion.",
+      items: [
+        "Restaurant & café",
+        "Bygge & håndværk",
+        "Transport & logistik",
+        "Lager & engros",
+        "Kontor & service",
+        "IT & tech",
+      ],
     },
-  ],
+  },
 };
 
 /* ------------------------------------------------------------------ */
 /* /privat                                                             */
 /* ------------------------------------------------------------------ */
 
-export const privatCopy: LandingCopy = {
+export const privatCopy = {
   meta: {
-    title: "Få gennemgået dine private forsikringer",
+    title: "Privatforsikringer — få dem gennemgået",
     description:
-      "Forsikringen er trukket — men ved du, hvad du fik for pengene? Vi gennemgår bil, bolig, indbo, ulykke og rejse for mulige besparelser og huller i dækningen.",
+      "Vi gennemgår bil, hus, indbo, rejse, ulykke og sundhed og finder ud af, om du kan spare – og om der er huller i dækningen.",
   },
-  hook: {
-    headline: "Forsikringen er lige trukket. Ved du, hvad du fik for pengene?",
-    lead: "Prisen står på kontoudtoget. Om dækningen passer til dit liv i dag, står i en police, du sandsynligvis ikke har læst.",
-    slip: {
-      title: "Kontoudtog, december",
-      rows: [
-        { label: "Dagligvarer", value: "−642,50 kr." },
-        { label: "El og varme", value: "−1.210,00 kr." },
-        { label: "Forsikring", value: "−820,00 kr.", marked: true },
-      ],
+  // Hook
+  eyebrow: "Privat",
+  headline: free
+    ? "Dine privatforsikringer – gennemgået gratis"
+    : "Dine privatforsikringer – gennemgået af en rådgiver",
+  lead: "Familier, bilister, husejere og lejere: Vi gennemgår policerne og finder ud af, om du kan spare – og om der er huller i dækningen. Målet er bedre dækning, ikke bare en lavere pris.",
+  secondary: { label: "Se hvad vi tjekker", href: "#huller" },
+  // Story, part 1: what each policy hides
+  products: [
+    {
+      title: "Bilforsikring",
+      body: "Kasko, ansvar og selvrisiko gennemgået – vi finder den rigtige dækning til din bil og dit kørselsmønster.",
     },
-  },
-  story: {
-    heading: "Da I flyttede sammen, flyttede forsikringerne med",
-    paragraphs: [
-      "I havde begge en indboforsikring, og I blev begge ved med at betale. Den ene bliver trukket i januar, den anden i august, så det er let at overse. Men to indboforsikringer på samme adresse betyder, at I betaler to gange for den samme sofa.",
-      "Og så er der en detalje, som betyder mere end prisen.",
-    ],
-    slip: {
+    {
       title: "Indboforsikring",
-      rows: [
-        { label: "Tegnet", value: "2019" },
-        { label: "Forsikringssum", value: "300.000 kr.", marked: true },
-      ],
-      note: "Sat, da du boede alene i to værelser.",
+      body: "Er din sum korrekt? Vi tjekker dækning af cykler, elektronik, smykker og ansvar.",
     },
-    insight:
-      "Forsikringssummen er det højeste beløb, I kan få udbetalt. Brænder jeres hjem i dag, er det den gamle toværelses, der er forsikret – ikke det, I ejer nu.",
-    questionsHeading: "Det ville en rådgiver spørge jer om",
-    questions: [
-      {
-        question: "Har I to indboforsikringer på samme adresse?",
-        why: "Så kan den ene måske opsiges, og pengene kan gå til en dækning, der passer.",
-      },
-      {
-        question: "Hvornår blev forsikringssummen sidst sat op?",
-        why: "Den skal passe til det, I ejer i dag. Ellers står I selv med forskellen.",
-      },
-      {
-        question: "Hvilken selvrisiko har I valgt?",
-        why: "En lav pris med høj selvrisiko er kun en besparelse, så længe der ikke sker noget.",
-      },
+    {
+      title: "Husforsikring",
+      body: "Skjulte rør, svamp, insekt og udvidet rørskade – de detaljer, der koster dyrt ved skade.",
+    },
+    {
+      title: "Rejseforsikring",
+      body: "Verden eller Europa, afbestilling og sygdom – uden at betale for dobbeltdækning.",
+    },
+    {
+      title: "Ulykkesforsikring",
+      body: "Rigtig sum, tandskade og fritidsulykke – så familien er dækket, hvis uheldet sker.",
+    },
+    {
+      title: "Sundhedsforsikring",
+      body: "Hurtig behandling, psykolog og fysioterapi – privat eller via arbejdsgiver.",
+    },
+  ],
+  // Story, part 2: the recognisable holes
+  holes: {
+    heading: "De fem huller, vi leder efter",
+    items: [
+      "Indbosum sat for lavt efter renovering eller nyt køkken",
+      "Dobbeltdækning på ulykke via både privat police og pension",
+      "Manglende udvidet rørskade på huset",
+      "Kasko på en bil, hvor det ikke længere kan betale sig",
+      "Cykler og elektronik uden for særskilt sum",
     ],
   },
+  // Offer
   offer: {
-    heading: "Få de spørgsmål stillet til dine egne forsikringer",
-    body: "Vi gennemgår de forsikringer, du har i dag – bil, bolig, indbo, ulykke og rejse – og ser efter to ting: om du kan betale mindre for det samme, og om der er huller i dækningen, du bør kende.",
+    title: "Få dine privatforsikringer tjekket",
+    lead: "Svar på et par korte spørgsmål – så kontakter en rådgiver dig, som du selv vælger: telefon, en tid i kalenderen eller e-mail.",
     steps: [
-      "Du svarer på et par korte spørgsmål om, hvilke forsikringer du har.",
-      "En rådgiver kontakter dig, som du selv vælger: et opkald, en tid i kalenderen eller en e-mail.",
-      "Du får at vide, hvad vi fandt, og bestemmer selv, om du vil ændre noget.",
+      "Du fortæller, hvilke forsikringer du har",
+      "En rådgiver gennemgår dækning, selvrisiko og pris",
+      "Du får et klart svar og bestemmer selv resten",
     ],
-    cta: { label: "Få gennemgået mine forsikringer", href: "/forsikringstjek?type=privat" },
-    footnote: "Vi spørger ikke om CPR-nummer, helbred eller betalingsoplysninger.",
-    offerReview: {
-      lead: "Har du fået et tilbud fra et andet selskab?",
-      label: "Få det set efter, før du siger ja",
-    },
+    footnote: "Ingen binding · Ingen CPR-nummer",
+  },
+  band: {
+    heading: "Se hvad du kan spare på dine privatforsikringer",
+    lead: free
+      ? "Gratis gennemgang. Ingen binding. Tager ca. 2 minutter at komme i gang."
+      : "Ingen binding. Tager ca. 2 minutter at komme i gang.",
   },
 };
 
@@ -172,71 +176,75 @@ export const privatCopy: LandingCopy = {
 /* /erhverv                                                            */
 /* ------------------------------------------------------------------ */
 
-export const erhvervCopy: LandingCopy = {
+export const erhvervCopy = {
   meta: {
-    title: "Få et modbud på firmaets forsikringer",
+    title: "Erhvervsforsikringer — få et modbud",
     description:
-      "Du indhenter tilbud på biler og materialer. Vi gennemgår firmaets forsikringer og giver dig et modbud, du kan lægge ved siden af din nuværende aftale.",
+      "Er virksomheden både overforsikret og underdækket? Vi kortlægger jeres risici, gennemgår policerne og giver dig et modbud, du kan sammenligne med det, I har i dag.",
   },
-  hook: {
-    headline:
-      "Du får tre tilbud på en ny varevogn. Hvornår fik firmaets forsikringer sidst et modbud?",
-    lead: "Vi gennemgår firmaets aftaler og giver dig et modbud, du kan lægge ved siden af det, du betaler i dag.",
-    slip: {
-      title: "Tilbud indhentet i år",
-      rows: [
-        { label: "Ny varevogn", value: "3 tilbud" },
-        { label: "Materialer til næste sag", value: "2 tilbud" },
-        { label: "Firmaets forsikringer", value: "Ingen", marked: true },
-      ],
-    },
-  },
-  story: {
-    heading: "Firmaet i dag er ikke det firma, der står i aftalen",
-    paragraphs: [
-      "Tag en tømrer med tre svende. Da forsikringen blev tegnet, var der én varevogn og ét sæt maskiner. I dag er der to biler, og i hver af dem ligger der værktøj for langt mere end dengang. Aftalen er den samme.",
-    ],
-    slip: {
-      title: "Erhvervsforsikring",
-      rows: [
-        { label: "Værktøj i bil, højst pr. bil", value: "25.000 kr.", marked: true },
-        { label: "I bilen i dag", value: "ca. 80.000 kr." },
-      ],
-      note: "Grænsen er fra dengang, der var én bil.",
-    },
-    insight:
-      "Bliver bilen brudt op en nat, betaler forsikringen 25.000 kr. Resten betaler firmaet.",
-    questionsHeading: "Det ville vi spørge dig om",
-    questions: [
+  // Hook
+  eyebrow: "Erhverv",
+  headline: "Er virksomheden både overforsikret og underdækket?",
+  lead: `Det sker let, når aftalerne er tegnet over flere år. Vi kortlægger jeres reelle risici, holder policerne op mod dem og giver dig et modbud, du kan sammenligne med det, I har i dag.${free ? " Gratis og uforpligtende." : ""}`,
+  secondary: { label: "Se din branche", href: "#brancher" },
+  // Story: the classic mistakes, by industry
+  industries: {
+    heading: "Brancher vi rådgiver",
+    lead: "Hver branche har sine egne risici – og sine egne klassiske fejl i policerne.",
+    items: [
       {
-        question: "Hvad ligger der af værktøj i bilerne i dag?",
-        why: "Grænsen pr. bil skal passe til det, der faktisk ligger der.",
+        title: "Restaurant & café",
+        risks: "Brand i køkken, driftstab ved lukning, produktansvar og personskader blandt personale.",
+        mistakes: "For lav driftstabsdækning og manglende dækning ved strømsvigt og køleskade.",
       },
       {
-        question: "Hvor holder bilerne om natten?",
-        why: "Nogle aftaler dækker kun tyveri fra bil om natten, hvis den står i en låst garage.",
+        title: "Bygge & håndværk",
+        risks: "Arbejdsulykker, entrepriseskader, transport af værktøj og ansvar over for bygherre.",
+        mistakes: "Manglende entrepriseforsikring og undervurderet værktøjssum i bilen.",
       },
       {
-        question: "Laver I andre opgaver end for tre år siden?",
-        why: "Ansvarsforsikringen gælder det arbejde, I oplyste dengang. Nye opgaver skal med.",
+        title: "Transport & logistik",
+        risks: "Vareansvar (CMR), flådeskader, forsinkelser og førerulykker.",
+        mistakes: "Individuelle bilpolicer i stedet for en samlet flådeaftale.",
+      },
+      {
+        title: "Lager & engros",
+        risks: "Brand og vandskade på varelager, indbrud samt driftstab.",
+        mistakes: "Varelagersum sat efter indkøbspris fra sidste år.",
+      },
+      {
+        title: "Kontor & service",
+        risks: "Professionelt ansvar, cyberangreb, databrud og nøglepersonsfravær.",
+        mistakes: "Ingen cyberdækning og for lav rådgiveransvarssum.",
+      },
+      {
+        title: "IT & tech",
+        risks: "Fejl i leverance, driftstab hos kunder, cyber og immaterielle krav.",
+        mistakes: "Standardansvarspolice, der ikke dækker software- og rådgivningsfejl.",
       },
     ],
-    reach:
-      "Det samme gælder frisøren med en ny salon, vognmanden med en ekstra lastbil og konsulenten, der lige har ansat de første to. Aftalen blev lavet til det firma, I var dengang.",
+  },
+  // Offer
+  method: {
+    heading: "Sådan arbejder vi med erhverv",
+    steps: [
+      "Risikokortlægning: vi gennemgår drift, aktiver, ansatte og kontrakter.",
+      "Policeanalyse: dækning, summer, undtagelser og selvrisici holdes op mod risikoen.",
+      "Modbud: du får et modbud, du kan lægge ved siden af jeres nuværende aftale – og bestemmer selv, om I vil skifte.",
+    ],
   },
   offer: {
-    heading: "Få et modbud, du kan sammenligne linje for linje",
-    body: "Vi gennemgår firmaets forsikringer – ansvar, arbejdsskade, biler, bygninger og værktøj – og laver et modbud på de samme områder. Så kan du se pris, dækning og selvrisiko for begge aftaler.",
+    title: "Få en erhvervsgennemgang",
+    lead: "Svar på et par korte spørgsmål om virksomheden – så kontakter en rådgiver dig og spørger ind til det, der har ændret sig.",
     steps: [
-      "Du fortæller kort om firmaet, og hvilke forsikringer I har i dag.",
-      "En rådgiver kontakter dig og spørger ind til det, der har ændret sig.",
-      "Du får modbuddet og bestemmer selv, om du vil skifte.",
+      "Du fortæller kort om virksomheden",
+      "En rådgiver gennemgår jeres aftaler",
+      "Du får et modbud at sammenligne med",
     ],
-    cta: { label: "Få et modbud til mit firma", href: "/forsikringstjek?type=erhverv" },
-    footnote: "Vi spørger ikke om CPR-nummer eller betalingsoplysninger.",
-    offerReview: {
-      lead: "Har du allerede fået et tilbud?",
-      label: "Få det set efter, før du skriver under",
-    },
+    footnote: "Ingen binding · Ingen CPR-nummer",
+  },
+  band: {
+    heading: "Hvad koster det at vente et år mere?",
+    lead: `Jo længere aftalerne har stået, jo større er risikoen for, at de ikke passer til virksomheden i dag.${free ? " Gennemgangen er gratis." : ""}`,
   },
 };

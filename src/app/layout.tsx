@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Manrope, Source_Serif_4 } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 import { ConsentBanner } from "@/components/analytics/ConsentBanner";
@@ -8,35 +8,14 @@ import { TagScripts } from "@/components/analytics/TagScripts";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { siteConfig } from "@/config/site";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
 /**
- * Manrope is a variable font, so no `weight` is declared: listing explicit
- * weights makes next/font emit one @font-face per weight per subset, which
- * Turbopack's font resolver rejects ("queries have exactly one entry"). The
- * variable axis covers 200-800, which is everything the type scale uses.
+ * One family for everything, as in the Lovable reference: Plus Jakarta Sans
+ * (variable, 200–800). Headlines use 700–800 with tight tracking; body 400.
  */
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-manrope",
-});
-
-/**
- * The policy's own voice. Excerpts used to be set in monospace, which made a
- * printed insurance document read like source code. A text serif with an
- * optical-size axis is what a policy actually looks like on paper, and it is
- * the only place this face is used — so it always means "this is the
- * document", never the interface.
- */
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-source-serif",
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
@@ -56,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c1a2b",
+  themeColor: "#fcfdff",
   colorScheme: "light",
 };
 
@@ -69,7 +48,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="da" className={`${inter.variable} ${manrope.variable} ${sourceSerif.variable}`}>
+    <html lang="da" className={jakarta.variable}>
       <body className="min-h-dvh antialiased">
         {children}
 

@@ -14,10 +14,8 @@ export const BOOKING_PATH = "/book";
  * the process instead ("uforpligtende"), which is true regardless.
  */
 export const primaryCta = {
-  label: reviewIsDocumentedFree
-    ? "Få et gratis forsikringstjek"
-    : "Få et forsikringstjek",
-  shortLabel: "Start forsikringstjek",
+  label: reviewIsDocumentedFree ? "Book gratis gennemgang" : "Book gennemgang",
+  shortLabel: reviewIsDocumentedFree ? "Book gratis gennemgang" : "Book gennemgang",
   href: LEAD_FLOW_PATH,
 } as const;
 
@@ -55,11 +53,11 @@ export const ctaTrustLine =
  */
 export const segmentCta = {
   private: {
-    label: "Få gennemgået mine forsikringer",
+    label: reviewIsDocumentedFree ? "Book gratis gennemgang" : "Book gennemgang",
     href: `${LEAD_FLOW_PATH}?type=privat`,
   },
   business: {
-    label: "Få et modbud til mit firma",
+    label: reviewIsDocumentedFree ? "Book gratis risikogennemgang" : "Book risikogennemgang",
     href: `${LEAD_FLOW_PATH}?type=erhverv`,
   },
 } as const;

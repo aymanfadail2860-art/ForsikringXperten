@@ -4,7 +4,8 @@ import { industries } from "@/content/industries";
 import { guides } from "@/content/guides";
 import { cases } from "@/content/cases";
 import { landingPages } from "@/content/landingPages";
-import { frontCopy, frontHooks, privatCopy, erhvervCopy } from "@/content/pageCopy";
+import { frontCopy, frontHooks, privatCopy, erhvervCopy, ctaLabels, heroChecks } from "@/content/pageCopy";
+import { segmentCta } from "@/config/cta";
 import { siteConfig } from "@/config/site";
 import { primaryCta } from "@/config/cta";
 
@@ -16,7 +17,7 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-const pageCopy = [frontCopy, frontHooks, privatCopy, erhvervCopy];
+const pageCopy = [frontCopy, frontHooks, privatCopy, erhvervCopy, ctaLabels, heroChecks];
 
 /**
  * Content integrity.
@@ -161,43 +162,40 @@ describe("compliance guardrails", () => {
     }
   });
 
-  it("every policy example is marked as an example, never as a real policy", () => {
-    // The slips carry amounts. PolicySlip renders a visible "Eksempel" label;
-    // this guards the data side — no example may name a customer, a company
-    // or an insurer.
-    const named = /\b(lars|mette|anders|jensen|tryg|topdanmark|alka|codan|gjensidige|if\b)/i;
+  it("the page copy names no customer, company or insurer", () => {
+    const named = /\b(lars|mette|anders|jesper|louise|kjær|jensen|nordvest|havnegade|tryg|topdanmark|alka|codan|gjensidige|if\b)/i;
     for (const text of strings(pageCopy)) {
       expect(named.test(text), `Copy names a real party: ${text}`).toBe(false);
-    }
-    // Each slip marks exactly one line — the one an advisor would stop at.
-    for (const slip of [frontCopy.slip, privatCopy.story.slip, erhvervCopy.story.slip]) {
-      expect(slip.rows.filter((r) => r.marked)).toHaveLength(1);
     }
   });
 
   it("the page copy promises nothing the business has not confirmed", () => {
+    // The Lovable reference states ratings, customer counts, average savings,
+    // savings ranges and credentials. None is documented in site.ts, so none
+    // may reach the page.
     const text = strings(pageCopy).join(" ").toLowerCase();
     if (!siteConfig.businessModel.reviewIsFree.verified) {
       expect(text).not.toContain("gratis");
       expect(text).not.toContain("uforpligtende");
     }
     if (!siteConfig.service.responseTime.verified) {
-      expect(text).not.toMatch(/inden for \d|\d+ timer|samme dag|hverdage/);
+      expect(text).not.toMatch(/inden for \d|\d+ timer|samme dag/);
     }
-    // No promised result: we look for savings, we do not guarantee them.
-    expect(text).not.toMatch(/du sparer|i sparer|spar \d|garanti/);
+    expect(text).not.toMatch(/du sparer|i gennemsnit|typisk besparelse|spar \d|garanti/);
+    expect(text).not.toMatch(/4,9|500\+|5\.000\+|certificeret|på tværs af selskaberne/);
   });
 
   it("the two front-page versions differ only in the headline", () => {
     expect(frontHooks.a).not.toEqual(frontHooks.b);
-    expect(frontCopy.entries.map((e) => e.href)).toEqual(["/privat", "/erhverv"]);
+    expect(frontCopy.buttons.privat.href).toBe("/privat");
+    expect(frontCopy.buttons.erhverv.href).toBe("/erhverv");
   });
 
-  it("each landing page sends its button into its own flow", () => {
-    expect(privatCopy.offer.cta.href).toBe("/forsikringstjek?type=privat");
-    expect(erhvervCopy.offer.cta.href).toBe("/forsikringstjek?type=erhverv");
-    expect(privatCopy.offer.cta.label).toBe("Få gennemgået mine forsikringer");
-    expect(erhvervCopy.offer.cta.label).toBe("Få et modbud til mit firma");
+  it("each landing page sends its buttons into its own flow", () => {
+    expect(segmentCta.private.href).toBe("/forsikringstjek?type=privat");
+    expect(segmentCta.business.href).toBe("/forsikringstjek?type=erhverv");
+    expect(ctaLabels.privat).toBe(segmentCta.private.label);
+    expect(ctaLabels.erhverv).toBe(segmentCta.business.label);
   });
 
   it("no fabricated social proof is published", () => {

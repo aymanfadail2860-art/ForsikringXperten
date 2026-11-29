@@ -90,11 +90,11 @@ test.describe("forsikringstjek", () => {
     await acceptCookies(page);
 
     // The segment is chosen once, on the front page…
-    await page.getByRole("main").getByRole("link", { name: /^Privat/ }).click();
+    await page.getByRole("main").getByRole("link", { name: "Se privatforsikringer" }).first().click();
     await expect(page).toHaveURL(/\/privat$/);
 
     // …and the landing page carries it into the funnel.
-    await page.getByRole("link", { name: "Få gennemgået mine forsikringer" }).first().click();
+    await page.getByRole("main").getByRole("link", { name: /^Book (gratis )?gennemgang$/ }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=privat/);
     await expect(page.getByText("Trin 2 af 5")).toBeVisible();
     await expect(page.getByRole("heading", { name: /Hvilke forsikringer/ })).toBeVisible();
@@ -105,10 +105,10 @@ test.describe("forsikringstjek", () => {
     await page.goto("/");
     await acceptCookies(page);
 
-    await page.getByRole("main").getByRole("link", { name: /^Erhverv/ }).click();
+    await page.getByRole("main").getByRole("link", { name: "Se erhvervsforsikringer" }).first().click();
     await expect(page).toHaveURL(/\/erhverv$/);
 
-    await page.getByRole("link", { name: "Få et modbud til mit firma" }).first().click();
+    await page.getByRole("main").getByRole("link", { name: /^Book (gratis )?risikogennemgang$/ }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=erhverv/);
     await expect(
       page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" }),
@@ -119,11 +119,9 @@ test.describe("forsikringstjek", () => {
     page,
   }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
-    await page.goto("/erhverv");
+    // A campaign link straight into the offer-review framing.
+    await page.goto("/forsikringstjek?intent=tilbud");
     await acceptCookies(page);
-
-    await page.getByRole("link", { name: "Få det set efter, før du skriver under" }).click();
-    await expect(page).toHaveURL(/intent=tilbud/);
     await expect(
       page.getByRole("heading", { level: 1, name: /tilbuddet set efter/i }),
     ).toBeVisible();

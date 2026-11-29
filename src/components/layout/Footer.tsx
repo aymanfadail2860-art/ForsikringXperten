@@ -16,25 +16,25 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-navy on-dark">
+    <footer className="border-t border-ink-100 bg-surface-muted">
       {/* Extra room at the bottom below lg: the sticky mobile bar is
           fixed to the bottom edge, and without this it would rest on the
           last row of footer links. */}
       <Container className="pt-14 pb-24 sm:pt-16 lg:pb-16">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_repeat(4,minmax(0,1fr))]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(3,minmax(0,1fr))]">
           <div>
-            <Logo onDark />
-            <p className="mt-4 max-w-xs text-small text-ink-300">
-              Få gennemgået dine forsikringer, og se om dækning og pris stadig passer til
-              din situation.
+            <Logo />
+            <p className="mt-4 max-w-sm text-small text-ink-500">
+              Vi gennemgår dine forsikringer og finder huller og dobbeltdækning, der
+              koster dig penge. For privat og erhverv.
             </p>
 
-            <div className="mt-5 space-y-1 text-small text-ink-300">
+            <div className="mt-5 space-y-1 text-small text-ink-600">
               {phoneIsPublic ? (
                 <p>
                   <a
                     href={`tel:${siteConfig.contact.phoneHref.value}`}
-                    className="hover:text-white"
+                    className="hover:text-ink-900"
                   >
                     {siteConfig.contact.phone.value}
                   </a>
@@ -44,7 +44,7 @@ export function Footer() {
                 <p>
                   <a
                     href={`mailto:${siteConfig.contact.email.value}`}
-                    className="hover:text-white"
+                    className="hover:text-ink-900"
                   >
                     {siteConfig.contact.email.value}
                   </a>
@@ -63,7 +63,7 @@ export function Footer() {
 
           {footerNav.map((group) => (
             <nav key={group.title} aria-label={group.title}>
-              <h2 className="text-caption font-semibold uppercase tracking-[0.12em] text-highlight">
+              <h2 className="text-small font-semibold text-ink-900">
                 {group.title}
               </h2>
               <ul className="mt-4 space-y-2.5">
@@ -71,7 +71,7 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-small text-ink-300 transition-colors hover:text-white"
+                      className="text-small text-ink-500 transition-colors hover:text-ink-900"
                     >
                       {link.label}
                     </Link>
@@ -82,8 +82,8 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-small text-ink-400">
+        <div className="mt-12 flex flex-col gap-4 border-t border-ink-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-small text-ink-500">
             © {year} {siteConfig.siteName}
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -91,7 +91,7 @@ export function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-small text-ink-300 hover:text-white"
+                className="text-small text-ink-500 hover:text-ink-900"
               >
                 {link.label}
               </Link>

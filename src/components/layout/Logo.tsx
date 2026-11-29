@@ -2,8 +2,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Wordmark. A geometric mark built from two overlapping shields reads as
- * "cover" without resorting to a generic umbrella icon.
+ * Wordmark, as in the reference: a navy disc with a shield, and
+ * "Forsikring" + an orange "x" + "perten".
  */
 export function Logo({
   onDark = false,
@@ -20,26 +20,21 @@ export function Logo({
     >
       <span
         className={cn(
-          "grid size-9 place-items-center rounded-lg",
+          "grid size-8 place-items-center rounded-full sm:size-9",
           onDark ? "bg-white/10" : "bg-navy",
         )}
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path
-            d="M10 1.75 3.5 4.2v5.55c0 3.9 2.62 6.9 6.5 8.5 3.88-1.6 6.5-4.6 6.5-8.5V4.2L10 1.75Z"
-            fill={onDark ? "#fff" : "#fff"}
-            fillOpacity="0.14"
-          />
-          <path
-            d="M10 1.75 3.5 4.2v5.55c0 3.9 2.62 6.9 6.5 8.5 3.88-1.6 6.5-4.6 6.5-8.5V4.2L10 1.75Z"
+            d="M10 1.9 3.6 4.3v5.4c0 3.8 2.6 6.8 6.4 8.4 3.8-1.6 6.4-4.6 6.4-8.4V4.3L10 1.9Z"
             stroke="#fff"
-            strokeWidth="1.3"
+            strokeWidth="1.6"
             strokeLinejoin="round"
           />
           <path
-            d="m7.1 9.9 2.1 2.15 3.9-4.1"
-            stroke="var(--color-highlight)"
-            strokeWidth="1.7"
+            d="m7.4 9.9 1.9 1.9 3.4-3.6"
+            stroke="#fff"
+            strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -47,11 +42,11 @@ export function Logo({
       </span>
       <span
         className={cn(
-          "font-display text-[0.9375rem] font-extrabold tracking-tight sm:text-[1.0625rem]",
+          "text-[1.0625rem] font-bold tracking-[-0.02em] sm:text-[1.1875rem]",
           onDark ? "text-white" : "text-ink-900",
         )}
       >
-        Forsikring<span className="text-accent-500">xperten</span>
+        Forsikring<span className="text-accent-500">x</span>perten
       </span>
     </Link>
   );

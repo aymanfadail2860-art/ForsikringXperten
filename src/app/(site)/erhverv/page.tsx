@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LandingPage } from "@/components/marketing/LandingPage";
+import { ErhvervPage } from "@/components/marketing/SegmentPages";
 import { erhvervCopy } from "@/content/pageCopy";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -10,10 +10,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 /**
- * The erhverv landing page — reached from the top bar, the front page and
- * directly from ads. The product pages under /erhverv/… are unchanged and
- * linked from the footer.
+ * The erhverv landing page — reached from the top bar, the mobile menu, the
+ * front page and directly from ads. Product pages under /erhverv/… are
+ * unchanged and linked from the footer.
  */
-export default function BusinessPage() {
-  return <LandingPage copy={erhvervCopy} segment="erhverv" />;
+export default function ErhvervRoute() {
+  return <ErhvervPage />;
 }

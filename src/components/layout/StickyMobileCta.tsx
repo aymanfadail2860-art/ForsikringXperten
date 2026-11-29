@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ctaForPath } from "@/config/cta";
+import { phoneIsPublic, siteConfig } from "@/config/site";
 import { useConsent } from "@/lib/analytics/useConsent";
 import { trackCtaClick } from "@/lib/analytics/track";
 
@@ -100,7 +101,7 @@ export function StickyMobileCta() {
       // header CTA, which carries the same label.
       data-sticky-cta=""
       data-yielding={yielding ? "" : undefined}
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-surface/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-[opacity,transform] duration-200 ease-out lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-ink-100 bg-canvas/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-[opacity,transform] duration-200 ease-out lg:hidden ${
         yielding
           ? "pointer-events-none translate-y-full opacity-0"
           : "translate-y-0 opacity-100"
@@ -110,10 +111,25 @@ export function StickyMobileCta() {
         href={cta.href}
         tabIndex={yielding ? -1 : undefined}
         onClick={() => trackCtaClick("sticky_mobile", cta.shortLabel, cta.href)}
-        className="flex w-full items-center justify-center rounded-lg bg-accent-600 px-5 py-3.5 text-body font-semibold text-white shadow-sm"
+        className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent-600 px-5 text-body font-bold text-white shadow-[0_10px_24px_-10px_rgb(229_90_0/0.7)]"
       >
         {cta.shortLabel}
       </Link>
+      {/* The reference has a round call button beside the bar. It appears
+          only once the phone number is verified in site.ts. */}
+      {phoneIsPublic ? (
+        <a
+          href={`tel:${siteConfig.contact.phoneHref.value}`}
+          tabIndex={yielding ? -1 : undefined}
+          onClick={() => trackCtaClick("sticky_mobile", "Ring til os", "tel")}
+          className="grid size-12 shrink-0 place-items-center rounded-full border border-ink-100 bg-surface text-ink-900"
+        >
+          <span className="sr-only">Ring til os</span>
+          <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" className="size-[18px]">
+            <path d="M6.2 2.5 4 2.6a1.6 1.6 0 0 0-1.5 1.7c.4 6 5.2 10.8 11.2 11.2a1.6 1.6 0 0 0 1.7-1.5l.1-2.2-3.2-1.2-1.6 1.6a8.6 8.6 0 0 1-4-4l1.6-1.6L7.4 2.5H6.2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          </svg>
+        </a>
+      ) : null}
     </div>
   );
 }

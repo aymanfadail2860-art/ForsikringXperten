@@ -1,5 +1,4 @@
 import { privateProducts, businessProducts } from "@/content/products";
-import { industries } from "@/content/industries";
 
 export type NavLink = { label: string; href: string; description?: string };
 
@@ -10,30 +9,25 @@ export type NavItem = NavLink & { children?: NavLink[] };
  * until the content volume demands it.
  */
 export const mainNav: NavItem[] = [
-  // Plain links: the visitor chooses a segment once, and lands on the page
-  // that tells that segment's story. Product pages stay in the footer.
+  // Plain links, as in the reference. The visitor chooses a segment once and
+  // lands on that segment's page; product and industry pages are in the footer.
   { label: "Privat", href: "/privat" },
   { label: "Erhverv", href: "/erhverv" },
-  {
-    label: "Brancher",
-    href: "/brancher",
-    children: industries.map((i) => ({
-      label: i.name,
-      href: `/brancher/${i.slug}`,
-    })),
-  },
   { label: "Guides", href: "/guides" },
-  { label: "Om", href: "/om" },
+  { label: "Om os", href: "/om" },
 ];
 
 export const footerNav: { title: string; links: NavLink[] }[] = [
   {
-    title: "Forsikringxperten",
+    title: "Sider",
     links: [
-      { label: "Om os", href: "/om" },
+      { label: "Privatforsikringer", href: "/privat" },
+      { label: "Erhvervsforsikringer", href: "/erhverv" },
+      { label: "Brancher", href: "/brancher" },
+      { label: "Guides", href: "/guides" },
+      { label: "Om Forsikringxperten", href: "/om" },
       { label: "Kontakt", href: "/kontakt" },
-      { label: "Book en samtale", href: "/book" },
-      { label: "Forsikringstjek", href: "/forsikringstjek" },
+      { label: "Book møde", href: "/book" },
     ],
   },
   {
@@ -49,15 +43,6 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       label: p.title,
       href: `/erhverv/${p.slug}`,
     })),
-  },
-  {
-    title: "Viden",
-    links: [
-      { label: "Guides", href: "/guides" },
-      { label: "Brancher", href: "/brancher" },
-      { label: "Cases", href: "/cases" },
-      { label: "Ofte stillede spørgsmål", href: "/kontakt#faq" },
-    ],
   },
 ];
 

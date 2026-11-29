@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LandingPage } from "@/components/marketing/LandingPage";
+import { PrivatPage } from "@/components/marketing/SegmentPages";
 import { privatCopy } from "@/content/pageCopy";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -10,10 +10,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 /**
- * The privat landing page — reached from the top bar, the front page and
- * directly from ads. The product pages under /privat/… are unchanged and
- * linked from the footer.
+ * The privat landing page — reached from the top bar, the mobile menu, the
+ * front page and directly from ads. Product pages under /privat/… are
+ * unchanged and linked from the footer.
  */
-export default function PrivatePage() {
-  return <LandingPage copy={privatCopy} segment="privat" />;
+export default function PrivatRoute() {
+  return <PrivatPage />;
 }

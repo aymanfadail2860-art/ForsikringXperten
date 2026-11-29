@@ -6,14 +6,15 @@ type Variant = "primary" | "secondary" | "ghost" | "onDark" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-colors duration-150 " +
+  "inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-colors duration-150 " +
   "disabled:opacity-55 disabled:pointer-events-none select-none text-center";
 
 const variants: Record<Variant, string> = {
   /** The one and only primary action colour. */
-  primary: "bg-accent-600 text-white hover:bg-accent-700 shadow-sm",
+  primary:
+    "bg-accent-600 text-white font-bold hover:bg-accent-700 shadow-[0_10px_28px_-10px_rgb(229_90_0/0.6)]",
   secondary:
-    "bg-surface text-ink-900 border border-ink-200 hover:border-ink-300 hover:bg-ink-50",
+    "bg-surface/70 text-ink-900 border border-ink-100 shadow-xs hover:border-ink-200 hover:bg-surface",
   ghost: "text-accent-700 hover:bg-accent-50",
   /** Secondary action placed on a navy background. */
   onDark: "bg-white/10 text-white border border-white/25 hover:bg-white/18",
@@ -23,7 +24,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   sm: "text-small px-3.5 py-2",
   md: "text-body px-5 py-2.5",
-  lg: "text-body-lg px-6 py-3.5",
+  lg: "text-body h-14 px-8",
 };
 
 type CommonProps = {

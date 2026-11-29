@@ -40,6 +40,7 @@ export type CtaLocation =
   | "segment_split"
   | "segment_hero"
   | "segment_offer"
+  | "segment_card"
   | "process"
   | "product_page"
   | "industry_page"

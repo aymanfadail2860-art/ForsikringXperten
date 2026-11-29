@@ -1,13 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * The front page and the two segment landing pages.
+ * The front page and the two segment landing pages (Lovable design).
  *
  * The front page ships in two versions that differ only in the headline
  * ("/" and "/forside-b"). Both lead to /privat and /erhverv, and each landing
  * page carries its segment into the forsikringstjek. These tests hold that
  * chain together, plus the sticky bottom bar's handover to the page's own
  * button — a timing behaviour, and exactly the kind that regresses silently.
+ *
+ * Button texts carry "gratis" only once it is documented, so they are matched
+ * with an optional "gratis".
  */
 
 async function acceptCookies(page: Page) {
@@ -25,26 +28,27 @@ const pushed = (page: Page) =>
   page.evaluate(() => (window as unknown as { dataLayer?: Pushed[] }).dataLayer ?? []);
 
 const VARIANTS = [
-  { path: "/", hook: "Du kender prisen på dine forsikringer." },
+  { path: "/", hook: "Betaler du for meget for dine forsikringer?" },
   { path: "/forside-b", hook: "Hvad betaler du for – og hvad står du selv med?" },
 ] as const;
 
-const entry = (page: Page, name: "Privat" | "Erhverv") =>
-  page.getByRole("main").getByRole("link", { name: new RegExp(`^${name}`) });
+const PRIVAT_CTA = /^Book (gratis )?gennemgang$/;
+const ERHVERV_CTA = /^Book (gratis )?risikogennemgang$/;
+
+const heroLink = (page: Page, name: string) =>
+  page.getByRole("main").getByRole("link", { name }).first();
 
 test.describe("front page", () => {
   for (const variant of VARIANTS) {
-    test(`${variant.path}: the question, the example and both ways on, on the first screen`, async ({
-      page,
-    }) => {
+    test(`${variant.path}: headline and both ways on, on the first screen`, async ({ page }) => {
       await page.goto(variant.path);
       await acceptCookies(page);
 
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(variant.hook);
-      await expect(page.getByText("Det, du selv betaler pr. skade")).toBeInViewport();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(variant.hook);
+      await expect(heroLink(page, "Se privatforsikringer")).toBeInViewport();
+      await expect(heroLink(page, "Se erhvervsforsikringer")).toBeInViewport();
+      // The card's amount is an example, and says so.
       await expect(page.getByText("Eksempel", { exact: true })).toBeVisible();
-      await expect(entry(page, "Privat")).toBeInViewport();
-      await expect(entry(page, "Erhverv")).toBeInViewport();
     });
   }
 
@@ -63,26 +67,28 @@ test.describe("front page", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
-  test("nothing but the story and the choice sits between header and footer", async ({ page }) => {
+  test("every way on from the front page leads to a landing page, not the funnel", async ({ page }) => {
     await page.goto("/");
     await acceptCookies(page);
-    // The earlier sections are gone from the front page.
-    await expect(page.getByRole("main").getByRole("heading")).toHaveCount(2);
-    await expect(page.getByRole("main").locator("[data-cta-primary]")).toHaveCount(0);
+    const hrefs = await page
+      .getByRole("main")
+      .getByRole("link")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(new Set(hrefs)).toEqual(new Set(["/privat", "/erhverv"]));
   });
 
   test("an entry is tracked and lands on its own page, from both versions", async ({ page }) => {
     for (const path of ["/", "/forside-b"]) {
       await page.goto(path);
       await acceptCookies(page);
-      await entry(page, "Erhverv").click();
+      await heroLink(page, "Se erhvervsforsikringer").click();
       await expect(page).toHaveURL(/\/erhverv$/);
       expect(await pushed(page)).toContainEqual(
         expect.objectContaining({ event: "cta_click", cta_location: "hero_starter", cta_href: "/erhverv" }),
       );
 
       await page.goto(path);
-      await entry(page, "Privat").click();
+      await heroLink(page, "Se privatforsikringer").click();
       await expect(page).toHaveURL(/\/privat$/);
     }
   });
@@ -100,15 +106,15 @@ test.describe("front page", () => {
 const LANDINGS = [
   {
     path: "/privat",
-    hook: "Forsikringen er lige trukket.",
-    cta: "Få gennemgået mine forsikringer",
+    hook: /Dine privatforsikringer/,
+    cta: PRIVAT_CTA,
     href: "/forsikringstjek?type=privat",
     nextStep: /Hvilke forsikringer/,
   },
   {
     path: "/erhverv",
-    hook: "Hvornår fik firmaets forsikringer sidst et modbud?",
-    cta: "Få et modbud til mit firma",
+    hook: /Er virksomheden både overforsikret og underdækket\?/,
+    cta: ERHVERV_CTA,
     href: "/forsikringstjek?type=erhverv",
     nextStep: /Hvilken virksomhed drejer det sig om\?/,
   },
@@ -122,26 +128,30 @@ test.describe("landing pages", () => {
       await page.goto(`${l.path}?utm_source=facebook&utm_medium=paid_social`);
       await acceptCookies(page);
 
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(l.hook);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(l.hook);
       const hero = page.getByRole("main").getByRole("link", { name: l.cta }).first();
       await expect(hero).toBeInViewport();
       await expect(hero).toHaveAttribute("href", l.href);
-      // One action: every green page button on the page says the same thing.
-      const buttons = page.getByRole("main").locator("[data-cta-primary]");
-      await expect(buttons).toHaveCount(2);
-      for (const b of await buttons.all()) await expect(b).toHaveText(l.cta);
+
+      // Every way into the funnel on the page goes to this segment's flow.
+      const funnelHrefs = await page
+        .getByRole("main")
+        .locator('a[href^="/forsikringstjek"]')
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      expect(funnelHrefs.length).toBeGreaterThan(2);
+      for (const h of funnelHrefs) expect(h).toBe(l.href);
 
       await hero.click();
       await expect(page).toHaveURL(new RegExp(l.href.replace("?", "\\?")));
       await expect(page.getByRole("heading", { name: l.nextStep })).toBeVisible();
       const events = await pushed(page);
       expect(events).toContainEqual(
-        expect.objectContaining({ event: "cta_click", cta_location: "segment_hero", cta_label: l.cta }),
+        expect.objectContaining({ event: "cta_click", cta_location: "segment_hero" }),
       );
       expect(events.some((e) => e.event === "lead_flow_started")).toBe(true);
     });
 
-    test(`${l.path}: the button after the story is tracked separately`, async ({ page }) => {
+    test(`${l.path}: the offer button is tracked separately`, async ({ page }) => {
       await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
       await page.goto(l.path);
       await acceptCookies(page);
@@ -156,13 +166,13 @@ test.describe("landing pages", () => {
   }
 
   test("the header button carries the segment on a landing page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the header button is desktop-only; the bar covers mobile");
     await page.goto("/erhverv");
     await acceptCookies(page);
-    const header = page.getByRole("banner");
-    const link = isMobile
-      ? header.getByRole("link", { name: "Forsikringstjek" })
-      : header.getByRole("link", { name: "Få et modbud til mit firma" });
-    await expect(link).toHaveAttribute("href", "/forsikringstjek?type=erhverv");
+    await expect(page.getByRole("banner").getByRole("link", { name: ERHVERV_CTA })).toHaveAttribute(
+      "href",
+      "/forsikringstjek?type=erhverv",
+    );
   });
 });
 
@@ -177,13 +187,13 @@ test.describe("sticky bar hands over to the page's own button", () => {
     await expect(bar(page)).toHaveCount(0);
 
     await page
-      .getByRole("heading", { name: "Det ville vi spørge dig om" })
+      .getByRole("heading", { name: "Brancher vi rådgiver" })
       .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(bar(page)).toBeVisible();
     await expect(bar(page)).not.toHaveAttribute("data-yielding", "");
     await expect(bar(page).getByRole("link")).toHaveAttribute("href", "/forsikringstjek?type=erhverv");
 
-    const offer = page.getByRole("main").getByRole("link", { name: "Få et modbud til mit firma" }).last();
+    const offer = page.getByRole("main").getByRole("link", { name: ERHVERV_CTA }).last();
     await offer.scrollIntoViewIfNeeded();
     await expect(bar(page)).toHaveAttribute("data-yielding", "");
     await expect(bar(page)).not.toBeInViewport();
@@ -191,7 +201,7 @@ test.describe("sticky bar hands over to the page's own button", () => {
   });
 
   for (const path of ["/privat", "/erhverv"]) {
-    test(`${path}: scrolling slowly in both directions never shows two green buttons`, async ({
+    test(`${path}: scrolling slowly in both directions never shows two orange buttons`, async ({
       page,
     }) => {
       await page.goto(path);
@@ -210,7 +220,7 @@ test.describe("sticky bar hands over to the page's own button", () => {
         const anyVisible = await buttons.evaluateAll((els) =>
           els.some((el) => {
             const r = el.getBoundingClientRect();
-            return r.bottom > 0 && r.top < window.innerHeight;
+            return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
           }),
         );
         if (anyVisible) expect(yielding).toBe(true);
