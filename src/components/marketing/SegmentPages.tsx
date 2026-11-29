@@ -73,7 +73,7 @@ export function PrivatPage() {
             />
           </Reveal>
           <Reveal delay={100}>
-            <LeadForm compact heading={c.form.heading} idPrefix="privat" />
+            <LeadForm compact heading={c.form.heading} idPrefix="privat" formSource="ring_op_privat" leadType="privat" />
           </Reveal>
         </Container>
       </section>
@@ -163,7 +163,15 @@ export function ErhvervPage() {
             />
           </Reveal>
           <Reveal delay={100}>
-            <LeadForm compact business heading={c.form.heading} cta={c.form.cta} idPrefix="erhverv" />
+            <LeadForm
+              compact
+              business
+              heading={c.form.heading}
+              cta={c.form.cta}
+              idPrefix="erhverv"
+              formSource="ring_op_erhverv"
+              leadType="erhverv"
+            />
           </Reveal>
         </Container>
       </section>

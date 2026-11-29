@@ -194,7 +194,11 @@ export function stepsFor(leadType: LeadType | undefined): StepDefinition[] {
 /** Builds the payload posted to /api/leads. */
 export function toLeadPayload(
   state: FunnelState,
-  extras: { sessionId?: string; attribution?: Record<string, string | undefined> },
+  extras: {
+    sessionId?: string;
+    submissionId?: string;
+    attribution?: Record<string, string | undefined>;
+  },
 ) {
   const base = {
     selectedProducts: state.selectedProducts,
@@ -209,6 +213,7 @@ export function toLeadPayload(
     consent: state.consent,
     website: state.website,
     sessionId: extras.sessionId,
+    submissionId: extras.submissionId,
     attribution: extras.attribution,
   };
 

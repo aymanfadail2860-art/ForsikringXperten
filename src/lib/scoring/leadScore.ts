@@ -1,4 +1,4 @@
-import type { LeadInput } from "@/lib/validation/lead";
+import type { CallbackLeadInput, LeadInput } from "@/lib/validation/lead";
 
 /**
  * Lead scoring.
@@ -117,3 +117,33 @@ export const temperatureLabels: Record<Temperature, string> = {
   medium: "Middel",
   low: "Kold",
 };
+
+/**
+ * Score for the short "Bliv ringet op" form. Same factors where the form
+ * gives the same information; nothing is guessed for what it does not ask.
+ */
+export function scoreCallbackLead(lead: CallbackLeadInput): ScoreResult {
+  const factors: ScoreFactor[] = [];
+  const add = (key: string, label: string, points: number) => {
+    if (points !== 0) factors.push({ key, label, points });
+  };
+
+  add("base", "Har bedt om at blive ringet op", 20);
+  add("wants_call", "Vil ringes op", 10);
+  if (lead.leadType === "erhverv") add("segment_business", "Erhvervskunde", 12);
+  else if (lead.formSource !== "ring_op_forside") add("segment_private", "Privatkunde", 4);
+
+  const productCount = lead.calculator?.products.length ?? 0;
+  if (productCount >= 4) add("products_many", `${productCount} områder valgt i beregneren`, 14);
+  else if (productCount === 3) add("products_three", "3 områder valgt i beregneren", 9);
+  else if (productCount === 2) add("products_two", "2 områder valgt i beregneren", 5);
+  else if (productCount === 1) add("products_one", "1 område valgt i beregneren", 2);
+
+  if (lead.calculator?.provider) add("known_provider", "Har oplyst nuværende selskab", 5);
+  if (lead.message) add("wrote_comment", "Har skrevet en uddybende besked", 4);
+  if (lead.company) add("named_company", "Har oplyst virksomhed", 3);
+
+  const score = clamp(factors.reduce((sum, f) => sum + f.points, 0));
+  const temperature: Temperature = score >= 70 ? "high" : score >= 40 ? "medium" : "low";
+  return { score, temperature, factors, version: SCORING_VERSION };
+}

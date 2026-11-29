@@ -17,6 +17,7 @@ import { temperatureLabels } from "@/lib/scoring/leadScore";
 import { formatDateTime, humanizeSlug, relativeTime } from "@/lib/utils/format";
 import { goalLabels, contactMethodLabels } from "@/lib/validation/lead";
 import type { PrimaryGoal, ContactMethod } from "@/lib/validation/lead";
+import { formSourceLabel } from "@/lib/leads/formSource";
 
 export const dynamic = "force-dynamic";
 
@@ -195,8 +196,9 @@ export default async function LeadDetailPage({
           </Panel>
 
           <Panel title="Hvor kommer leadet fra?">
-            {hasAcquisitionData || lead.landing_page ? (
+            {hasAcquisitionData || lead.landing_page || lead.form_source ? (
               <dl className="divide-y divide-ink-100">
+                <DataRow label="Formular" value={formSourceLabel(lead.form_source)} />
                 <DataRow label="Landingsside" value={lead.landing_page} />
                 <DataRow label="Kilde" value={lead.utm_source} />
                 <DataRow label="Medie" value={lead.utm_medium} />

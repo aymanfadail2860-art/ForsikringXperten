@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { leadSchema, fieldErrors } from "@/lib/validation/lead";
-import { createLead } from "@/services/crm/leadRepository";
+import { leadSchema, callbackLeadSchema, fieldErrors } from "@/lib/validation/lead";
+import { createLead, createCallbackLead } from "@/services/crm/leadRepository";
 import { queueNotification } from "@/services/notifications";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { rateLimit, getClientIp, truncateIp } from "@/lib/security/rateLimit";
@@ -9,6 +9,15 @@ import { siteConfig, publicValue } from "@/config/site";
 
 /**
  * Public lead intake.
+ *
+ * Takes two shapes: the forsikringstjek (`leadSchema`) and the short
+ * "Bliv ringet op" form used on the front page, /privat, /erhverv and in the
+ * savings calculator (`{ form: "callback" }`, `callbackLeadSchema`). Both are
+ * stored the same way; `form_source` records which form was used.
+ *
+ * The browser shows its thank-you only on `{ ok: true }`, which is sent only
+ * after the lead row exists. A repeated `submissionId` returns the lead that
+ * already exists, so a double tap or a retry cannot create two.
  *
  * This is the only way lead data enters the database. The browser never holds a
  * key that can write to Supabase — the service role lives here, behind
@@ -42,10 +51,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = leadSchema.safeParse(body);
+  const isCallback =
+    typeof body === "object" && body !== null && (body as { form?: unknown }).form === "callback";
+  const parsed = isCallback ? callbackLeadSchema.safeParse(body) : leadSchema.safeParse(body);
   if (!parsed.success) {
     const errors = fieldErrors(parsed.error);
-    logger.warn("lead_validation_failed", { fields: Object.keys(errors) });
+    logger.warn("lead_validation_failed", { fields: Object.keys(errors), callback: isCallback });
     return NextResponse.json(
       { ok: false, error: "Nogle felter mangler eller er forkerte", fields: errors },
       { status: 422 },
@@ -66,7 +77,7 @@ export async function POST(request: Request) {
     // that it can be recovered from the logs, and tell the user honestly.
     logger.error("lead_submit_no_database", {
       lead_type: lead.leadType,
-      product_count: lead.selectedProducts.length,
+      form: "form" in lead ? lead.formSource : "forsikringstjek",
     });
     const phone = publicValue(siteConfig.contact.phone);
     return NextResponse.json(
@@ -80,14 +91,20 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    const result = await createLead({
-      lead,
-      ipPrefix: truncateIp(ip),
-      userAgent: request.headers.get("user-agent"),
-      source: lead.attribution?.utm_source ? "paid" : "direct",
-    });
+  const source = lead.attribution?.utm_source ? "paid" : "direct";
+  const ipPrefix = truncateIp(ip);
+  const userAgent = request.headers.get("user-agent");
 
+  try {
+    const result =
+      "form" in lead
+        ? await createCallbackLead({ lead, ipPrefix, userAgent, source })
+        : await createLead({ lead, ipPrefix, userAgent, source });
+
+    if (result.duplicate) {
+      // Already stored and already notified — confirm, do nothing else.
+      return NextResponse.json({ ok: true, leadId: result.leadId });
+    }
     // Queued, not sent — see services/notifications.
     await queueNotification({
       leadId: result.leadId,

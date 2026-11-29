@@ -227,10 +227,12 @@ describe("compliance guardrails", () => {
     expect(siteConfig.socialProof.customerCount.verified).toBe(false);
   });
 
-  it("the word 'gratis' only appears in the CTA when it is documented", () => {
-    if (!siteConfig.businessModel.reviewIsFree.verified) {
-      expect(primaryCta.label.toLowerCase()).not.toContain("gratis");
-    }
+  it("the word 'gratis' appears only when documented or chosen for the owner's review", () => {
+    // Display and business status are separate: the preview may show the
+    // original wording while the claim is still pending confirmation.
+    const shown =
+      siteConfig.businessModel.reviewIsFree.verified || siteConfig.contentReview.showFreeWording;
+    if (!shown) expect(primaryCta.label.toLowerCase()).not.toContain("gratis");
   });
 
   it("no unverified business fact is exposed as if it were confirmed", () => {

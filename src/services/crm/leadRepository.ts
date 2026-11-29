@@ -8,8 +8,10 @@ import type {
   AppointmentRow,
   LeadEventRow,
 } from "@/lib/supabase/types";
-import type { LeadInput, AttributionInput } from "@/lib/validation/lead";
-import { scoreLead } from "@/lib/scoring/leadScore";
+import type { LeadInput, AttributionInput, CallbackLeadInput } from "@/lib/validation/lead";
+import { splitName } from "@/lib/validation/lead";
+import { scoreLead, scoreCallbackLead } from "@/lib/scoring/leadScore";
+import { calculatorCopy, estimateSavings, leadFormCopy } from "@/content/pageCopy";
 import { logger } from "@/lib/observability/logger";
 import { LEAD_CONSENT_SHORT } from "@/components/funnel/consentText";
 
@@ -25,7 +27,56 @@ export type CreateLeadResult = {
   leadId: string;
   score: number;
   temperature: string;
+  /** True when this submission id was already stored — nothing new was created. */
+  duplicate?: boolean;
 };
+
+type Admin = ReturnType<typeof getAdminClient>;
+
+/** Postgres unique violation. */
+const UNIQUE_VIOLATION = "23505";
+
+/** The lead already stored for this submission id, if any. */
+async function findBySubmission(
+  supabase: Admin,
+  submissionId: string | undefined,
+): Promise<CreateLeadResult | null> {
+  if (!submissionId) return null;
+  const { data } = await supabase
+    .from("leads")
+    .select("id, score, temperature")
+    .eq("submission_id", submissionId)
+    .maybeSingle();
+  return data
+    ? { leadId: data.id, score: data.score, temperature: data.temperature, duplicate: true }
+    : null;
+}
+
+/** Consent first: if we cannot record the consent, we do not store the lead. */
+async function insertConsent(
+  supabase: Admin,
+  text: string,
+  ipPrefix: string | null,
+  userAgent: string | null,
+): Promise<string> {
+  const { data, error } = await supabase
+    .from("consent_records")
+    .insert({
+      purpose: "lead_contact",
+      consent_text: text,
+      consent_version: 1,
+      granted: true,
+      ip_prefix: ipPrefix,
+      user_agent: userAgent?.slice(0, 300) ?? null,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    logger.error("consent_record_failed", { message: error?.message });
+    throw new Error("Kunne ikke registrere samtykke");
+  }
+  return data.id;
+}
 
 /**
  * The exact wording shown next to the consent checkbox. Imported rather than
@@ -54,24 +105,11 @@ export async function createLead({
   const scoring = scoreLead(lead);
   const attribution: Partial<AttributionInput> = lead.attribution ?? {};
 
-  // --- Consent first: if we cannot record the consent, we do not store the lead.
-  const { data: consent, error: consentError } = await supabase
-    .from("consent_records")
-    .insert({
-      purpose: "lead_contact",
-      consent_text: CONSENT_TEXT,
-      consent_version: 1,
-      granted: true,
-      ip_prefix: ipPrefix,
-      user_agent: userAgent?.slice(0, 300) ?? null,
-    })
-    .select("id")
-    .single();
+  // A retry or double tap of a send that already landed returns that lead.
+  const existing = await findBySubmission(supabase, lead.submissionId);
+  if (existing) return existing;
 
-  if (consentError) {
-    logger.error("consent_record_failed", { message: consentError.message });
-    throw new Error("Kunne ikke registrere samtykke");
-  }
+  const consentId = await insertConsent(supabase, CONSENT_TEXT, ipPrefix, userAgent);
 
   // --- Company (erhverv only) -------------------------------------------
   let companyId: string | null = null;
@@ -150,12 +188,19 @@ export async function createLead({
       gclid: attribution.gclid ?? null,
       fbclid: attribution.fbclid ?? null,
       msclkid: attribution.msclkid ?? null,
-      consent_id: consent.id,
+      consent_id: consentId,
       session_id: lead.sessionId ?? null,
+      form_source: "forsikringstjek",
+      submission_id: lead.submissionId ?? null,
     })
     .select("id")
     .single();
 
+  if (leadError?.code === UNIQUE_VIOLATION) {
+    // Two sends of the same submission raced; the other one won.
+    const raced = await findBySubmission(supabase, lead.submissionId);
+    if (raced) return raced;
+  }
   if (leadError || !created) {
     logger.error("lead_insert_failed", { message: leadError?.message });
     throw new Error("Kunne ikke gemme henvendelsen");
@@ -202,6 +247,143 @@ export async function createLead({
     score: scoring.score,
     temperature: scoring.temperature,
   };
+}
+
+/**
+ * Persists a lead from the short "Bliv ringet op" form (front page, /privat,
+ * /erhverv, the savings calculator). Same tables, same consent proof and the
+ * same audit trail as the forsikringstjek; the form it came from is stored in
+ * `form_source`, and the calculator's answers and estimate go into the
+ * comment so the advisor sees what the customer saw.
+ */
+export async function createCallbackLead({
+  lead,
+  ipPrefix,
+  userAgent,
+  source,
+}: {
+  lead: CallbackLeadInput;
+  ipPrefix: string | null;
+  userAgent: string | null;
+  source: string;
+}): Promise<CreateLeadResult> {
+  const supabase = getAdminClient();
+  const existing = await findBySubmission(supabase, lead.submissionId);
+  if (existing) return existing;
+
+  const scoring = scoreCallbackLead(lead);
+  const attribution: Partial<AttributionInput> = lead.attribution ?? {};
+  const { firstName, lastName } = splitName(lead.name);
+
+  // The consent text stored is the one shown next to this form's checkbox.
+  const consentId = await insertConsent(supabase, leadFormCopy.consent, ipPrefix, userAgent);
+
+  let companyId: string | null = null;
+  if (lead.leadType === "erhverv" && lead.company) {
+    const { data: company, error } = await supabase
+      .from("companies")
+      .insert({ name: lead.company })
+      .select("id")
+      .single();
+    if (error) logger.warn("company_insert_failed", { message: error.message });
+    else companyId = company?.id ?? null;
+  }
+
+  const commentParts: string[] = [];
+  if (lead.message) commentParts.push(lead.message);
+  if (lead.calculator) {
+    const segment = lead.leadType;
+    const labels = calculatorCopy.products[segment]
+      .filter((p) => lead.calculator!.products.includes(p.id))
+      .map((p) => p.label);
+    const est = estimateSavings(
+      segment,
+      lead.calculator.products,
+      lead.calculator.revenueMio ?? 0,
+      lead.calculator.employees ?? 0,
+    );
+    const facts = [
+      `Forsikringer: ${labels.join(", ") || "ingen valgt"}`,
+      `Estimat vist: ${est.low.toLocaleString("da-DK")}–${est.high.toLocaleString("da-DK")} kr./år`,
+    ];
+    if (segment === "erhverv") {
+      facts.push(`Omsætning: ${lead.calculator.revenueMio ?? "?"} mio. kr.`);
+      facts.push(`Ansatte: ${lead.calculator.employees ?? "?"}`);
+    }
+    if (lead.calculator.provider) facts.push(`Nuværende selskab: ${lead.calculator.provider}`);
+    commentParts.push(`Fra beregneren — ${facts.join(" · ")}`);
+  }
+
+  const { data: created, error: leadError } = await supabase
+    .from("leads")
+    .insert({
+      lead_type: lead.leadType,
+      status: "new",
+      first_name: firstName,
+      last_name: lastName,
+      phone: lead.phone,
+      email: lead.email,
+      company_id: companyId,
+      industry: null,
+      employees_range: null,
+      current_provider: lead.calculator?.provider ?? null,
+      selected_products: lead.calculator?.products ?? [],
+      primary_goal: null,
+      preferred_contact_method: "ring",
+      comment: commentParts.length ? commentParts.join("\n\n") : null,
+      score: scoring.score,
+      temperature: scoring.temperature,
+      score_factors: scoring.factors,
+      scoring_version: scoring.version,
+      assigned_to: null,
+      next_follow_up_at: null,
+      last_contacted_at: null,
+      contact_attempts: 0,
+      source,
+      landing_page: attribution.landing_page ?? null,
+      referrer: attribution.referrer ?? null,
+      utm_source: attribution.utm_source ?? null,
+      utm_medium: attribution.utm_medium ?? null,
+      utm_campaign: attribution.utm_campaign ?? null,
+      utm_content: attribution.utm_content ?? null,
+      utm_term: attribution.utm_term ?? null,
+      gclid: attribution.gclid ?? null,
+      fbclid: attribution.fbclid ?? null,
+      msclkid: attribution.msclkid ?? null,
+      consent_id: consentId,
+      session_id: null,
+      form_source: lead.formSource,
+      submission_id: lead.submissionId,
+    })
+    .select("id")
+    .single();
+
+  if (leadError?.code === UNIQUE_VIOLATION) {
+    const raced = await findBySubmission(supabase, lead.submissionId);
+    if (raced) return raced;
+  }
+  if (leadError || !created) {
+    logger.error("lead_insert_failed", { message: leadError?.message, form_source: lead.formSource });
+    throw new Error("Kunne ikke gemme henvendelsen");
+  }
+
+  const { error: eventError } = await supabase.from("lead_events").insert({
+    lead_id: created.id,
+    event_type: "lead_created",
+    lead_type: lead.leadType,
+    landing_page: attribution.landing_page ?? null,
+    payload: { score: scoring.score, temperature: scoring.temperature, form_source: lead.formSource, source },
+  });
+  if (eventError) logger.warn("lead_event_insert_failed", { message: eventError.message });
+
+  logger.info("lead_created", {
+    lead_id: created.id,
+    lead_type: lead.leadType,
+    form_source: lead.formSource,
+    score: scoring.score,
+  });
+
+  return { leadId: created.id, score: scoring.score, temperature: scoring.temperature };
 }
 
 /** Anonymous funnel progression. Never contains personal data. */

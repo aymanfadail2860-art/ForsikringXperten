@@ -115,10 +115,11 @@ test.describe("front page (Lovable original)", () => {
     await expect(calc.getByRole("heading", { name: "Få din præcise besparelse" })).toBeVisible();
   });
 
-  test("the call-me-back form validates and thanks — and, as in the original, sends nothing", async ({ page }) => {
-    const posts: string[] = [];
-    page.on("request", (r) => {
-      if (r.method() === "POST" && r.url().includes("/api/leads")) posts.push(r.url());
+  test("the call-me-back form validates in the browser before sending", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/api/leads", (r) => {
+      posts += 1;
+      return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
     });
     await page.goto("/#ring-op");
     await acceptCookies(page);
@@ -126,14 +127,7 @@ test.describe("front page (Lovable original)", () => {
     await form.getByRole("button", { name: "Ring mig op" }).click();
     await expect(form.getByText("Skriv dit navn")).toBeVisible();
     await expect(form.getByText("Du skal acceptere behandling af data")).toBeVisible();
-
-    await form.getByLabel("Navn").fill("Test Person");
-    await form.getByLabel("Telefon").fill("12345678");
-    await form.getByLabel("E-mail").fill("test@example.com");
-    await form.getByRole("checkbox").check();
-    await form.getByRole("button", { name: "Ring mig op" }).click();
-    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
-    expect(posts).toHaveLength(0);
+    expect(posts).toBe(0);
   });
 
   test("the bottom bar shows on the front page too, with the call button", async ({ page, isMobile }) => {

@@ -35,12 +35,49 @@ Lovable-originalen er gendannet i sin helhed. Tekster og data er hentet fra orig
 - Mobilens bundbjælke med ring-knap.
 
 **Indstillinger:**
-- `reviewIsFree` er sat til bekræftet efter ejerens instruktion, så "gratis" står overalt.
+- "Gratis" har to separate felter i `src/config/site.ts`:
+  - **Status:** `businessModel.reviewIsFree` er *ikke* bekræftet og afventer ejeren.
+  - **Visning:** `contentReview.showFreeWording: true` viser originalens "gratis" på previewet.
+  - Kode, der viser tekst, bruger `showFreeWording`. Kode, der skal udtrykke en bekræftet kendsgerning, bruger `reviewIsDocumentedFree`.
 - Knapfarven er originalens `#fa6e1d`.
 
 **Bevidste afvigelser:** Links følger projektets ruter. Booking-knapperne går ind i forsikringstjekket med segmentet valgt på `/privat` og `/erhverv`. Den fulde tabel står i `docs/copy/arbejdsudkast.md`.
 
-**Formularerne sender intet, som i originalen.** Forslaget om at koble dem til `/api/leads` venter på ja.
+## Henvendelser: alle veje ender i `/api/leads` (godkendt 2026-11-29)
+
+| Vej | Side | `form_source` | Segment (`lead_type`) |
+|---|---|---|---|
+| Spørgeflowet | `/forsikringstjek` (fra alle "Book gratis …"-knapper) | `forsikringstjek` | Kundens valg (privat/erhverv) |
+| "Bliv ringet op af en ekspert" | `/` (`#ring-op`) | `ring_op_forside` | `privat` (formularen spørger ikke, se arbejdsudkast punkt 17) |
+| "Få dine privatforsikringer tjekket" | `/privat` (`#ring-op`) | `ring_op_privat` | `privat` |
+| "Få en erhvervsgennemgang" | `/erhverv` (`#ring-op`) | `ring_op_erhverv` | `erhverv`, med firmanavn i `companies` |
+| "Få din præcise besparelse" | `/#beregner` | `beregner` | Beregnerens valg. Svar og vist estimat står i kommentaren |
+
+- **Tak først efter gemt:** Takbeskeden vises kun, når serveren svarer `ok`, og det svarer den først, når leadet er gemt.
+- **Ved fejl:** kort besked. Felterne bevares, og den besøgende kan prøve igen.
+- **Dobbelttryk:** Hver indsendelse har et `submissionId`, der genbruges ved genforsøg. `leads.submission_id` er unik, så et dobbelttryk eller et genforsøg finder det eksisterende lead.
+- **Kampagnedata:** UTM-parametre gemmes for alle veje.
+- **Hvor rådgiveren finder leadet:** `/admin/leads`. Listen viser segment og formular, og detaljesiden viser "Formular" under "Hvor kommer leadet fra?".
+- **Filer:**
+  - `src/app/api/leads/route.ts`
+  - `src/services/crm/leadRepository.ts` (`createCallbackLead`)
+  - `src/lib/validation/lead.ts` (`callbackLeadSchema`)
+  - `src/lib/leads/formSource.ts`
+  - `src/components/marketing/original/LeadForm.tsx`
+  - `supabase/migrations/0003_lead_form_source_and_submission_id.sql`
+
+### Det kræver Supabase på previewet (ikke sat op endnu)
+
+Vercel-projektet `forsikringxperten` har i dag ingen miljøvariabler. Supabase-projektet "ForsikringsXperten" (ref `vubsbmyzlpthdruyrjox`) er sat på pause. Indtil begge dele er på plads, svarer `/api/leads` 503, og formularerne viser fejlbeskeden.
+
+1. **Genstart Supabase-projektet**, eller vælg et separat testprojekt.
+2. **Kør migrationerne** `0001_init.sql`, `0002_rls.sql` og `0003_lead_form_source_and_submission_id.sql`, i den rækkefølge (SQL-editoren eller `supabase db push`).
+3. **Sæt variablerne i Vercel:** `forsikringxperten` → Settings → Environment Variables, miljø *Preview* (eventuelt kun branch `claude/forside-konvertering-v2`).
+   - `NEXT_PUBLIC_SUPABASE_URL` er projektets API-URL.
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` er den offentlige anon/publishable-nøgle.
+   - `SUPABASE_SERVICE_ROLE_KEY` er hemmelig og må kun stå i Vercel. Del den ikke.
+4. **Opret en rådgiver:** Authentication → Users, derefter en række i `admin_users` (se README "Admin access").
+5. **Byg previewet igen** (Redeploy), så variablerne kommer med.
 
 ## Filer
 
@@ -63,8 +100,8 @@ Lovable-originalen er gendannet i sin helhed. Tekster og data er hentet fra orig
 ## Verificeret (lokalt, produktionsbuild, Chromium)
 
 - typecheck og lint: rene
-- vitest: 55/55
-- Playwright: 115 bestået, 9 sprunget over (de gælder kun det andet projekt, desktop eller mobil)
+- vitest: 68/68
+- Playwright: 129 bestået, 9 sprunget over (de gælder kun det andet projekt, desktop eller mobil). Heraf `leadSubmission.spec.ts`: alle indsendelsesveje, tak efter svar, fejl og genforsøg, dobbelttryk og den rigtige intake uden database
 
 Testene dækker:
 - originalens sektioner og navne på forsiden
@@ -78,7 +115,7 @@ Testene dækker:
 
 Unit-testen kræver, at hvert dokumentationsspørgsmål på siderne står i `docs/copy/arbejdsudkast.md`.
 
-**Ikke en gemt henvendelse:** Hverken funnelen mod Supabase eller originalens formularer gemmer noget i preview.
+**Gemt henvendelse:** Endnu ikke muligt på previewet, se "Det kræver Supabase på previewet".
 
 ## Åbne punkter
 

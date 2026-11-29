@@ -98,12 +98,14 @@ export const siteConfig = {
     namedProviders: [] as string[],
     /** Is the insurance review actually free for the customer? */
     /**
-     * Set to verified on the owner's instruction (restore the Lovable original,
-     * where "gratis" appears throughout), for review before publication.
-     * Documentation is still listed as an open question in
-     * docs/copy/arbejdsudkast.md.
+     * BUSINESS STATUS: is the review documented as free? Still pending the
+     * owner's business confirmation (docs/copy/arbejdsudkast.md, point 14).
+     * Whether the word is SHOWN is a separate choice — see `contentReview`.
      */
-    reviewIsFree: verified(true),
+    reviewIsFree: unverified(
+      true,
+      "Afventer ejerens forretningsmæssige bekræftelse af, at gennemgangen er gratis.",
+    ),
     /** Set true only if a registration (fx Finanstilsynet) is documented. */
     registrations: [] as { label: string; register: string; number: string }[],
   },
@@ -163,6 +165,19 @@ export const siteConfig = {
     ),
   },
 
+  /**
+   * DISPLAY CHOICES for the owner's content review of the Lovable original.
+   *
+   * These decide what the preview shows. They are not business
+   * confirmations: a claim shown here is still pending until its own field
+   * above is verified. Changing one of them changes visible content and
+   * needs the owner's yes (docs/overdragelse.md, "Arbejdsaftale").
+   */
+  contentReview: {
+    /** Show "gratis" as in the Lovable original, although `reviewIsFree` is pending. */
+    showFreeWording: true,
+  },
+
   analytics: {
     gtmId: process.env.NEXT_PUBLIC_GTM_ID ?? "",
     ga4Id: process.env.NEXT_PUBLIC_GA4_ID ?? "",
@@ -196,6 +211,14 @@ export const emailIsPublic = siteConfig.contact.email.verified;
  * Falls back to "uforpligtende", which describes the process, not the price.
  */
 export const reviewIsDocumentedFree = siteConfig.businessModel.reviewIsFree.verified;
+
+/**
+ * Whether "gratis" is shown. True when it is documented, or when the owner
+ * has chosen to show the original wording for review. Use this for display;
+ * use `reviewIsDocumentedFree` for anything that states a confirmed fact.
+ */
+export const showFreeWording =
+  reviewIsDocumentedFree || siteConfig.contentReview.showFreeWording;
 
 /**
  * The response-time promise, or null while unconfirmed. Callers render the

@@ -38,18 +38,19 @@ Alle punkter står på siden nu. Ingen af dem er dokumenteret i projektet
 | 11 | "Vi sammenligner dine forsikringer", "Vi sammenligner markedet", "på tværs af selskaberne", "forhandler med selskaberne", "Markedsforhandling", "forhandler på dine vegne", "hvilke selskaber vi sammenligner", "uvildig" | `/`, `/erhverv`, footer, metadata | Markedsdækning (`providerRelationship` er "unknown"). "uvildig" er en reguleret betegnelse |
 | 12 | "Svar inden for 24 timer", "Svar på 24 timer", "Vi ringer inden for 24 timer på hverdage", "samme eller næste hverdag" | `/`, CTA-bånd, footer, takkebesked | Svartid. `site.ts` siger i dag "inden for 1-2 hverdage" (ikke bekræftet) |
 | 13 | "Skifter du, klarer vi opsigelse og flytning for dig", "klarer vi papirarbejdet", "Vi opsiger og flytter for dig", "Implementering: vi opsiger, flytter …", "Årlig opfølgning" | `/`, beregnerens resultat, `/erhverv` | `handlesSwitching` er ikke bekræftet |
-| 14 | "gratis", "100 % gratis", "Book gratis gennemgang", "Book gratis risikogennemgang", "Gratis og uforpligtende" | Overalt | `reviewIsFree` er sat til bekræftet efter ejerens instruktion om gendannelse. Skriftlig dokumentation mangler stadig |
+| 14 | "gratis", "100 % gratis", "Book gratis gennemgang", "Book gratis risikogennemgang", "Gratis og uforpligtende" | Overalt | **Afventer ejerens forretningsmæssige bekræftelse.** Status: `businessModel.reviewIsFree` er *ikke* bekræftet. Visning: `contentReview.showFreeWording: true` i `src/config/site.ts` viser originalens ordlyd på previewet. De to er adskilt, så visning ikke tæller som godkendelse |
 | 15 | "Én fast rådgiver", "Du beholder mindst samme dækning – oftest bedre", "Du får din besparelse i kroner og øre" | `/` og beregneren | Serviceløfter |
 | 16 | Telefon "+45 70 12 34 56", e-mail "kontakt@forsikringxperten.dk", "CVR 00000000" | Footer og mobilens ring-knap | Nummeret ligner en pladsholder. CVR er en pladsholder. Er postkassen i drift? |
-| 17 | Formularerne "Bliv ringet op", "Få dine privatforsikringer tjekket", "Få en erhvervsgennemgang" og beregnerens "Få din præcise besparelse" | `/`, `/privat`, `/erhverv`, `/#beregner` | **Som i originalen sender de intet.** Takketeksten lover, at en rådgiver ringer, men henvendelsen gemmes ikke. Samtykketeksten er en anden end den, funnelen gemmer |
+| 17 | Formularerne "Bliv ringet op", "Få dine privatforsikringer tjekket", "Få en erhvervsgennemgang" og beregnerens "Få din præcise besparelse" | `/`, `/privat`, `/erhverv`, `/#beregner` | **Løst funktionelt (godkendt):** De sender nu til `/api/leads` og takker først, når leadet er gemt. Tilbage: (a) Formularen på forsiden spørger ikke om segment og gemmes som "privat" med formular "Forside – Bliv ringet op (segment ikke valgt af kunden)". (b) Formularernes samtykketekst (originalens) gemmes ordret pr. lead. Den adskiller sig fra spørgeflowets |
 
 ## Forslag, der venter på ja
 
 Intet af dette er gennemført.
 
-1. **Formularerne (punkt 17).** De sender i dag intet.
-   - *Begrundelse:* En besøgende, der udfylder dem, tror, at hun bliver ringet op.
-   - *Forslag:* Send formularerne til `/api/leads` med segmentet og "Ring mig op" valgt, og vis den samme samtykketekst, som funnelen gemmer. Alternativt kan knappen føre videre til funnelen med segmentet valgt.
+1. ~~**Formularerne (punkt 17).**~~ Gennemført efter ejerens godkendelse. Tilbage:
+   - *Segmentvalg på forsidens formular.* Den spørger i dag ikke om privat eller erhverv.
+     - *Begrundelse:* Rådgiveren ved ikke, hvilket segment kunden hører til.
+     - *Forslag:* Et valg mellem Privat og Erhverv over felterne. Det er en indholdsændring og venter på ja.
 2. **Knapfarven.** Den originale orange `#fa6e1d` giver hvid tekst 2,9:1 kontrast (WCAG kræver 4,5:1 for almindelig tekst og 3:1 for stor tekst).
    - *Forslag:* Brug `#e55a00` (3,6:1) til knapper, og behold den lyse orange til tal og logo.
 3. **"Se alle kundehistorier".** Knappen fører til `/cases`, som i dag er en tom side, fordi `cases.ts` er tom med vilje.

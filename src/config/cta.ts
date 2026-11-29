@@ -1,4 +1,4 @@
-import { reviewIsDocumentedFree, siteConfig, phoneIsPublic } from "./site";
+import { showFreeWording, siteConfig, phoneIsPublic } from "./site";
 
 /**
  * Global CTA hierarchy. Wording is defined once so the same promise appears
@@ -14,8 +14,8 @@ export const BOOKING_PATH = "/book";
  * the process instead ("uforpligtende"), which is true regardless.
  */
 export const primaryCta = {
-  label: reviewIsDocumentedFree ? "Book gratis gennemgang" : "Book gennemgang",
-  shortLabel: reviewIsDocumentedFree ? "Book gratis gennemgang" : "Book gennemgang",
+  label: showFreeWording ? "Book gratis gennemgang" : "Book gennemgang",
+  shortLabel: showFreeWording ? "Book gratis gennemgang" : "Book gennemgang",
   href: LEAD_FLOW_PATH,
 } as const;
 
@@ -53,11 +53,11 @@ export const ctaTrustLine =
  */
 export const segmentCta = {
   private: {
-    label: reviewIsDocumentedFree ? "Book gratis gennemgang" : "Book gennemgang",
+    label: showFreeWording ? "Book gratis gennemgang" : "Book gennemgang",
     href: `${LEAD_FLOW_PATH}?type=privat`,
   },
   business: {
-    label: reviewIsDocumentedFree ? "Book gratis risikogennemgang" : "Book risikogennemgang",
+    label: showFreeWording ? "Book gratis risikogennemgang" : "Book risikogennemgang",
     href: `${LEAD_FLOW_PATH}?type=erhverv`,
   },
 } as const;

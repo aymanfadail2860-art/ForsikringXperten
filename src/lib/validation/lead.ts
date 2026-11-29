@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { validFunnelProductValues } from "@/content/products";
 import { validIndustryValues } from "@/content/industries";
+import { CALLBACK_FORM_SOURCES } from "@/lib/leads/formSource";
 
 /**
  * Lead validation.
@@ -125,6 +126,8 @@ const baseLeadFields = {
   }),
   /** Anonymous id linking funnel events to the finished lead. */
   sessionId: z.string().uuid().optional(),
+  /** One id per send, reused on retry — a double tap cannot create two leads. */
+  submissionId: z.string().uuid().optional(),
   attribution: attributionSchema.optional(),
   /** Bot trap — must stay empty. Never rendered to real users. */
   website: z.string().max(0, "Ugyldig indsendelse").optional(),
@@ -157,6 +160,43 @@ export const leadSchema = z.discriminatedUnion("leadType", [
 ]);
 
 export type LeadInput = z.infer<typeof leadSchema>;
+
+/**
+ * The short "Bliv ringet op" form from the Lovable original (front page,
+ * /privat, /erhverv and the savings calculator's result). Same intake, same
+ * rules for name, phone and e-mail as the forsikringstjek; fewer fields.
+ */
+export const calculatorAnswersSchema = z.object({
+  products: z.array(z.string().max(40)).max(12),
+  revenueMio: z.number().min(0).max(100000).optional(),
+  employees: z.number().int().min(0).max(1000000).optional(),
+  provider: optionalText(120),
+});
+
+export const callbackLeadSchema = z.object({
+  form: z.literal("callback"),
+  formSource: z.enum(CALLBACK_FORM_SOURCES),
+  leadType: z.enum(LEAD_TYPES),
+  name: z.string().trim().min(2, "Skriv dit navn").max(100),
+  phone: phoneSchema,
+  email: emailSchema,
+  company: optionalText(140),
+  message: optionalText(1000),
+  consent: z.literal(true, { message: "Du skal acceptere behandling af data" }),
+  calculator: calculatorAnswersSchema.optional(),
+  submissionId: z.string().uuid(),
+  attribution: attributionSchema.optional(),
+  website: z.string().max(0, "Ugyldig indsendelse").optional(),
+});
+
+export type CallbackLeadInput = z.infer<typeof callbackLeadSchema>;
+
+/** Splits the single "Navn" field into the CRM's first and last name. */
+export function splitName(full: string): { firstName: string; lastName: string } {
+  const parts = full.trim().split(/\s+/);
+  const firstName = parts.shift() ?? "";
+  return { firstName, lastName: parts.join(" ") };
+}
 export type PrivateLeadInput = z.infer<typeof privateLeadSchema>;
 export type BusinessLeadInput = z.infer<typeof businessLeadSchema>;
 

@@ -1,17 +1,23 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { leadFormCopy } from "@/content/pageCopy";
+import { getAttribution } from "@/lib/attribution/attribution";
+import { trackEvent } from "@/lib/analytics/track";
+import type { CallbackFormSource } from "@/lib/leads/formSource";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * The original's "Bliv ringet op" form, restored as it was.
+ * The original's "Bliv ringet op" form — same fields, texts and look — sent
+ * to the project's lead intake (/api/leads, `{ form: "callback" }`).
  *
- * ⚠️ As in the original, the form validates in the browser and shows a thank-
- * you message — it does not send the details anywhere. Wiring it to
- * /api/leads (and to the stored consent text) is a proposal awaiting the
- * owner's yes; see docs/copy/arbejdsudkast.md.
+ *   • The thank-you shows only after the server answers `{ ok: true }`,
+ *     which it sends only once the lead is stored.
+ *   • On failure the visitor sees a short message, keeps everything typed
+ *     (the inputs stay mounted) and can send again.
+ *   • One submission id per form, reused on every retry, plus a guard while
+ *     a send is in flight: a double tap cannot create two leads.
  */
 const schema = z.object({
   name: z.string().trim().min(2, leadFormCopy.errors.name).max(100),
@@ -56,12 +62,22 @@ function Field({
   );
 }
 
+export type CalculatorAnswers = {
+  products: string[];
+  revenueMio?: number;
+  employees?: number;
+  provider?: string;
+};
+
 export function LeadForm({
   business = false,
   compact = false,
   heading = leadFormCopy.heading,
   cta = leadFormCopy.cta,
   idPrefix = "lf",
+  formSource,
+  leadType,
+  calculator,
 }: {
   business?: boolean;
   compact?: boolean;
@@ -69,10 +85,20 @@ export function LeadForm({
   cta?: string;
   /** Keeps input ids unique when two forms are on the same page. */
   idPrefix?: string;
+  /** Which form this is — stored with the lead and shown in the CRM. */
+  formSource: CallbackFormSource;
+  /** The segment stored with the lead. */
+  leadType: "privat" | "erhverv";
+  /** The calculator's answers, when the form sits under its result. */
+  calculator?: CalculatorAnswers;
 }) {
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const inFlight = useRef(false);
+  const submissionId = useRef<string | null>(null);
   const id = (n: string) => `${idPrefix}-${n}`;
 
   if (done) {
@@ -84,8 +110,10 @@ export function LeadForm({
     );
   }
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // A second tap while the first send is under way does nothing.
+    if (inFlight.current) return;
     const f = new FormData(e.currentTarget);
     const result = schema.safeParse({
       name: String(f.get("name") ?? ""),
@@ -105,11 +133,72 @@ export function LeadForm({
       return;
     }
     setErrors({});
-    setDone(true);
+    setSendError(null);
+
+    inFlight.current = true;
+    setSending(true);
+    // Same id for every retry of this form, so a send whose answer was lost
+    // and is sent again lands on the same lead.
+    submissionId.current ??= crypto.randomUUID();
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          form: "callback",
+          formSource,
+          leadType,
+          name: result.data.name,
+          phone: result.data.phone,
+          email: result.data.email,
+          company: business ? result.data.company || undefined : undefined,
+          message: result.data.message || undefined,
+          consent: true,
+          calculator,
+          submissionId: submissionId.current,
+          attribution: getAttribution(),
+          website: String(f.get("website") ?? ""),
+        }),
+      });
+      const body = (await response.json().catch(() => null)) as
+        | { ok: boolean; error?: string; fields?: Record<string, string> }
+        | null;
+
+      if (!response.ok || !body?.ok) {
+        if (body?.fields) {
+          const next: Errors = {};
+          for (const [k, v] of Object.entries(body.fields)) {
+            if (k in schema.shape) next[k as keyof Errors] = v;
+          }
+          setErrors(next);
+        }
+        setSendError(body?.error ?? "Vi kunne ikke sende din henvendelse. Prøv igen.");
+        trackEvent("lead_submit_failed", { lead_type: leadType, form_source: formSource, http_status: response.status });
+        return;
+      }
+
+      trackEvent("lead_submitted", { lead_type: leadType, form_source: formSource });
+      setDone(true);
+    } catch {
+      setSendError("Vi kunne ikke få forbindelse. Tjek din internetforbindelse og prøv igen.");
+      trackEvent("lead_submit_failed", { lead_type: leadType, form_source: formSource, reason: "network" });
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="glass-card p-6 sm:p-8" data-original-leadform="">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      aria-busy={sending}
+      className="glass-card p-6 sm:p-8"
+      data-original-leadform=""
+      data-form-source={formSource}
+    >
+      {/* Bot trap — hidden from people, filled by scripts. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <h3 className="text-[1.25rem] font-bold tracking-[-0.01em]">{heading}</h3>
       <p className="mt-1 text-small text-ink-500">{leadFormCopy.lead}</p>
       <div className={compact ? "mt-6 space-y-4" : "mt-6 grid gap-4 sm:grid-cols-2"}>
@@ -144,13 +233,29 @@ export function LeadForm({
         </label>
       </div>
       {errors.consent ? <p className="mt-2 text-caption text-danger-500">{errors.consent}</p> : null}
+      {sendError ? (
+        <p role="alert" className="mt-4 rounded-xl bg-danger-50 px-3.5 py-2.5 text-small text-danger-700">
+          {sendError}
+        </p>
+      ) : null}
       <button
         type="submit"
+        disabled={sending}
         className={cn(
-          "shadow-cta mt-6 inline-flex h-14 w-full items-center justify-center rounded-full bg-accent-600 px-8 text-body font-semibold text-white transition-colors hover:bg-accent-700",
+          "shadow-cta mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-accent-600 px-8 text-body font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-70",
         )}
       >
-        {cta}
+        {sending ? (
+          <>
+            <svg aria-hidden="true" className="size-4 animate-spin" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+              <path d="M14.5 8A6.5 6.5 0 0 0 8 1.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Sender…
+          </>
+        ) : (
+          cta
+        )}
       </button>
       <p className="mt-3 text-center text-caption text-ink-500">{leadFormCopy.footnote}</p>
     </form>

@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/Badge";
 import { statusLabel, statusTone } from "@/config/pipeline";
 import { temperatureLabels } from "@/lib/scoring/leadScore";
 import type { LeadRow } from "@/lib/supabase/types";
+import { formSourceLabels, type FormSource } from "@/lib/leads/formSource";
 import { formatDateTime, relativeTime } from "@/lib/utils/format";
 
 /**
@@ -43,6 +44,9 @@ export function LeadListItem({
           </span>
           <span className="mt-0.5 block truncate text-small text-ink-500">
             {lead.lead_type === "erhverv" ? "Erhverv" : "Privat"}
+            {lead.form_source && lead.form_source !== "forsikringstjek"
+              ? ` · ${formSourceLabels[lead.form_source as FormSource]?.split(" – ")[1] ?? lead.form_source}`
+              : ""}
             {lead.selected_products.length
               ? ` · ${lead.selected_products.slice(0, 3).join(", ")}`
               : ""}

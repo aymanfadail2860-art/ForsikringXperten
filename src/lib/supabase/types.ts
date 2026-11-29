@@ -66,6 +66,10 @@ export type LeadRow = {
   msclkid: string | null;
   consent_id: string | null;
   session_id: string | null;
+  /** Which form the lead came from — see src/lib/leads/formSource.ts. */
+  form_source: string | null;
+  /** One id per send, reused on retry; unique, so a double tap cannot create two leads. */
+  submission_id: string | null;
 };
 
 export type LeadInsert = Omit<

@@ -68,13 +68,15 @@ test.describe("forsikringstjek", () => {
     // Step 5 — contact preference and consent
     await page.getByRole("radio", { name: "Ring mig op" }).check();
     await page.getByRole("checkbox", { name: /samtykke/ }).check();
-    await page.getByRole("button", { name: "Send mit forsikringstjek" }).click();
+    // A double tap must still send one lead.
+    await page.getByRole("button", { name: "Send mit forsikringstjek" }).dblclick();
 
     // Confirmation
     await expect(page.getByRole("heading", { name: /Tak, Anna/ })).toBeVisible();
 
     expect(requests).toHaveLength(1);
     const payload = requests[0] as Record<string, unknown>;
+    expect(payload.submissionId).toMatch(/^[0-9a-f-]{36}$/);
     expect(payload.leadType).toBe("privat");
     expect(payload.selectedProducts).toEqual(["bilforsikring", "indboforsikring"]);
     expect(payload.primaryGoal).toBe("begge");

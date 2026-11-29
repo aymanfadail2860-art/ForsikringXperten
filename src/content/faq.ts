@@ -1,4 +1,4 @@
-import { siteConfig, reviewIsDocumentedFree } from "@/config/site";
+import { siteConfig, showFreeWording } from "@/config/site";
 
 export type FaqItem = { question: string; answer: string };
 
@@ -12,7 +12,7 @@ export type FaqItem = { question: string; answer: string };
 export const generalFaq: FaqItem[] = [
   {
     question: "Koster det noget at få gennemgået mine forsikringer?",
-    answer: reviewIsDocumentedFree
+    answer: showFreeWording
       ? "Nej. Gennemgangen er gratis og uforpligtende. Du betaler først noget, hvis du selv vælger at tegne en forsikring gennem os."
       : "Du får prisen at vide, inden vi går i gang. Du forpligter dig ikke til noget ved at bede om en gennemgang.",
   },

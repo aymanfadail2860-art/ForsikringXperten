@@ -130,6 +130,10 @@ function LeadFunnelForm({
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
+  // One id for this send, reused on retry, and a guard while a send is under
+  // way: a double tap on "Send" cannot create two leads.
+  const submissionId = useRef<string | null>(null);
+  const inFlight = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sessionId] = useState<string | null>(() => readOrCreateSessionId());
   /** Which way the last step change went, so the transition can match it. */
@@ -292,6 +296,9 @@ function LeadFunnelForm({
       return;
     }
 
+    if (inFlight.current) return;
+    inFlight.current = true;
+    submissionId.current ??= crypto.randomUUID();
     setStatus("submitting");
     setSubmitError(null);
 
@@ -302,6 +309,7 @@ function LeadFunnelForm({
         body: JSON.stringify(
           toLeadPayload(state, {
             sessionId: sessionId ?? undefined,
+            submissionId: submissionId.current,
             attribution: getAttribution() as Record<string, string | undefined>,
           }),
         ),
@@ -343,6 +351,8 @@ function LeadFunnelForm({
       );
       setStatus("error");
       trackEvent("lead_submit_failed", { lead_type: state.leadType, reason: "network" });
+    } finally {
+      inFlight.current = false;
     }
   };
 

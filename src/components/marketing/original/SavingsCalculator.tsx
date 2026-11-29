@@ -9,8 +9,7 @@ import { cn } from "@/lib/utils/cn";
 /**
  * The original's three-step savings calculator ("Beregn din besparelse"),
  * restored with its texts and its estimate (9–27 % of base premiums). The
- * result shows the original's form, which — as in the original — does not
- * send anything; see LeadForm.
+ * result shows the original's form, which sends the answers with the lead.
  */
 type Segment = "privat" | "erhverv";
 
@@ -69,6 +68,14 @@ export function SavingsCalculator() {
           heading={c.result.formHeading}
           cta={c.result.formCta}
           idPrefix="calc"
+          formSource="beregner"
+          leadType={segment}
+          calculator={{
+            products: selected,
+            revenueMio: segment === "erhverv" ? Number(revenue) || 0 : undefined,
+            employees: segment === "erhverv" ? Number(employees) || 0 : undefined,
+            provider: provider || undefined,
+          }}
         />
       </div>
     );
