@@ -7,6 +7,7 @@ export const metadata: Metadata = buildMetadata({
   title: frontCopy.meta.title,
   description: frontCopy.meta.description,
   path: "/forside-b",
+  absoluteTitle: true,
   // Never indexed: it is the same page as "/" with one sentence changed, and
   // two near-identical pages in the index compete with each other.
   noIndex: true,

@@ -2,89 +2,84 @@
 
 Kort status til næste session.
 
+## Arbejdsaftale med ejeren (gælder fra 2026-11-29)
+
+- **Lovable-versionen er originalen:** https://forsikring-savings-guide.lovable.app
+- **Ingen indholdsændring uden ja.** Copy, tal, løfter, billeder og sektioner må udfordres, men ikke fjernes, skjules, flyttes eller omskrives uden ejerens udtrykkelige ja. Det gælder også feature flags og konfiguration, der gør indhold usynligt.
+- **Sådan fremlægges et forslag:** det eksisterende element, begrundelsen og det konkrete forslag. Vent derefter på ja.
+- **Dokumentationsspørgsmål** samles i `docs/copy/arbejdsudkast.md`, så ejeren kan tage stilling før offentliggørelse.
+- **Gennemsyn, ikke produktion:** Versionen på branchen er til gennemsyn og sættes ikke i produktion.
+
 ## Hvor
 
 - **Repo og branch:** `aymanfadail2860-art/ForsikringXperten`, branch `claude/forside-konvertering-v2`.
 - **Preview:** https://forsikringxperten-git-claude-forside-konvertering-v2-skrotnu.vercel.app
   (Vercel-projekt `forsikringxperten`, team `Skrotnu`). Brandnavnet er ForsikringsXperten.
-- **Facit for design og tekst:** https://forsikring-savings-guide.lovable.app
-  (`/privatforsikringer` og `/erhvervsforsikringer` svarer til vores `/privat` og `/erhverv`).
-- **Push:** Pushes fra klonen `/home/user/forsikringxperten`, der har skriveadgang via sessionen. Arbejdskopien `/home/user/ForsikringXperten` har `node_modules`.
+- **Push:** Pushes fra klonen `/home/user/forsikringxperten`. Arbejdskopien `/home/user/ForsikringXperten` har `node_modules`.
+- **Netværk:** Lovable-domænet er tilladt i Default-miljøet. Originalens kode kan hentes fra `/assets/*.js` på domænet.
 
 ## Hvad siden er nu
 
-**Design:** Hele sitet bruger Lovable-udtrykket.
-- Plus Jakarta Sans til al tekst, Lovables farver (navy `#0b1a31`/`#10284d` og orange) og lys baggrund med blå-orange glød i toppen.
-- Pill-knapper, hvide kort med 24 px radius og en lys footer.
-- Logoet er en navy cirkel med "Forsikring" og et orange "x" og "perten".
-- Knapper bruger `#e55a00` i stedet for Lovables `#fa6e1d`, fordi hvid tekst på den lyse orange kun har 2,9:1 kontrast.
+Lovable-originalen er gendannet i sin helhed. Tekster og data er hentet fra originalens publicerede kildekode.
 
-**Struktur:**
+| Side | Indhold |
+|---|---|
+| `/` | Hero (badge 4,9/5, lead med 4.300 kr., kort med counter, -27 %, tiles, badges og rådgiverfoto), tal-bånd og navnebånd, "Sådan fungerer det", beregneren (`#beregner`), "Rådgivning du kan stole på", "Vi rådgiver privat og erhverv", "Kunder der allerede sparer" (`#kundehistorier`: 3 citater og 3 cases), "Bliv ringet op af en ekspert" (`#ring-op`, formular) og CTA-bånd |
+| `/forside-b` | Samme side med en anden overskrift (A/B) |
+| `/privat` | Originalens `/privatforsikringer`: hero, 9 kort med "Typisk besparelse", "De fem huller vi oftest finder" med formular og bånd |
+| `/erhverv` | Originalens `/erhvervsforsikringer`: hero, 9 brancher med besparelse, 5 trin med formular og bånd med 8-35 % |
 
-| Side | Indhold | Mål |
-|---|---|---|
-| `/` | Lovable-hero (overskrift, lead, to knapper, tjekliste, kort) og "Vi rådgiver privat og erhverv". Derefter footer. | `/privat`, `/erhverv` |
-| `/forside-b` | Samme med en anden overskrift (A/B, se `docs/FORSIDE-AB.md`) | samme |
-| `/privat` | Hero, 6 policekort, "De fem huller, vi leder efter", tilbudskort og navy bånd | `/forsikringstjek?type=privat` |
-| `/erhverv` | Hero, 6 brancher (risici og fejl), "Sådan arbejder vi med erhverv", tilbudskort og navy bånd | `/forsikringstjek?type=erhverv` |
+**Fælles elementer:**
+- Topbar: Privat, Erhverv, Beregn besparelse, Kundehistorier, Blog og Om os.
+- Footer: "Sider" og "Tryghed", telefon, e-mail og CVR-linjen.
+- Mobilens bundbjælke med ring-knap.
 
-**Navigation:** Topbaren har Privat, Erhverv, Guides, Om os og en orange knap. Mobil har kun en rund menuknap. Menuen er en simpel liste med én orange knap. Der er ingen undermenuer.
+**Indstillinger:**
+- `reviewIsFree` er sat til bekræftet efter ejerens instruktion, så "gratis" står overalt.
+- Knapfarven er originalens `#fa6e1d`.
 
-**Bundbjælke:** Den bærer segmentet på landingssiderne og vises ikke på forsiden.
+**Bevidste afvigelser:** Links følger projektets ruter. Booking-knapperne går ind i forsikringstjekket med segmentet valgt på `/privat` og `/erhverv`. Den fulde tabel står i `docs/copy/arbejdsudkast.md`.
 
-**Hvad der er ændret i Lovable-teksten:** se `docs/copy/arbejdsudkast.md`.
+**Formularerne sender intet, som i originalen.** Forslaget om at koble dem til `/api/leads` venter på ja.
 
 ## Filer
 
-- Tekst: `src/content/pageCopy.ts`. Knaptekster i `src/config/cta.ts` (styres af "gratis"-flaget).
-- Komponenter: `src/components/marketing/FrontPage.tsx`, `SegmentPages.tsx`, `LandingParts.tsx` og `FunnelLinks.tsx`.
-- Fælles: `src/app/layout.tsx` (font), `src/app/globals.css` (farver), `Header.tsx`, `Footer.tsx`, `Logo.tsx`, `StickyMobileCta.tsx`, `ui/Button.tsx` og `config/navigation.ts`.
-- **Uændret:** funnel, formularlogik, `/api/*`, `/lp/*`-kampagnesider, produkt- og branchesider. De får blot ny font og farve.
+- **Tekst og data:** `src/content/pageCopy.ts`. Fotoet ligger i `public/images/hero-advisor.jpg`.
+- **Komponenter:** `src/components/marketing/FrontPage.tsx`, `SegmentPages.tsx`, `LandingParts.tsx` og `FunnelLinks.tsx`.
+- **Originalens komponenter:** `original/` med `LeadForm`, `SavingsCalculator`, `Counter`, `Reveal` og `Icons`.
+- **Fælles:** `globals.css` (farver, glass-card, reveal, float), `Header.tsx`, `Footer.tsx`, `StickyMobileCta.tsx`, `config/navigation.ts`, `config/cta.ts` og `config/site.ts`.
 
 ## Tracking (`cta_click.cta_location`)
 
 | Placering | Hvad |
 |---|---|
-| `hero_starter` | Forsidens knapper til `/privat` og `/erhverv` |
-| `segment_hero` | Landingssidens hero-knap |
-| `segment_card` | Policekort og branchekort (ny) |
-| `segment_offer` | Hullerne, tilbudskortet og det navy bånd |
+| `hero` | Forsidens hero-knapper, "Rådgivning"-knapper og "Se alle kundehistorier" |
+| `process` | Knappen under "Sådan fungerer det" |
+| `hero_starter` | Segmentkort til `/privat` og `/erhverv` |
+| `segment_hero`, `segment_card`, `segment_offer` | Landingssiderne |
+| `footer_cta` | Forsidens CTA-bånd |
 | `sticky_mobile`, `header` | Uændret |
 
-`cta_label` er ændret til Lovable-teksterne ("Book gennemgang" og "Book risikogennemgang"). Sammenlign derfor på tværs af udgivelser via `cta_location`.
+## Verificeret (lokalt, produktionsbuild, Chromium)
 
-## Verificeret
-
-Lokalt mod en produktionsbuild i Chromium:
-- **Typecheck og lint:** rene.
-- **vitest:** 56/56.
-- **Playwright:** 111 bestået, 9 sprunget over (de gælder kun det andet projekt, desktop eller mobil).
+- typecheck og lint: rene
+- vitest: 55/55
+- Playwright: 115 bestået, 9 sprunget over (de gælder kun det andet projekt, desktop eller mobil)
 
 Testene dækker:
-- topbaren og mobilmenuen
-- forside → landingsside → korrekt formulartrin for begge segmenter
+- originalens sektioner og navne på forsiden
+- beregnerens estimat
+- at formularen viser tak uden at sende
+- bundbjælken med ring-knap
+- topbar og mobilmenu
+- begge kunderejser til korrekt formulartrin
 - direkte annoncebesøg
 - `?intent=tilbud`
-- tracking pr. placering
-- bundknappens overdragelse i begge scrollretninger
 
-Unit-testene afviser undokumenterede påstande: ratings, besparelser, "certificeret", "gratis" uden flag og svartider.
+Unit-testen kræver, at hvert dokumentationsspørgsmål på siderne står i `docs/copy/arbejdsudkast.md`.
 
-Sammenligningen side om side med Lovable ved 390 og 1440 px viser:
-- overskriften har samme størrelse som i Lovable (36 px på mobil, 60 og 48 px på desktop)
-- overskriften står samme sted (±5 px)
-- knapperne har samme højde (56 px)
-
-**Ikke en gemt henvendelse:** `/api/leads` er kun testet med mocks. Supabase er ikke konfigureret i preview.
+**Ikke en gemt henvendelse:** Hverken funnelen mod Supabase eller originalens formularer gemmer noget i preview.
 
 ## Åbne punkter
 
-1. **Bekræft fakta i `site.ts`:**
-   - "gratis" (`reviewIsFree`) slår Lovables "Book gratis gennemgang" til
-   - svartid (Lovable siger 24 timer, `site.ts` siger 1-2 hverdage)
-   - telefon (Lovables +45 70 12 34 56 ligner en pladsholder)
-   - CVR og registrering som forsikringsformidler
-2. **Rigtige tal og cases:** Ratings, kundeantal, besparelser og cases fra Lovable kan først vises, når de er dokumenteret.
-3. **Rådgiverfoto:** et rigtigt foto med samtykke kan erstatte Lovables billede i heroen.
-4. **Brandnavn:** logoet skriver "Forsikringxperten", mens briefen skriver "ForsikringsXperten".
-5. **Leadlagring** mod et rigtigt Supabase-projekt.
+Se `docs/copy/arbejdsudkast.md`: dokumentationsspørgsmål 1–17 og forslag 1–4, som venter på ja. Hertil kommer brandstavningen ("Forsikringxperten" eller "ForsikringsXperten") og leadlagring mod Supabase.

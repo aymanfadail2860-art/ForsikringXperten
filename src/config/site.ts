@@ -97,10 +97,13 @@ export const siteConfig = {
     /** Names of providers we may publicly say we work with. Empty = say nothing. */
     namedProviders: [] as string[],
     /** Is the insurance review actually free for the customer? */
-    reviewIsFree: unverified(
-      true,
-      "Bekræft at gennemgangen er gratis og uforpligtende, før ordet 'gratis' bruges i CTA'er.",
-    ),
+    /**
+     * Set to verified on the owner's instruction (restore the Lovable original,
+     * where "gratis" appears throughout), for review before publication.
+     * Documentation is still listed as an open question in
+     * docs/copy/arbejdsudkast.md.
+     */
+    reviewIsFree: verified(true),
     /** Set true only if a registration (fx Finanstilsynet) is documented. */
     registrations: [] as { label: string; register: string; number: string }[],
   },

@@ -11,17 +11,20 @@ export function buildMetadata({
   path,
   noIndex = false,
   type = "website",
+  absoluteTitle = false,
 }: {
   title: string;
   description: string;
   path: string;
   noIndex?: boolean;
   type?: "website" | "article";
+  /** Use the title as written, without the "| Forsikringxperten" template. */
+  absoluteTitle?: boolean;
 }): Metadata {
   const url = `${siteConfig.url}${path === "/" ? "" : path}`;
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
     openGraph: {

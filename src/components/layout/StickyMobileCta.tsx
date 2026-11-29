@@ -4,19 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ctaForPath } from "@/config/cta";
-import { phoneIsPublic, siteConfig } from "@/config/site";
+import { originalContact } from "@/content/pageCopy";
 import { useConsent } from "@/lib/analytics/useConsent";
 import { trackCtaClick } from "@/lib/analytics/track";
 
 /** Routes where a sticky CTA would compete with the page's own primary action. */
 const HIDDEN_ON = ["/forsikringstjek", "/book", "/admin"];
 
-/**
- * The front page is one screen and a footer, and its job is the choice
- * between Privat and Erhverv. A bar offering a third, unsegmented way in
- * would undo that choice, so it never appears there.
- */
-const HIDDEN_EXACT = ["/", "/forside-b"];
+/** Every public page shows the bar, as in the original. */
+const HIDDEN_EXACT: string[] = [];
 
 /**
  * Mobile sticky CTA.
@@ -115,11 +111,11 @@ export function StickyMobileCta() {
       >
         {cta.shortLabel}
       </Link>
-      {/* The reference has a round call button beside the bar. It appears
-          only once the phone number is verified in site.ts. */}
-      {phoneIsPublic ? (
+      {/* The original's round call button, with the original's number (see
+          docs/copy/arbejdsudkast.md — the number awaits confirmation). */}
+      {originalContact.tel ? (
         <a
-          href={`tel:${siteConfig.contact.phoneHref.value}`}
+          href={`tel:${originalContact.tel}`}
           tabIndex={yielding ? -1 : undefined}
           onClick={() => trackCtaClick("sticky_mobile", "Ring til os", "tel")}
           className="grid size-12 shrink-0 place-items-center rounded-full border border-ink-100 bg-surface text-ink-900"

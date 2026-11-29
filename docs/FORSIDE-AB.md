@@ -8,8 +8,7 @@ To versioner af forsiden ligger på hver sin URL. Fra denne runde er det
 | A       | `/`           | "Betaler du for meget for dine forsikringer?" (Lovable-overskriften) |
 | B       | `/forside-b`  | "Hvad betaler du for – og hvad står du selv med?" |
 
-Alt andet er identisk: samme lead, samme kort og de samme to knapper til
-`/privat` og `/erhverv`. Den tidligere test af rådgivernoten
+Alt andet er identisk: hele den gendannede Lovable-forside. Den tidligere test af rådgivernoten
 ligger i historikken (før denne runde).
 
 `/forside-b` er `noindex` og står i `robots.txt`, så den ikke konkurrerer med

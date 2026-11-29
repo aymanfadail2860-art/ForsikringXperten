@@ -7,6 +7,7 @@ export const metadata: Metadata = buildMetadata({
   title: privatCopy.meta.title,
   description: privatCopy.meta.description,
   path: "/privat",
+  absoluteTitle: true,
 });
 
 /**

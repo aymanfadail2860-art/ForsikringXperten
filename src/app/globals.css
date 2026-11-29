@@ -35,20 +35,18 @@
   --color-navy: #10284d;
   --color-navy-soft: #1b3560;
 
-  /* --- Accent / CTA: orange ------------------------------------------
-     The reference's orange (#fa6e1d) gives white text only 2.9:1. Button
-     fills use 600 (#e55a00, 3.6:1 — the large-text level, with bold labels);
-     500 is kept for non-text marks such as the "x" in the wordmark and the
-     last bar in the hero chart. Link text on white uses 700 (5.2:1). */
+  /* --- Accent / CTA: orange, as in the original ----------------------
+     500 and 600 are the original's CTA colour (oklch(70% .19 45)), used for
+     button fills, eyebrows and highlighted numbers. 700 is the hover state. */
   --color-accent-50: #fff4ec;
   --color-accent-100: #ffe4d1;
   --color-accent-200: #ffc8a3;
   --color-accent-300: #ffa56b;
   --color-accent-400: #fa8a43;
   --color-accent-500: #fa6e1d;
-  --color-accent-600: #e55a00;
-  --color-accent-700: #b94a00;
-  --color-accent-800: #973d00;
+  --color-accent-600: #fa6e1d;
+  --color-accent-700: #e55a00;
+  --color-accent-800: #b94a00;
   --color-accent-900: #7a3200;
 
   /* Light blue used for chart bars and the hero glow. */
@@ -62,7 +60,7 @@
 
   /* --- Semantic (forms, admin, states) ------------------------------ */
   --color-success-50: #ecfdf3;
-  --color-success-500: #12a150;
+  --color-success-500: #269e5f;
   --color-success-700: #0a7038;
   --color-warning-50: #fff8eb;
   --color-warning-500: #d99000;
@@ -216,6 +214,76 @@
       radial-gradient(90% 80% at 95% 10%, rgb(250 110 29 / 0.16) 0%, transparent 55%);
   }
 
+  /* The original's cards: translucent white, hairline border, soft shadow,
+     24 px radius. */
+  .glass-card {
+    background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgb(223 229 236 / 0.9);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 1px 2px rgb(16 40 77 / 0.04),
+      0 10px 30px -18px rgb(16 40 77 / 0.18);
+  }
+
+  .hover-lift {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 4px rgb(16 40 77 / 0.05),
+      0 28px 60px -20px rgb(16 40 77 / 0.28);
+  }
+
+  .shadow-lift {
+    box-shadow:
+      0 2px 4px rgb(16 40 77 / 0.05),
+      0 28px 60px -20px rgb(16 40 77 / 0.28);
+  }
+
+  .shadow-cta {
+    box-shadow: 0 12px 28px -10px rgb(250 110 29 / 0.6);
+  }
+
+  .surface-navy {
+    background-image: linear-gradient(135deg, #10284d 0%, #1c3c6b 100%);
+  }
+
+  /* Scroll reveal and the floating hero card, as in the original. */
+  @keyframes fx-reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .reveal {
+    opacity: 0;
+  }
+  .reveal.is-visible {
+    animation: fx-reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes fx-float-slow {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+  .float-slow {
+    animation: fx-float-slow 7s ease-in-out infinite;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
@@ -313,6 +381,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .float-slow {
+    animation: none !important;
   }
 
   /* The marker is simply there — no delay, no stroke. */

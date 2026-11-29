@@ -49,7 +49,7 @@ function Body({ children, arrow }: { children: ReactNode; arrow: boolean }) {
 }
 
 const pill =
-  "inline-flex h-14 items-center justify-center gap-2.5 rounded-full px-8 text-center text-body font-bold transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]";
+  "inline-flex h-14 items-center justify-center gap-2.5 rounded-full px-8 text-center text-body font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]";
 
 /**
  * A pill link. `primary` marks the page's own main action, which the sticky
@@ -62,12 +62,15 @@ export function PillLink({
   variant = "primary",
   primaryAction = variant === "primary",
   arrow = variant === "primary",
+  icon,
   className,
 }: {
+  /** Optional leading icon, as on the original's "Bliv ringet op". */
+  icon?: ReactNode;
   href: string;
   label: string;
   location: CtaLocation;
-  variant?: "primary" | "secondary" | "onDark";
+  variant?: "primary" | "secondary" | "onDark" | "ghost";
   primaryAction?: boolean;
   arrow?: boolean;
   className?: string;
@@ -80,13 +83,15 @@ export function PillLink({
       className={cn(
         pill,
         variant === "primary" &&
-          "bg-accent-600 text-white shadow-[0_12px_30px_-12px_rgb(229_90_0/0.7)] hover:bg-accent-700",
+          "shadow-cta bg-accent-600 text-white hover:bg-accent-700",
         variant === "secondary" &&
           "border border-ink-100 bg-surface/80 text-ink-900 shadow-sm hover:border-ink-200 hover:bg-surface",
-        variant === "onDark" && "border border-white/25 bg-white/15 text-white hover:bg-white/25",
+        variant === "onDark" && "border border-white/30 bg-white/60 text-ink-900 hover:bg-white/80",
+        variant === "ghost" && "h-auto px-0 text-ink-900 hover:text-accent-700",
         className,
       )}
     >
+      {icon}
       <Body arrow={arrow}>{label}</Body>
     </Link>
   );

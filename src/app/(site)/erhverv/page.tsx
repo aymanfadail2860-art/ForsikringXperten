@@ -7,6 +7,7 @@ export const metadata: Metadata = buildMetadata({
   title: erhvervCopy.meta.title,
   description: erhvervCopy.meta.description,
   path: "/erhverv",
+  absoluteTitle: true,
 });
 
 /**

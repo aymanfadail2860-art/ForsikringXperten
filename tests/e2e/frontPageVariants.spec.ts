@@ -33,22 +33,22 @@ const VARIANTS = [
 ] as const;
 
 const PRIVAT_CTA = /^Book (gratis )?gennemgang$/;
+const BOOK = /^Book gratis gennemgang$/;
 const ERHVERV_CTA = /^Book (gratis )?risikogennemgang$/;
 
 const heroLink = (page: Page, name: string) =>
   page.getByRole("main").getByRole("link", { name }).first();
 
-test.describe("front page", () => {
+test.describe("front page (Lovable original)", () => {
   for (const variant of VARIANTS) {
-    test(`${variant.path}: headline and both ways on, on the first screen`, async ({ page }) => {
+    test(`${variant.path}: headline, badge and both hero buttons on the first screen`, async ({ page }) => {
       await page.goto(variant.path);
       await acceptCookies(page);
 
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(variant.hook);
-      await expect(heroLink(page, "Se privatforsikringer")).toBeInViewport();
-      await expect(heroLink(page, "Se erhvervsforsikringer")).toBeInViewport();
-      // The card's amount is an example, and says so.
-      await expect(page.getByText("Eksempel", { exact: true })).toBeVisible();
+      await expect(page.getByText("4,9/5 baseret på 500+ kunder")).toBeInViewport();
+      await expect(heroLink(page, "Book gratis gennemgang")).toBeInViewport();
+      await expect(heroLink(page, "Bliv ringet op")).toBeVisible();
     });
   }
 
@@ -67,17 +67,26 @@ test.describe("front page", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
-  test("every way on from the front page leads to a landing page, not the funnel", async ({ page }) => {
+  test("every original section is on the page", async ({ page }) => {
     await page.goto("/");
     await acceptCookies(page);
-    const hrefs = await page
-      .getByRole("main")
-      .getByRole("link")
-      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(new Set(hrefs)).toEqual(new Set(["/privat", "/erhverv"]));
+    for (const h of [
+      "Sådan fungerer det",
+      "Beregn din besparelse",
+      "Rådgivning du kan stole på",
+      "Vi rådgiver privat og erhverv",
+      "Kunder der allerede sparer",
+      "Bliv ringet op af en ekspert",
+      "Klar til at se, hvad du kan spare?",
+    ]) {
+      await expect(page.getByRole("heading", { name: h, exact: true })).toHaveCount(1);
+    }
+    for (const t of ["Jesper H.", "Louise B.", "Anders M.", "Familien Kjær, Aarhus", "Nordvest Byg ApS", "Gennemsnitlig kundetilfredshed"]) {
+      await expect(page.getByRole("main").getByText(t).first()).toBeVisible();
+    }
   });
 
-  test("an entry is tracked and lands on its own page, from both versions", async ({ page }) => {
+  test("the segment cards lead to /privat and /erhverv, tracked", async ({ page }) => {
     for (const path of ["/", "/forside-b"]) {
       await page.goto(path);
       await acceptCookies(page);
@@ -86,27 +95,64 @@ test.describe("front page", () => {
       expect(await pushed(page)).toContainEqual(
         expect.objectContaining({ event: "cta_click", cta_location: "hero_starter", cta_href: "/erhverv" }),
       );
-
       await page.goto(path);
       await heroLink(page, "Se privatforsikringer").click();
       await expect(page).toHaveURL(/\/privat$/);
     }
   });
 
-  test("no bottom bar on the front page, even at the footer", async ({ page, isMobile }) => {
+  test("the savings calculator gives the original estimate", async ({ page }) => {
+    await page.goto("/#beregner");
+    await acceptCookies(page);
+    const calc = page.locator("#beregner");
+    await calc.getByRole("button", { name: /^privat/i }).click();
+    await calc.getByRole("button", { name: "Videre" }).click();
+    await calc.getByRole("button", { name: "Bil", exact: true }).click();
+    await calc.getByRole("button", { name: "Videre" }).click();
+    await calc.getByRole("button", { name: "Se min besparelse" }).click();
+    // Bil 6.200 kr. × 9–27 % × 1,125, rounded to hundreds.
+    await expect(calc.getByText("600–1.900 kr.")).toBeVisible();
+    await expect(calc.getByRole("heading", { name: "Få din præcise besparelse" })).toBeVisible();
+  });
+
+  test("the call-me-back form validates and thanks — and, as in the original, sends nothing", async ({ page }) => {
+    const posts: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && r.url().includes("/api/leads")) posts.push(r.url());
+    });
+    await page.goto("/#ring-op");
+    await acceptCookies(page);
+    const form = page.locator("#ring-op form");
+    await form.getByRole("button", { name: "Ring mig op" }).click();
+    await expect(form.getByText("Skriv dit navn")).toBeVisible();
+    await expect(form.getByText("Du skal acceptere behandling af data")).toBeVisible();
+
+    await form.getByLabel("Navn").fill("Test Person");
+    await form.getByLabel("Telefon").fill("12345678");
+    await form.getByLabel("E-mail").fill("test@example.com");
+    await form.getByRole("checkbox").check();
+    await form.getByRole("button", { name: "Ring mig op" }).click();
+    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+    expect(posts).toHaveLength(0);
+  });
+
+  test("the bottom bar shows on the front page too, with the call button", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the bar is mobile-only");
     await page.goto("/");
     await acceptCookies(page);
-    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-    await page.waitForTimeout(300);
-    await expect(page.locator("[data-sticky-cta]")).toHaveCount(0);
+    await page
+      .getByRole("heading", { name: "Kunder der allerede sparer" })
+      .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    const bar = page.locator("[data-sticky-cta]");
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole("link", { name: "Ring til os" })).toHaveAttribute("href", "tel:+4570123456");
   });
 });
 
 const LANDINGS = [
   {
     path: "/privat",
-    hook: /Dine privatforsikringer/,
+    hook: /Dine privatforsikringer – gennemgået gratis/,
     cta: PRIVAT_CTA,
     href: "/forsikringstjek?type=privat",
     nextStep: /Hvilke forsikringer/,
@@ -129,6 +175,7 @@ test.describe("landing pages", () => {
       await acceptCookies(page);
 
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(l.hook);
+      await expect(page.getByText(/Typisk besparelse:/).first()).toBeVisible();
       const hero = page.getByRole("main").getByRole("link", { name: l.cta }).first();
       await expect(hero).toBeInViewport();
       await expect(hero).toHaveAttribute("href", l.href);
@@ -169,7 +216,7 @@ test.describe("landing pages", () => {
     test.skip(isMobile, "the header button is desktop-only; the bar covers mobile");
     await page.goto("/erhverv");
     await acceptCookies(page);
-    await expect(page.getByRole("banner").getByRole("link", { name: ERHVERV_CTA })).toHaveAttribute(
+    await expect(page.getByRole("banner").getByRole("link", { name: BOOK })).toHaveAttribute(
       "href",
       "/forsikringstjek?type=erhverv",
     );
@@ -191,7 +238,7 @@ test.describe("sticky bar hands over to the page's own button", () => {
       .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(bar(page)).toBeVisible();
     await expect(bar(page)).not.toHaveAttribute("data-yielding", "");
-    await expect(bar(page).getByRole("link")).toHaveAttribute("href", "/forsikringstjek?type=erhverv");
+    await expect(bar(page).getByRole("link").first()).toHaveAttribute("href", "/forsikringstjek?type=erhverv");
 
     const offer = page.getByRole("main").getByRole("link", { name: ERHVERV_CTA }).last();
     await offer.scrollIntoViewIfNeeded();

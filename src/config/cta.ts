@@ -84,11 +84,13 @@ export const offerReviewCta = {
  * reviewed?". Everywhere else it is the general forsikringstjek.
  */
 export function ctaForPath(pathname: string): { label: string; shortLabel: string; href: string } {
-  if (pathname === "/privat") {
-    return { label: segmentCta.private.label, shortLabel: segmentCta.private.label, href: segmentCta.private.href };
-  }
-  if (pathname === "/erhverv") {
-    return { label: segmentCta.business.label, shortLabel: segmentCta.business.label, href: segmentCta.business.href };
-  }
-  return { label: primaryCta.label, shortLabel: primaryCta.shortLabel, href: primaryCta.href };
+  // The label is the original's "Book gratis gennemgang" everywhere; on a
+  // landing page the destination carries the segment.
+  const href =
+    pathname === "/privat"
+      ? segmentCta.private.href
+      : pathname === "/erhverv"
+        ? segmentCta.business.href
+        : primaryCta.href;
+  return { label: primaryCta.label, shortLabel: primaryCta.shortLabel, href };
 }

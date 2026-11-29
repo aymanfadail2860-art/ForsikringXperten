@@ -1,142 +1,174 @@
+import { Container } from "@/components/ui/Layout";
 import { CardLink, PillLink } from "./FunnelLinks";
-import { Band, CheckIcon, ClosingBand, OfferCard, SectionHeading, SegmentHero } from "./LandingParts";
-import { ctaLabels, erhvervCopy, privatCopy } from "@/content/pageCopy";
-import { segmentCta } from "@/config/cta";
+import { CheckIcon, CtaBand, SectionHeading, SegmentHero } from "./LandingParts";
+import { Reveal } from "./original/Reveal";
+import { LeadForm } from "./original/LeadForm";
+import { Target, TrendingDown, TriangleAlert } from "./original/Icons";
+import {
+  CALCULATOR_HREF,
+  CALLBACK_ANCHOR,
+  FUNNEL_ERHVERV,
+  FUNNEL_PRIVAT,
+  erhvervCopy,
+  privatCopy,
+} from "@/content/pageCopy";
 
 /**
- * The two landing pages, after the reference's /privatforsikringer and
- * /erhvervsforsikringer. Each works for a visitor straight from an ad and
- * reads in three movements:
- *
- *   the question     hero
- *   the recognition  what we look at, policy by policy or industry by industry,
- *                    and the holes we look for
- *   the offer        what happens next, and the button into the funnel with
- *                    the segment already chosen
+ * /privat and /erhverv — the original's /privatforsikringer and
+ * /erhvervsforsikringer, restored for review. Every booking button goes into
+ * the forsikringstjek with the segment chosen; "Bliv ringet op" scrolls to
+ * the form on the same page.
  */
 
 export function PrivatPage() {
   const c = privatCopy;
-  const cta = { label: ctaLabels.privat, href: segmentCta.private.href };
   return (
     <>
-      <SegmentHero eyebrow={c.eyebrow} headline={c.headline} lead={c.lead} primary={cta} secondary={c.secondary} />
+      <SegmentHero
+        eyebrow={c.eyebrow}
+        headline={c.headline}
+        lead={c.lead}
+        primary={{ label: c.primary, href: FUNNEL_PRIVAT }}
+        secondary={{ label: c.secondary, href: CALCULATOR_HREF }}
+      />
 
-      <Band>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {c.products.map((p) => (
-            <li
-              key={p.title}
-              className="flex flex-col rounded-[1.5rem] border border-ink-100 bg-surface p-6 shadow-[0_20px_50px_-35px_rgb(16_40_77/0.35)] sm:p-7"
-            >
-              <h2 className="text-[1.1875rem] font-bold tracking-[-0.02em]">{p.title}</h2>
-              <p className="mt-2 text-small leading-[1.5rem] text-ink-500">{p.body}</p>
-              <CardLink href={cta.href} label={ctaLabels.check} location="segment_card" className="mt-auto pt-6" />
-            </li>
-          ))}
-        </ul>
-      </Band>
+      <section>
+        <Container className="py-20">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {c.products.map((p, i) => (
+              <Reveal key={p.title} delay={(i % 3) * 90}>
+                <article className="glass-card hover-lift h-full p-8">
+                  <h2 className="text-[1.25rem] font-bold">{p.title}</h2>
+                  <p className="mt-3 text-small text-ink-500">{p.desc}</p>
+                  <p className="mt-5 inline-flex rounded-full bg-success-500/10 px-3 py-1 text-caption font-semibold text-success-500">
+                    {p.saving}
+                  </p>
+                  <div className="mt-6">
+                    <CardLink href={FUNNEL_PRIVAT} label={c.cardCta} location="segment_card" />
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
 
-      <Band tint id="huller">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
+      <section id="ring-op" className="scroll-mt-20 bg-surface-muted/40 py-20">
+        <Container width="content" className="grid gap-12 lg:grid-cols-2 lg:items-center">
+          <Reveal>
             <SectionHeading title={c.holes.heading} />
-            <ul className="mt-7 space-y-3.5">
+            <ul className="mt-8 space-y-4 text-small">
               {c.holes.items.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-[0.9375rem] text-ink-700 sm:text-body">
-                  <CheckIcon className="mt-[3px]" />
-                  {item}
+                <li key={item} className="flex items-start gap-2">
+                  <CheckIcon className="mt-0.5" /> {item}
                 </li>
               ))}
             </ul>
-            <PillLink href={cta.href} label={cta.label} location="segment_offer" arrow={false} className="mt-8 hidden lg:inline-flex" />
-          </div>
-          <OfferCard {...c.offer} cta={cta} />
-        </div>
-      </Band>
+            <PillLink
+              href={FUNNEL_PRIVAT}
+              label={c.holes.cta}
+              location="segment_offer"
+              arrow={false}
+              className="mt-8 h-12 px-6"
+            />
+          </Reveal>
+          <Reveal delay={100}>
+            <LeadForm compact heading={c.form.heading} idPrefix="privat" />
+          </Reveal>
+        </Container>
+      </section>
 
-      <ClosingBand heading={c.band.heading} lead={c.band.lead} cta={cta} />
+      <CtaBand title={c.band.title} bookHref={FUNNEL_PRIVAT} />
     </>
   );
 }
 
 export function ErhvervPage() {
   const c = erhvervCopy;
-  const cta = { label: ctaLabels.erhverv, href: segmentCta.business.href };
   return (
     <>
-      <SegmentHero eyebrow={c.eyebrow} headline={c.headline} lead={c.lead} primary={cta} secondary={c.secondary} />
+      <SegmentHero
+        eyebrow={c.eyebrow}
+        headline={c.headline}
+        lead={c.lead}
+        primary={{ label: c.primary, href: FUNNEL_ERHVERV }}
+        secondary={{ label: c.secondary, href: CALLBACK_ANCHOR }}
+      />
 
-      <Band id="brancher">
-        <SectionHeading title={c.industries.heading} lead={c.industries.lead} />
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {c.industries.items.map((i) => (
-            <li
-              key={i.title}
-              className="flex flex-col rounded-[1.5rem] border border-ink-100 bg-surface p-6 shadow-[0_20px_50px_-35px_rgb(16_40_77/0.35)] sm:p-7"
-            >
-              <h3 className="text-[1.1875rem] font-bold tracking-[-0.02em]">{i.title}</h3>
-              <dl className="mt-4 space-y-4 text-small leading-[1.45rem]">
-                <div>
-                  <dt className="flex items-center gap-2 font-semibold text-ink-900">
-                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-4 text-accent-600">
-                      <path d="M8 2.2 1.8 13h12.4L8 2.2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-                      <path d="M8 6.5v3M8 11.3v.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                    </svg>
-                    Typiske risici
-                  </dt>
-                  <dd className="mt-1 text-ink-500">{i.risks}</dd>
-                </div>
-                <div>
-                  <dt className="flex items-center gap-2 font-semibold text-ink-900">
-                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-4 text-accent-600">
-                      <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.4" />
-                      <path d="m5.8 5.8 4.4 4.4M10.2 5.8l-4.4 4.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                    </svg>
-                    Typiske fejl
-                  </dt>
-                  <dd className="mt-1 text-ink-500">{i.mistakes}</dd>
-                </div>
-              </dl>
-              <div className="mt-auto pt-6">
-                <PillLink
-                  href={cta.href}
-                  label={ctaLabels.branch}
-                  location="segment_card"
-                  primaryAction={false}
-                  arrow={false}
-                  className="h-9 px-4 text-caption"
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Band>
+      <section id="brancher" className="scroll-mt-20">
+        <Container className="py-20">
+          <Reveal>
+            <SectionHeading title={c.industries.heading} lead={c.industries.lead} />
+          </Reveal>
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {c.industries.items.map((i, n) => (
+              <Reveal key={i.title} delay={(n % 3) * 90}>
+                <article className="glass-card hover-lift h-full p-8">
+                  <h3 className="text-[1.25rem] font-bold">{i.title}</h3>
+                  <dl className="mt-5 space-y-4 text-small">
+                    <div>
+                      <dt className="inline-flex items-center gap-1.5 font-semibold">
+                        <TriangleAlert className="size-4 text-accent-600" /> Typiske risici
+                      </dt>
+                      <dd className="mt-1 text-ink-500">{i.risks}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline-flex items-center gap-1.5 font-semibold">
+                        <Target className="size-4 text-accent-600" /> Typiske fejl
+                      </dt>
+                      <dd className="mt-1 text-ink-500">{i.mistakes}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline-flex items-center gap-1.5 font-semibold">
+                        <TrendingDown className="size-4 text-success-500" /> Besparelse
+                      </dt>
+                      <dd className="mt-1 text-ink-500">{i.saving}</dd>
+                    </div>
+                  </dl>
+                  <PillLink
+                    href={FUNNEL_ERHVERV}
+                    label={c.industries.cardCta}
+                    location="segment_card"
+                    primaryAction={false}
+                    arrow={false}
+                    className="mt-6 h-9 px-4 text-small"
+                  />
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
 
-      <Band tint>
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
+      <section id="ring-op" className="scroll-mt-20 bg-surface-muted/40 py-20">
+        <Container width="content" className="grid gap-12 lg:grid-cols-2 lg:items-center">
+          <Reveal>
             <SectionHeading title={c.method.heading} />
-            <ol className="mt-7 space-y-4">
+            <ol className="mt-8 space-y-5 text-small">
               {c.method.steps.map((step, n) => (
-                <li key={step} className="flex items-start gap-3 text-[0.9375rem] text-ink-700 sm:text-body">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-caption font-bold text-white"
-                  >
+                <li key={step} className="flex gap-4">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy text-caption font-bold text-white">
                     {n + 1}
                   </span>
-                  <span className="pt-0.5">{step}</span>
+                  <span className="text-ink-500">{step}</span>
                 </li>
               ))}
             </ol>
-            <PillLink href={cta.href} label={cta.label} location="segment_offer" arrow={false} className="mt-8 hidden lg:inline-flex" />
-          </div>
-          <OfferCard {...c.offer} cta={cta} />
-        </div>
-      </Band>
+            <PillLink
+              href={FUNNEL_ERHVERV}
+              label={c.method.cta}
+              location="segment_offer"
+              arrow={false}
+              className="mt-8 h-12 px-6"
+            />
+          </Reveal>
+          <Reveal delay={100}>
+            <LeadForm compact business heading={c.form.heading} cta={c.form.cta} idPrefix="erhverv" />
+          </Reveal>
+        </Container>
+      </section>
 
-      <ClosingBand heading={c.band.heading} lead={c.band.lead} cta={cta} />
+      <CtaBand title={c.band.title} subtitle={c.band.subtitle} bookHref={FUNNEL_ERHVERV} />
     </>
   );
 }

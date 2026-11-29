@@ -7,6 +7,7 @@ export const metadata: Metadata = buildMetadata({
   title: frontCopy.meta.title,
   description: frontCopy.meta.description,
   path: "/",
+  absoluteTitle: true,
 });
 
 /** Variant A — the live front page. See /forside-b for the note under test. */
