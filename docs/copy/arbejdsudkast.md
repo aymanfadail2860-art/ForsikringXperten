@@ -41,16 +41,14 @@ Alle punkter står på siden nu. Ingen af dem er dokumenteret i projektet
 | 14 | "gratis", "100 % gratis", "Book gratis gennemgang", "Book gratis risikogennemgang", "Gratis og uforpligtende" | Overalt | **Afventer ejerens forretningsmæssige bekræftelse.** Status: `businessModel.reviewIsFree` er *ikke* bekræftet. Visning: `contentReview.showFreeWording: true` i `src/config/site.ts` viser originalens ordlyd på previewet. De to er adskilt, så visning ikke tæller som godkendelse |
 | 15 | "Én fast rådgiver", "Du beholder mindst samme dækning – oftest bedre", "Du får din besparelse i kroner og øre" | `/` og beregneren | Serviceløfter |
 | 16 | Telefon "+45 70 12 34 56", e-mail "kontakt@forsikringxperten.dk", "CVR 00000000" | Footer og mobilens ring-knap | Nummeret ligner en pladsholder. CVR er en pladsholder. Er postkassen i drift? |
-| 17 | Formularerne "Bliv ringet op", "Få dine privatforsikringer tjekket", "Få en erhvervsgennemgang" og beregnerens "Få din præcise besparelse" | `/`, `/privat`, `/erhverv`, `/#beregner` | **Løst funktionelt (godkendt):** De sender nu til `/api/leads` og takker først, når leadet er gemt. Tilbage: (a) Formularen på forsiden spørger ikke om segment og gemmes som "privat" med formular "Forside – Bliv ringet op (segment ikke valgt af kunden)". (b) Formularernes samtykketekst (originalens) gemmes ordret pr. lead. Den adskiller sig fra spørgeflowets |
+| 17 | Formularerne "Bliv ringet op", "Få dine privatforsikringer tjekket", "Få en erhvervsgennemgang" og beregnerens "Få din præcise besparelse" | `/`, `/privat`, `/erhverv`, `/#beregner` | **Løst funktionelt (godkendt):** De sender nu til `/api/leads` og takker først, når leadet er gemt. Forsidens formular spørger nu "Gælder det dig privat eller din virksomhed?" (godkendt 2026-11-29). Tilbage: formularernes samtykketekst (originalens) gemmes ordret pr. lead og adskiller sig fra spørgeflowets |
 
 ## Forslag, der venter på ja
 
 Intet af dette er gennemført.
 
 1. ~~**Formularerne (punkt 17).**~~ Gennemført efter ejerens godkendelse. Tilbage:
-   - *Segmentvalg på forsidens formular.* Den spørger i dag ikke om privat eller erhverv.
-     - *Begrundelse:* Rådgiveren ved ikke, hvilket segment kunden hører til.
-     - *Forslag:* Et valg mellem Privat og Erhverv over felterne. Det er en indholdsændring og venter på ja.
+   - ~~*Segmentvalg på forsidens formular.*~~ Gennemført efter ejerens ja.
 2. **Knapfarven.** Den originale orange `#fa6e1d` giver hvid tekst 2,9:1 kontrast (WCAG kræver 4,5:1 for almindelig tekst og 3:1 for stor tekst).
    - *Forslag:* Brug `#e55a00` (3,6:1) til knapper, og behold den lyse orange til tal og logo.
 3. **"Se alle kundehistorier".** Knappen fører til `/cases`, som i dag er en tom side, fordi `cases.ts` er tom med vilje.

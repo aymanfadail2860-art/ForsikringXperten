@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page, type Request, type Route } from 
 /**
  * Every way a visitor can send their details, followed to the lead intake.
  *
- *   ring_op_forside  front page   "Bliv ringet op af en ekspert"
+ *   ring_op_forside  front page   "Bliv ringet op af en ekspert" (asks privat/erhverv)
  *   ring_op_privat   /privat      "Få dine privatforsikringer tjekket"
  *   ring_op_erhverv  /erhverv     "Få en erhvervsgennemgang"
  *   beregner         front page   the savings calculator's result
@@ -62,6 +62,7 @@ const PATHS = [
     button: "Ring mig op",
     formSource: "ring_op_forside",
     leadType: "privat",
+    segment: "Privat",
   },
   {
     name: "/privat",
@@ -91,6 +92,7 @@ test.describe("call-back forms send to the lead intake", () => {
       const form = path.form(page);
       await form.scrollIntoViewIfNeeded();
       await fill(form, "company" in path ? path.company : undefined);
+      if ("segment" in path) await form.getByRole("radio", { name: path.segment }).check();
       await form.getByRole("button", { name: path.button }).click();
 
       // Sent, not yet answered: no thank-you.
@@ -114,6 +116,76 @@ test.describe("call-back forms send to the lead intake", () => {
       }
     });
   }
+
+  test("front page: the segment question starts empty, on one line, and is required", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/api/leads", (r) => {
+      posts += 1;
+      return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await page.goto("/");
+    await acceptCookies(page);
+    const form = page.locator("#ring-op form");
+    await form.scrollIntoViewIfNeeded();
+
+    const group = form.getByRole("group", { name: "Gælder det dig privat eller din virksomhed?" });
+    const privat = group.getByRole("radio", { name: "Privat" });
+    const erhverv = group.getByRole("radio", { name: "Erhverv" });
+    await expect(privat).not.toBeChecked();
+    await expect(erhverv).not.toBeChecked();
+    // Side by side at every width, phones included.
+    const a = (await group.locator("label").nth(0).boundingBox())!;
+    const b = (await group.locator("label").nth(1).boundingBox())!;
+    expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+    expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+
+    await fill(form);
+    await form.getByRole("button", { name: "Ring mig op" }).click();
+    await expect(form.getByText("Vælg privat eller erhverv")).toBeVisible();
+    expect(posts).toBe(0);
+  });
+
+  for (const [label, value] of [["Privat", "privat"], ["Erhverv", "erhverv"]] as const) {
+    test(`front page: choosing ${label} sends leadType ${value} from ring_op_forside`, async ({ page }) => {
+      const api = holdLeads(page, () => ({ status: 200, body: { ok: true, leadId: "test-lead" } }));
+      await page.goto("/");
+      await acceptCookies(page);
+      const form = page.locator("#ring-op form");
+      await form.scrollIntoViewIfNeeded();
+      await form.getByRole("radio", { name: label }).check();
+      await fill(form);
+      await form.getByRole("button", { name: "Ring mig op" }).click();
+      api.release();
+      await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+      expect(api.bodies).toHaveLength(1);
+      expect(api.bodies[0]!.formSource).toBe("ring_op_forside");
+      expect(api.bodies[0]!.leadType).toBe(value);
+    });
+  }
+
+  test("front page: a failed send keeps the segment choice and the input", async ({ page }) => {
+    const api = holdLeads(page, (n) =>
+      n === 1
+        ? { status: 503, body: { ok: false, error: "Vi kunne ikke gemme din henvendelse lige nu. Prøv igen om lidt." } }
+        : { status: 200, body: { ok: true, leadId: "test-lead" } },
+    );
+    await page.goto("/");
+    await acceptCookies(page);
+    const form = page.locator("#ring-op form");
+    await form.scrollIntoViewIfNeeded();
+    await form.getByRole("radio", { name: "Erhverv" }).check();
+    await fill(form);
+    await form.getByRole("button", { name: "Ring mig op" }).click();
+    api.release();
+    await expect(form.getByRole("alert")).toHaveText(/kunne ikke gemme din henvendelse/);
+    await expect(form.getByRole("radio", { name: "Erhverv" })).toBeChecked();
+    await expect(form.getByRole("radio", { name: "Privat" })).not.toBeChecked();
+    await expect(form.getByLabel("Navn")).toHaveValue(PERSON.name);
+    await form.getByRole("button", { name: "Ring mig op" }).click();
+    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+    expect(api.bodies.map((b) => b.leadType)).toEqual(["erhverv", "erhverv"]);
+    expect(api.bodies[1]!.submissionId).toBe(api.bodies[0]!.submissionId);
+  });
 
   test("the calculator's form sends the segment and the answers", async ({ page }) => {
     const api = holdLeads(page, () => ({ status: 200, body: { ok: true, leadId: "test-lead" } }));

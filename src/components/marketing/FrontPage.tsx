@@ -345,7 +345,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
             </ul>
           </Reveal>
           <Reveal delay={100}>
-            <LeadForm compact idPrefix="front" formSource="ring_op_forside" leadType="privat" />
+            <LeadForm compact idPrefix="front" formSource="ring_op_forside" askSegment />
           </Reveal>
         </Container>
       </section>

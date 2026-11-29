@@ -130,8 +130,9 @@ export function scoreCallbackLead(lead: CallbackLeadInput): ScoreResult {
 
   add("base", "Har bedt om at blive ringet op", 20);
   add("wants_call", "Vil ringes op", 10);
+  // Every call-back form now knows the segment: the front page asks.
   if (lead.leadType === "erhverv") add("segment_business", "Erhvervskunde", 12);
-  else if (lead.formSource !== "ring_op_forside") add("segment_private", "Privatkunde", 4);
+  else add("segment_private", "Privatkunde", 4);
 
   const productCount = lead.calculator?.products.length ?? 0;
   if (productCount >= 4) add("products_many", `${productCount} områder valgt i beregneren`, 14);

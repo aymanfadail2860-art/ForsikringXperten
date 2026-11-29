@@ -62,15 +62,17 @@ describe("callback lead validation", () => {
     expect(splitName("Testa")).toEqual({ firstName: "Testa", lastName: "" });
   });
 
-  it("scores a business call-back above a private one, and guesses nothing", () => {
+  it("scores a business call-back above a private one", () => {
     const p = scoreCallbackLead(callbackLeadSchema.parse(valid));
     const b = scoreCallbackLead(
       callbackLeadSchema.parse({ ...valid, formSource: "ring_op_erhverv", leadType: "erhverv", company: "Test ApS" }),
     );
     expect(b.score).toBeGreaterThan(p.score);
-    // The front-page form has no segment question: no segment points.
-    const f = scoreCallbackLead(callbackLeadSchema.parse({ ...valid, formSource: "ring_op_forside" }));
-    expect(f.factors.some((x) => x.key.startsWith("segment_"))).toBe(false);
+    // The front-page form asks for the segment, so it scores like the others.
+    const f = scoreCallbackLead(
+      callbackLeadSchema.parse({ ...valid, formSource: "ring_op_forside", leadType: "erhverv" }),
+    );
+    expect(f.factors.some((x) => x.key === "segment_business")).toBe(true);
   });
 });
 

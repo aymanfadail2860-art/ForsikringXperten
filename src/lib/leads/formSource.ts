@@ -24,7 +24,7 @@ export type CallbackFormSource = (typeof CALLBACK_FORM_SOURCES)[number];
 
 export const formSourceLabels: Record<FormSource, string> = {
   forsikringstjek: "Forsikringstjek (spørgeflow)",
-  ring_op_forside: "Forside – Bliv ringet op (segment ikke valgt af kunden)",
+  ring_op_forside: "Forside – Bliv ringet op",
   ring_op_privat: "/privat – Få dine privatforsikringer tjekket",
   ring_op_erhverv: "/erhverv – Få en erhvervsgennemgang",
   beregner: "Forside – Beregn din besparelse",

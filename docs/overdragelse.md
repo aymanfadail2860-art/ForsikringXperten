@@ -48,7 +48,7 @@ Lovable-originalen er gendannet i sin helhed. Tekster og data er hentet fra orig
 | Vej | Side | `form_source` | Segment (`lead_type`) |
 |---|---|---|---|
 | Spørgeflowet | `/forsikringstjek` (fra alle "Book gratis …"-knapper) | `forsikringstjek` | Kundens valg (privat/erhverv) |
-| "Bliv ringet op af en ekspert" | `/` (`#ring-op`) | `ring_op_forside` | `privat` (formularen spørger ikke, se arbejdsudkast punkt 17) |
+| "Bliv ringet op af en ekspert" | `/` (`#ring-op`) | `ring_op_forside` | Kundens svar på "Gælder det dig privat eller din virksomhed?". Begge valg starter umarkerede, og et svar er påkrævet |
 | "Få dine privatforsikringer tjekket" | `/privat` (`#ring-op`) | `ring_op_privat` | `privat` |
 | "Få en erhvervsgennemgang" | `/erhverv` (`#ring-op`) | `ring_op_erhverv` | `erhverv`, med firmanavn i `companies` |
 | "Få din præcise besparelse" | `/#beregner` | `beregner` | Beregnerens valg. Svar og vist estimat står i kommentaren |

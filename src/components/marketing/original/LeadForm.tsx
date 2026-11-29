@@ -33,7 +33,17 @@ const schema = z.object({
   consent: z.literal(true, { message: leadFormCopy.errors.consent }),
 });
 
-type Errors = Partial<Record<keyof z.infer<typeof schema>, string>>;
+type Errors = Partial<Record<keyof z.infer<typeof schema> | "segment", string>>;
+
+/** The front page's segment question (approved by the owner 2026-11-29). */
+export const segmentQuestion = {
+  legend: "Gælder det dig privat eller din virksomhed?",
+  options: [
+    { value: "privat", label: "Privat" },
+    { value: "erhverv", label: "Erhverv" },
+  ],
+  error: "Vælg privat eller erhverv",
+} as const;
 
 const input =
   "mt-1.5 block w-full rounded-xl border border-ink-100 bg-surface px-3.5 py-2.5 text-[0.9375rem] text-ink-900 placeholder:text-ink-400 focus:border-sky-soft focus:outline-none focus:ring-2 focus:ring-sky-soft/60";
@@ -77,6 +87,7 @@ export function LeadForm({
   idPrefix = "lf",
   formSource,
   leadType,
+  askSegment = false,
   calculator,
 }: {
   business?: boolean;
@@ -87,13 +98,21 @@ export function LeadForm({
   idPrefix?: string;
   /** Which form this is — stored with the lead and shown in the CRM. */
   formSource: CallbackFormSource;
-  /** The segment stored with the lead. */
-  leadType: "privat" | "erhverv";
+  /**
+   * The segment stored with the lead, when the page already knows it
+   * (/privat, /erhverv, the calculator). Leave out and set `askSegment` where
+   * the customer must choose (the front page).
+   */
+  leadType?: "privat" | "erhverv";
+  /** Ask "Gælder det dig privat eller din virksomhed?" — both options start unselected. */
+  askSegment?: boolean;
   /** The calculator's answers, when the form sits under its result. */
   calculator?: CalculatorAnswers;
 }) {
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
+  const [segment, setSegment] = useState<"privat" | "erhverv" | null>(null);
+  const chosenType = askSegment ? segment : (leadType ?? null);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -123,11 +142,15 @@ export function LeadForm({
       message: String(f.get("message") ?? ""),
       consent,
     });
-    if (!result.success) {
+    const segmentMissing = askSegment && !segment;
+    if (!result.success || segmentMissing || !chosenType) {
       const next: Errors = {};
-      for (const issue of result.error.issues) {
-        const key = issue.path[0] as keyof Errors;
-        if (!next[key]) next[key] = issue.message;
+      if (segmentMissing) next.segment = segmentQuestion.error;
+      if (!result.success) {
+        for (const issue of result.error.issues) {
+          const key = issue.path[0] as keyof Errors;
+          if (!next[key]) next[key] = issue.message;
+        }
       }
       setErrors(next);
       return;
@@ -147,7 +170,7 @@ export function LeadForm({
         body: JSON.stringify({
           form: "callback",
           formSource,
-          leadType,
+          leadType: chosenType,
           name: result.data.name,
           phone: result.data.phone,
           email: result.data.email,
@@ -173,15 +196,15 @@ export function LeadForm({
           setErrors(next);
         }
         setSendError(body?.error ?? "Vi kunne ikke sende din henvendelse. Prøv igen.");
-        trackEvent("lead_submit_failed", { lead_type: leadType, form_source: formSource, http_status: response.status });
+        trackEvent("lead_submit_failed", { lead_type: chosenType, form_source: formSource, http_status: response.status });
         return;
       }
 
-      trackEvent("lead_submitted", { lead_type: leadType, form_source: formSource });
+      trackEvent("lead_submitted", { lead_type: chosenType, form_source: formSource });
       setDone(true);
     } catch {
       setSendError("Vi kunne ikke få forbindelse. Tjek din internetforbindelse og prøv igen.");
-      trackEvent("lead_submit_failed", { lead_type: leadType, form_source: formSource, reason: "network" });
+      trackEvent("lead_submit_failed", { lead_type: chosenType, form_source: formSource, reason: "network" });
     } finally {
       inFlight.current = false;
       setSending(false);
@@ -201,6 +224,44 @@ export function LeadForm({
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <h3 className="text-[1.25rem] font-bold tracking-[-0.01em]">{heading}</h3>
       <p className="mt-1 text-small text-ink-500">{leadFormCopy.lead}</p>
+      {askSegment ? (
+        <fieldset className="mt-6" aria-describedby={errors.segment ? id("segment-error") : undefined}>
+          <legend className="text-small font-medium text-ink-900">{segmentQuestion.legend}</legend>
+          {/* Two choices on one line at every width; neither is preselected. */}
+          <div className="mt-1.5 grid grid-cols-2 gap-2">
+            {segmentQuestion.options.map((o) => (
+              <label
+                key={o.value}
+                className={cn(
+                  "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border text-[0.9375rem] font-semibold transition-colors",
+                  "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-soft",
+                  segment === o.value
+                    ? "border-accent-600 bg-accent-600/5 text-ink-900"
+                    : "border-ink-100 bg-surface text-ink-700 hover:border-accent-600/50",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="segment"
+                  value={o.value}
+                  checked={segment === o.value}
+                  onChange={() => {
+                    setSegment(o.value);
+                    setErrors((e) => ({ ...e, segment: undefined }));
+                  }}
+                  className="size-4 accent-accent-600"
+                />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          {errors.segment ? (
+            <p id={id("segment-error")} className="mt-1 text-caption text-danger-500">
+              {errors.segment}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
       <div className={compact ? "mt-6 space-y-4" : "mt-6 grid gap-4 sm:grid-cols-2"}>
         <Field id={id("name")} label="Navn" error={errors.name}>
           <input id={id("name")} name="name" autoComplete="name" placeholder="Dit fulde navn" className={input} />
