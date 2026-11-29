@@ -115,7 +115,14 @@ Testene dækker:
 
 Unit-testen kræver, at hvert dokumentationsspørgsmål på siderne står i `docs/copy/arbejdsudkast.md`.
 
-**Gemt henvendelse:** Endnu ikke muligt på previewet, se "Det kræver Supabase på previewet".
+**Testet på previewet (2026-11-29, commit `2dd9de0`, fiktive data):**
+- `leadSubmission.spec.ts` blev kørt mod previewet: 14 bestået (desktop og mobil). Testene dækker alle formularer, "tak først efter svar", fejl med genforsøg og bevarede felter, og at et dobbelttryk kun sender én gang. Svaret blev simuleret i browseren, så forløbet kunne times.
+- Rigtig indsendelse uden simulering:
+  - Vejene `ring_op_forside`, `ring_op_privat`, `ring_op_erhverv`, `beregner` og `forsikringstjek` sendte korrekt `formSource`, `leadType`, `utm_source` og `submissionId`.
+  - Serveren svarede `503`, fordi der ingen database er.
+  - Fejlbeskeden blev vist, og der kom ingen tak.
+
+**Gemt henvendelse:** Endnu ikke muligt på previewet, se "Det kræver Supabase på previewet". Når det er sat op, er testen den samme: Indsend fra hver vej, og find leadet i `/admin/leads` med "Formular" og segment.
 
 ## Åbne punkter
 
