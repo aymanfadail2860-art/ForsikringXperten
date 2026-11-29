@@ -122,6 +122,16 @@ Unit-testen kræver, at hvert dokumentationsspørgsmål på siderne står i `doc
   - Serveren svarede `503`, fordi der ingen database er.
   - Fejlbeskeden blev vist, og der kom ingen tak.
 
+**Segmentvalget på forsiden** (commit `5fa0ae6`) er testet på previewet: 22 bestået i `leadSubmission.spec.ts` (desktop og mobil). Testene viser:
+- "Privat" og "Erhverv" starter umarkerede og står på samme linje.
+- Formularen kan ikke sendes uden et valg ("Vælg privat eller erhverv", ingen request).
+- Begge valg sendes som `leadType` med `formSource: ring_op_forside`.
+- Valg og felter bevares ved fejl.
+
+Rigtig indsendelse uden simulering for begge valg gav `503` (ingen database). Valg og navn blev bevaret, og der kom ingen tak.
+
+**Analyse:** Gavmild og Konkurrencerådets loyalitetsfund: `docs/analyse/gavmild-og-loyalitet.md` (kun forslag, intet indført).
+
 **Gemt henvendelse:** Endnu ikke muligt på previewet, se "Det kræver Supabase på previewet". Når det er sat op, er testen den samme: Indsend fra hver vej, og find leadet i `/admin/leads` med "Formular" og segment.
 
 ## Åbne punkter
