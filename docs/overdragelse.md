@@ -40,13 +40,24 @@ designproblem: `docs/design/FORSIDE-BRIEF.md`.
 - Playwright: 108 bestået, 6 sprunget over (mobil-only tests på desktop-projektet). Testene dækker privat-, erhvervs- og tilbudsindgang, begge versioner, scroll med bundknappen i begge retninger, tracking af dørklik og sammenligningsknap, samt `lead_flow_started`.
 - Manuelt: reduceret bevægelse (markeringen vises straks) og synligt tastaturfokus på skiftet.
 
-**Ikke verificeret:** previewet på Vercel. Ændringerne var ikke pushet ved
-sessionens afslutning, se åbne punkter. En gennemtestet brugerrejse er heller
-ikke det samme som en gemt henvendelse: `/api/leads` er kun testet med mocks.
+## Verificeret på previewet
+
+- `f9389f0` er pushet. Vercel-deployment `dpl_5LMdUxGtuV5kXJQayZ14YvnYnTkf` er READY,
+  og branch-aliaset peger på det.
+- Den serverede HTML er hentet gennem Vercel og kontrolleret:
+  - `/` viser begge døre, A-noten og ikke B-noten.
+  - `/forside-b` viser begge døre, B-noten og ikke A-noten, og har `noindex`.
+  - Begge sider linker til `?type=erhverv`, `?type=privat` og `?intent=tilbud`.
+  - Previewet sender `x-robots-tag: noindex`. Det er Vercels standard for previews, ikke vores kode.
+- **Ikke kørt mod previewet:** browsertests (klik, scroll, bundknap, tracking). Cloud-containeren
+  kan ikke nå `*.vercel.app` direkte, så de er kun kørt lokalt.
+  Næste session bør tjekke det på en rigtig telefon.
+- En gennemtestet brugerrejse er ikke det samme som en gemt henvendelse:
+  `/api/leads` er kun testet med mocks.
 
 ## Åbne punkter
 
-1. **Push og preview.** Commit `b54628b` og denne note ligger lokalt. Sessionen fik ikke skriveadgang til repoet. Push til `claude/forside-konvertering-v2` og kontrollér previewet på en rigtig telefon.
+1. **Rigtig telefon.** Gå previewet igennem på en telefon fra en Meta-annonce: begge døre, sammenligningsskiftet og bundknappen.
 2. **Leadlagring.** Supabase er ikke konfigureret i preview. Indtil en rigtig henvendelse er gemt og set i `/admin`, er funnelen kun verificeret til og med afsendelse.
 3. **Trafikfordeling A/B** er stadig ikke sat op (se `docs/FORSIDE-AB.md`).
 4. **Rigtige cases.** Når en filmet kunde har givet samtykke, er sammenligningssektionen stedet. "Lars og de 17.000 kr." er stadig ikke dokumenteret og må ikke vises.
