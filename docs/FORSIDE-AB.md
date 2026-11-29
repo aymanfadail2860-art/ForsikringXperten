@@ -7,8 +7,9 @@ To versioner af forsiden ligger på hver sin URL:
 | A       | `/`           | "Kan du betale 8.000 kr. i morgen? Hvis ikke, er forsikringen billig det forkerte sted." |
 | B       | `/forside-b`  | "En dækket skade koster 20.000 kr. I dette eksempel betaler du selv 8.000 kr." |
 
-Alt andet er identisk: samme overskrift, samme illustrerede police, samme
-markerede beløb, samme tre indgange. Kun noten skifter.
+Alt andet er identisk: samme overskrift, samme to døre (firma og privat),
+samme markerede linjer, samme tre indgange. Kun noten i den private dør
+skifter; erhvervsdørens note er ens i begge versioner (fra `b54628b`).
 
 `/forside-b` er `noindex` og står i `robots.txt`, så den ikke konkurrerer med
 forsiden i søgeresultaterne.
@@ -80,6 +81,11 @@ annoncesæt, hver sin URL) uden kodeændringer, eller i en edge-rewrite hvis
 den skal gælde organisk trafik.
 
 ### Bemærkning til sammenligning over tid
+
+Fra `b54628b` er heroen to døre i stedet for ét policekort. Dørknapperne
+beholder `cta_location = "hero_starter"`, så klik kan sammenlignes på tværs.
+Sammenligningssektionens knap er ny: `cta_location = "compare_section"`.
+
 
 Indgangenes `cta_label` skiftede i denne release ("Sammenlign mine
 forsikringer" og "Få et modbud til mit firma"). Sammenligninger på tværs af
