@@ -38,6 +38,7 @@ export type CtaLocation =
   | "hero_starter"
   | "sticky_mobile"
   | "segment_split"
+  | "compare_section"
   | "process"
   | "product_page"
   | "industry_page"

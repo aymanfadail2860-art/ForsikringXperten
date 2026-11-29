@@ -57,10 +57,7 @@ export function SegmentSplit() {
     <Section tone="navy">
       <Container>
         <div className="max-w-2xl">
-          <p className="text-caption font-semibold uppercase tracking-[0.14em] text-highlight">
-            Hvem er du
-          </p>
-          <h2 className="mt-3 text-h2 text-white sm:text-[2.25rem] sm:leading-[2.6rem]">
+          <h2 className="text-h2 text-white sm:text-[2.25rem] sm:leading-[2.6rem]">
             Genkender du et af punkterne her, er aftalen værd at se efter
           </h2>
         </div>
@@ -78,7 +75,7 @@ export function SegmentSplit() {
                 }
               >
                 <p
-                  className={`text-caption font-semibold uppercase tracking-[0.12em] ${
+                  className={`text-small font-semibold ${
                     light ? "text-accent-700" : "text-highlight"
                   }`}
                 >

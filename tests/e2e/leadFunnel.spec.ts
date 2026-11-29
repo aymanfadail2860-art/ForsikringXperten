@@ -91,13 +91,11 @@ test.describe("forsikringstjek", () => {
     await page.goto("/");
     await acceptCookies(page);
 
-    // Step one is answerable without leaving the front page.
-    await expect(
-      page.getByRole("heading", { name: "Hvad vil du have gennemgået?" }),
-    ).toBeVisible();
+    // Step one is answered by choosing a door on the front page.
+    await expect(page.getByRole("heading", { name: "Til mig og familien" })).toBeVisible();
 
-    // The hero entry and the segment panel now carry the same label by
-    // design, so the hero one is addressed by position.
+    // The hero door, the comparison and the segment panel can carry the same
+    // label by design, so the hero one is addressed by position.
     await page.getByRole("link", { name: /Sammenlign mine forsikringer/ }).first().click();
 
     // …and the funnel opens on step two, not back at the start.

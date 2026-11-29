@@ -41,9 +41,10 @@ export function PolicyExcerpt({
   note,
   tone = "light",
   bare = false,
+  drawMark = false,
   className,
 }: {
-  /** e.g. "Police · side 7" */
+  /** e.g. "Indboforsikring, side 7" */
   title: string;
   lines: PolicyLine[];
   /** The advisor's remark on the marked line. */
@@ -51,6 +52,12 @@ export function PolicyExcerpt({
   tone?: "light" | "dark";
   /** Drops the card chrome so the excerpt can sit inside another card. */
   bare?: boolean;
+  /**
+   * Draw the marker across the marked line once, on load. Reserved for the
+   * hero: it is the page's single orchestrated motion, and repeating it would
+   * turn a pen stroke into decoration.
+   */
+  drawMark?: boolean;
   className?: string;
 }) {
   const dark = tone === "dark";
@@ -58,89 +65,88 @@ export function PolicyExcerpt({
   return (
     <figure
       className={cn(
-        !bare && "rounded-xl border p-4 sm:p-5",
+        !bare && "rounded-lg border p-4 sm:p-5",
         !bare &&
           (dark
             ? "border-white/12 bg-white/[0.04]"
-            : "border-ink-100 bg-surface shadow-sm"),
+            : "border-ink-100 bg-surface shadow-xs"),
         className,
       )}
     >
-      <figcaption className="flex items-center justify-between gap-3 border-b pb-2.5 text-caption font-semibold uppercase tracking-[0.1em]"
-        style={{ borderColor: dark ? "rgba(255,255,255,.12)" : "var(--color-ink-100)" }}
+      <figcaption
+        className={cn(
+          "flex items-center justify-between gap-3 text-caption font-medium",
+          dark ? "text-ink-300" : "text-ink-500",
+        )}
       >
-        <span className={dark ? "text-ink-300" : "text-ink-400"}>{title}</span>
+        <span>{title}</span>
         {/* Not decoration: this badge is what keeps an illustrative policy
             from reading as a real customer document. */}
         <span
           className={cn(
-            "rounded px-1.5 py-0.5 text-[0.625rem] tracking-[0.08em]",
+            "rounded px-1.5 py-px text-caption font-semibold",
             dark ? "bg-white/10 text-ink-200" : "bg-ink-100 text-ink-600",
           )}
         >
-          EKSEMPEL
+          Eksempel
         </span>
       </figcaption>
 
-      <div className="mt-3 space-y-1">
+      <div className="mt-2">
         {lines.map((line) => (
           <Fragment key={line.ref}>
-          <p
-            className={cn(
-              "flex gap-2.5 font-mono text-[0.78125rem] leading-[1.75]",
-              line.contextOnly && "hidden sm:flex",
-              line.marked
-                ? "font-semibold"
-                : dark
-                  ? "text-ink-400"
-                  : "text-ink-300",
-            )}
-          >
-            <span className={cn("shrink-0", line.marked && !dark && "text-ink-500")}>
-              {line.ref}
-            </span>
-            <span
+            <p
               className={cn(
-                line.marked &&
-                  (dark
-                    ? "-mx-1.5 rounded-sm bg-[var(--color-marker-dark)] px-1.5 text-highlight"
-                    : "-mx-1.5 rounded-sm bg-[var(--color-marker)] px-1.5 text-ink-900"),
+                "flex items-baseline gap-2.5 font-policy leading-[1.6]",
+                line.contextOnly && "hidden sm:flex",
+                line.marked
+                  ? "mt-0.5 text-[1.0625rem] sm:text-[1.125rem]"
+                  : cn("text-[0.9375rem]", dark ? "text-ink-400" : "text-ink-400"),
               )}
             >
-              {line.text}
-            </span>
-          </p>
-          {/*
-            The note is rendered immediately after the line it is about, not
-            at the end of the fragment. Two lines of unrelated policy text in
-            between were enough to break the link between the amount and what
-            it means.
-          */}
-          {note && line.marked ? <ExcerptNote note={note} dark={dark} /> : null}
+              <span
+                className={cn(
+                  "w-7 shrink-0 tabular-nums",
+                  line.marked && (dark ? "text-ink-300" : "text-ink-500"),
+                )}
+              >
+                {line.ref}
+              </span>
+              <span
+                style={
+                  line.marked
+                    ? ({
+                        "--mark-color": dark
+                          ? "var(--color-marker-dark)"
+                          : "var(--color-marker)",
+                      } as React.CSSProperties)
+                    : undefined
+                }
+                className={cn(
+                  line.marked && "-mx-1.5 rounded-sm px-1.5 font-semibold box-decoration-clone",
+                  line.marked &&
+                    (dark ? "text-highlight" : "text-ink-900"),
+                  line.marked &&
+                    (drawMark
+                      ? "animate-mark"
+                      : dark
+                        ? "bg-[var(--color-marker-dark)]"
+                        : "bg-[var(--color-marker)]"),
+                )}
+              >
+                {line.text}
+              </span>
+            </p>
+            {/*
+              The note is rendered immediately after the line it is about, not
+              at the end of the fragment. Two lines of unrelated policy text in
+              between were enough to break the link between the amount and what
+              it means.
+            */}
+            {note && line.marked ? <ExcerptNote note={note} dark={dark} /> : null}
           </Fragment>
         ))}
       </div>
-
-      {note && !lines.some((l) => l.marked) ? (
-        <div
-          className={cn(
-            "mt-4 border-l-[3px] py-2 pl-3.5 pr-1",
-            dark ? "border-highlight" : "border-accent-600",
-          )}
-        >
-          <p
-            className={cn(
-              "text-small font-semibold",
-              dark ? "text-white" : "text-ink-900",
-            )}
-          >
-            {note.heading}
-          </p>
-          <p className={cn("mt-0.5 text-small", dark ? "text-ink-300" : "text-ink-600")}>
-            {note.body}
-          </p>
-        </div>
-      ) : null}
     </figure>
   );
 }
@@ -156,7 +162,7 @@ function ExcerptNote({
   return (
     <div
       className={cn(
-        "mt-2 border-l-[3px] py-1.5 pl-3 pr-1",
+        "mt-2 border-l-[3px] py-0.5 pl-3 pr-1",
         dark ? "border-highlight" : "border-accent-600",
       )}
     >

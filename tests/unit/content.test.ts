@@ -4,7 +4,12 @@ import { industries } from "@/content/industries";
 import { guides } from "@/content/guides";
 import { cases } from "@/content/cases";
 import { landingPages } from "@/content/landingPages";
-import { heroExcerpt, heroNotes, compareExcerpts } from "@/content/policyExamples";
+import {
+  heroExcerpt,
+  heroNotes,
+  businessDoorExcerpt,
+  compareExamples,
+} from "@/content/policyExamples";
 import { siteConfig } from "@/config/site";
 import { primaryCta } from "@/config/cta";
 
@@ -143,7 +148,13 @@ describe("compliance guardrails", () => {
     // Both hero versions' notes are live copy, so both are checked.
     ...Object.values(heroNotes).flatMap((n) => [n.heading, n.body]),
     ...heroExcerpt.lines.map((l) => l.text),
-    ...compareExcerpts.flatMap((e) => e.lines.map((l) => l.text)),
+    ...businessDoorExcerpt.lines.map((l) => l.text),
+    businessDoorExcerpt.note.heading,
+    businessDoorExcerpt.note.body,
+    ...Object.values(compareExamples).flatMap((e) => [
+      e.meaning,
+      ...e.rows.flatMap((r) => [r.label, r.a, r.b]),
+    ]),
   ].map((text) => text.toLowerCase());
 
   it("no undocumented market-coverage or savings claims in content", () => {
@@ -163,19 +174,31 @@ describe("compliance guardrails", () => {
       heroExcerpt.title,
       ...Object.values(heroNotes).flatMap((n) => [n.heading, n.body]),
       ...heroExcerpt.lines.map((l) => l.text),
-      ...compareExcerpts.flatMap((e) => [e.title, e.label, ...e.lines.map((l) => l.text)]),
+      businessDoorExcerpt.title,
+      businessDoorExcerpt.note.heading,
+      businessDoorExcerpt.note.body,
+      ...businessDoorExcerpt.lines.map((l) => l.text),
+      ...Object.values(compareExamples).flatMap((e) => [
+        e.title,
+        e.meaning,
+        ...e.rows.flatMap((r) => [r.label, r.a, r.b]),
+      ]),
     ];
     for (const text of allText) {
       expect(named.test(text), `Example names a real party: ${text}`).toBe(false);
     }
-    // Each comparison side must actually differ somewhere, or the section
-    // demonstrates nothing.
-    const [a, b] = compareExcerpts;
-    expect(a && b).toBeTruthy();
-    const marksA = a!.lines.filter((l) => l.marked).map((l) => l.text);
-    const marksB = b!.lines.filter((l) => l.marked).map((l) => l.text);
-    expect(marksA.length).toBeGreaterThan(0);
-    expect(marksA).not.toEqual(marksB);
+    // Each comparison must differ in exactly the marked row and agree
+    // everywhere else, or the section demonstrates nothing — or too much.
+    for (const example of Object.values(compareExamples)) {
+      const differing = example.rows.filter((r) => r.differs);
+      expect(differing).toHaveLength(1);
+      expect(differing[0]!.a).not.toEqual(differing[0]!.b);
+      for (const row of example.rows.filter((r) => !r.differs)) {
+        expect(row.a).toEqual(row.b);
+      }
+    }
+    // The business door has exactly one marked line, like the private one.
+    expect(businessDoorExcerpt.lines.filter((l) => l.marked)).toHaveLength(1);
   });
 
   it("the two hero versions differ only in the advisor's note", () => {

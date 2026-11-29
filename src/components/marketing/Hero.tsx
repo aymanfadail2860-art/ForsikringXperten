@@ -1,122 +1,101 @@
 import { Container } from "@/components/ui/Layout";
 import { PolicyExcerpt } from "./PolicyExcerpt";
-import { HeroStarter } from "./HeroStarter";
-import { heroExcerpt, heroNotes, type HeroVariant } from "@/content/policyExamples";
+import { DoorButton, OfferReviewLink } from "./HeroDoors";
+import {
+  businessDoorExcerpt,
+  heroExcerpt,
+  heroNotes,
+  type HeroVariant,
+} from "@/content/policyExamples";
+import { segmentCta } from "@/config/cta";
 import { publicResponseTime } from "@/config/site";
 
 /**
- * Home page hero.
+ * Home page hero: two doors.
  *
- * The composition is one object: a policy page with one line marked, and
- * directly beneath it the question that starts a review of the visitor's own.
- * Evidence, then action, in a single card — so the thing that catches the eye
- * is also the thing that converts.
+ * Paid traffic arrives as one of two people — a tradesperson who tapped an ad
+ * about a counter-offer, or a household holding its policies up against a
+ * new offer. The earlier hero showed one policy and asked both to read their
+ * way to a choice. Here the choice *is* the hero: a dark door for the firm and
+ * a light one for the family, so the two are told apart before a word is
+ * read, and each shows the kind of line an advisor would stop at in that
+ * person's own policy.
  *
- * The headline carries its weight on "police": that noun is the only word on
- * the screen that could not belong to a bank or a telephone company, and it
- * is set on its own line on a phone for exactly that reason.
+ * Both marked lines are drawn once on load — the page's one orchestrated
+ * motion. Only the private door's note differs between version A ("/") and
+ * B ("/forside-b"); the business door is identical in both.
+ *
+ * Phone budget (390×844): intro, both doors with their buttons and the offer
+ * link all fit above the fold, measured in the screenshots in
+ * docs/overdragelse.md.
  */
 export function Hero({ variant = "a" }: { variant?: HeroVariant }) {
   const nextStepLine = publicResponseTime
     ? `En rådgiver kontakter dig ${publicResponseTime}.`
-    : "Du hører fra en rådgiver, inden der sker noget som helst.";
+    : "En rådgiver kontakter dig, før der sker noget som helst.";
 
   return (
-    <section className="relative overflow-hidden bg-navy on-dark">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(52rem 30rem at 82% -12%, rgba(74,222,154,0.15), transparent 62%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.05]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-          maskImage: "linear-gradient(to bottom, #000 18%, transparent 90%)",
-        }}
-      />
+    <section className="bg-surface">
+      <Container className="pb-4 pt-4 sm:pb-8 sm:pt-12 lg:pb-10 lg:pt-14">
+        <h1 className="max-w-[17ch] text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink-900 hyphens-manual sm:max-w-none sm:text-[2.75rem] lg:text-display">
+          Der står noget i din police, du aldrig har læst
+        </h1>
+        <p className="mt-1.5 text-body text-ink-500 sm:mt-4 sm:text-body-lg">
+          Vælg, hvad en rådgiver skal læse for dig.
+        </p>
+      </Container>
 
-      <Container className="relative py-7 sm:py-14 lg:py-20">
-        <div className="grid gap-6 sm:gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start lg:gap-16">
-          <div className="animate-rise">
-            {/* The headline already says what this is; on a phone the eyebrow
-                costs a line the choice below needs more. */}
-            <p className="hidden text-caption font-semibold uppercase tracking-[0.14em] text-highlight sm:block">
-              Forsikringstjek
+      {/* Full-bleed bands on a phone, two panels side by side from lg. */}
+      <Container className="px-0 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 lg:gap-5">
+          <div className="flex flex-col bg-navy on-dark px-4 pb-4 pt-4 sm:rounded-t-2xl sm:px-7 sm:pt-7 lg:rounded-2xl lg:pb-7">
+            <h2 className="text-[1.3125rem] font-extrabold leading-tight tracking-[-0.025em] text-white sm:text-h2">
+              Til mit firma
+            </h2>
+            <p className="mt-0.5 text-small text-ink-300 sm:text-body">
+              Ansvar, arbejdsskade, biler og bygninger
             </p>
-            {/*
-              Line breaks are set by hand on phones: "police" must not share a
-              line with "du aldrig", or the sentence loses its pivot. The
-              <br> only applies below sm, where the measure is narrow enough
-              for the browser to break it badly.
-            */}
-            <h1 className="text-[2.125rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-white hyphens-manual sm:mt-3.5 sm:text-[3rem] sm:leading-[3.15rem] lg:text-display">
-              Der står noget i din police,
-              <br className="hidden sm:block" /> du aldrig har læst
-            </h1>
-            <p className="mt-3.5 max-w-md text-body text-ink-200 sm:text-body-lg">
-              En rådgiver læser den igennem og siger det på dansk.
-            </p>
-            {/*
-              Desktop only. The right-hand card is tall, and without this the
-              left column left a large empty field under the headline — the
-              weakest thing in the first draft of this layout.
-
-              It is not filler: it carries the signature's language further.
-              Clause numbers and the green marker are becoming the site's way
-              of saying "this is the kind of line we look for", so repeating
-              that grammar here teaches it before the visitor meets it again
-              in the comparison further down.
-            */}
-            <div className="mt-9 hidden lg:block">
-              <p className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-400">
-                Det er typisk her, vi finder noget
-              </p>
-              <ul className="mt-4 max-w-md divide-y divide-white/10 border-t border-white/10">
-                {[
-                  { ref: "4.4", term: "Selvrisiko", rest: "beløbet du selv betaler" },
-                  { ref: "6.1", term: "Indbosum", rest: "sat dengang I flyttede ind?" },
-                  { ref: "9.3", term: "Undtagelser", rest: "det der ikke er dækket" },
-                ].map((item) => (
-                  <li key={item.ref} className="flex items-baseline gap-3 py-2.5">
-                    <span className="font-mono text-caption text-ink-400">{item.ref}</span>
-                    <span className="text-small text-ink-200">
-                      <span className="-mx-1 rounded-sm bg-[var(--color-marker-dark)] px-1 font-semibold text-highlight">
-                        {item.term}
-                      </span>{" "}
-                      — {item.rest}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 text-small text-ink-300">
-                {nextStepLine} Uforpligtende, og du bestemmer selv resten.
-              </p>
+            <PolicyExcerpt
+              tone="dark"
+              drawMark
+              className="mt-3 sm:mt-5"
+              title={businessDoorExcerpt.title}
+              lines={businessDoorExcerpt.lines}
+              note={businessDoorExcerpt.note}
+            />
+            <div className="mt-3.5 sm:mt-5 lg:mt-auto lg:pt-6">
+              <DoorButton label={segmentCta.business.label} href={segmentCta.business.href} />
             </div>
           </div>
 
-          {/* Evidence and action in one card. */}
-          <div className="animate-rise rounded-2xl border border-white/12 bg-white/[0.06] p-2 shadow-lg backdrop-blur-sm [animation-delay:120ms]">
-            <div className="rounded-xl bg-surface p-4 sm:p-5">
-              <PolicyExcerpt
-                bare
-                title={heroExcerpt.title}
-                lines={heroExcerpt.lines}
-                note={heroNotes[variant]}
-              />
-              <div className="my-3.5 border-t border-ink-100" />
-              <HeroStarter />
-              <p className="mt-3.5 hidden border-t border-ink-100 pt-3 text-small text-ink-500 sm:block">
-                Ingen CPR-nummer, helbredsoplysninger eller betalingsoplysninger.
-              </p>
+          <div className="flex flex-col bg-surface-muted px-4 pb-4 pt-4 sm:rounded-b-2xl sm:px-7 sm:pt-7 lg:rounded-2xl lg:pb-7 [&_.animate-mark]:[animation-delay:750ms]">
+            <h2 className="text-[1.3125rem] font-extrabold leading-tight tracking-[-0.025em] text-ink-900 sm:text-h2">
+              Til mig og familien
+            </h2>
+            <p className="mt-0.5 text-small text-ink-500 sm:text-body">
+              Bil, bolig, indbo, ulykke og rejse
+            </p>
+            <PolicyExcerpt
+              drawMark
+              className="mt-3 sm:mt-5"
+              title={heroExcerpt.title}
+              lines={heroExcerpt.lines}
+              note={heroNotes[variant]}
+            />
+            <div className="mt-3.5 sm:mt-5 lg:mt-auto lg:pt-6">
+              <DoorButton label={segmentCta.private.label} href={segmentCta.private.href} />
             </div>
           </div>
+        </div>
+      </Container>
+
+      <Container className="pb-7 pt-1.5 sm:pb-12 sm:pt-5">
+        <div className="flex flex-col gap-x-10 gap-y-1 lg:flex-row lg:items-center">
+          <OfferReviewLink />
+          <p className="max-w-xl text-small text-ink-500">
+            {nextStepLine} Uforpligtende, og vi spørger ikke om CPR-nummer, helbred
+            eller betalingsoplysninger.
+          </p>
         </div>
       </Container>
     </section>

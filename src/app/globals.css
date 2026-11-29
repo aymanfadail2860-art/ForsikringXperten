@@ -75,6 +75,8 @@
     "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif,
     system-ui, sans-serif;
+  /* Policy text only — see layout.tsx. */
+  --font-policy: var(--font-source-serif), Georgia, "Times New Roman", serif;
 
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.1rem;
@@ -224,6 +226,28 @@
     }
   }
 
+  /*
+    The marker being drawn. Runs once, on the hero's marked lines only — the
+    one orchestrated moment on the page. The highlight is a background image
+    so it can grow left to right like a pen stroke, and it ends in exactly the
+    resting state, so reduced motion (0.01ms) simply shows the finished mark.
+  */
+  @keyframes fx-mark {
+    from {
+      background-size: 0% 100%;
+    }
+    to {
+      background-size: 100% 100%;
+    }
+  }
+
+  .animate-mark {
+    background-image: linear-gradient(var(--mark-color), var(--mark-color));
+    background-repeat: no-repeat;
+    background-color: transparent;
+    animation: fx-mark 0.7s var(--ease-out-soft) 0.35s both;
+  }
+
   .animate-rise {
     animation: fx-rise 0.5s var(--ease-out-soft) both;
   }
@@ -283,5 +307,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* The marker is simply there — no delay, no stroke. */
+  .animate-mark {
+    animation: none !important;
+    background-size: 100% 100% !important;
   }
 }

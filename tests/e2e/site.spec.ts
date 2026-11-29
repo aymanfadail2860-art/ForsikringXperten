@@ -103,7 +103,11 @@ test.describe("navigation", () => {
     await expect(sticky).toHaveCount(0);
 
     // Scroll programmatically: wheel events are unreliable under touch emulation.
-    await page.evaluate(() => window.scrollTo(0, 1400));
+    // The steps section is the first place below the hero with no green
+    // button of its own, so the bar must be there.
+    await page
+      .getByRole("heading", { name: "Det sker der, når du har trykket" })
+      .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(sticky).toBeVisible();
   });
 

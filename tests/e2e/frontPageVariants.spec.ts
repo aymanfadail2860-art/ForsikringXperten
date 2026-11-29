@@ -101,6 +101,85 @@ test.describe("hero versions", () => {
   });
 });
 
+test.describe("two doors and the comparison", () => {
+  type Pushed = Record<string, unknown>;
+  const pushed = (page: Page) =>
+    page.evaluate(() => (window as unknown as { dataLayer?: Pushed[] }).dataLayer ?? []);
+
+  test("both doors are on the first phone screen", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the fold budget is a phone budget");
+    await page.goto("/");
+    await acceptCookies(page);
+    const hero = page.locator("section").first();
+    await expect(hero.getByRole("link", { name: "Få et modbud til mit firma" })).toBeInViewport();
+    await expect(hero.getByRole("link", { name: "Sammenlign mine forsikringer" })).toBeInViewport();
+    // The business door is the same in both versions — only the note differs.
+    await expect(page.getByText("Produktansvar: ikke omfattet")).toBeInViewport();
+  });
+
+  test("the business door is identical in the b-version", async ({ page }) => {
+    await page.goto("/forside-b");
+    await acceptCookies(page);
+    await expect(page.getByText("Produktansvar: ikke omfattet")).toBeVisible();
+    await expect(page.getByText("Monterer I vinduer, døre eller køkkener?")).toBeVisible();
+  });
+
+  test("a door click is tracked with its stable location, then lands on step 2", async ({ page }) => {
+    await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
+    await page.goto("/");
+    await acceptCookies(page);
+
+    await page.locator("section").first().getByRole("link", { name: "Få et modbud til mit firma" }).click();
+    await expect(page).toHaveURL(/\/forsikringstjek\?type=erhverv/);
+    await expect(
+      page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" }),
+    ).toBeVisible();
+
+    const events = await pushed(page);
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        event: "cta_click",
+        cta_location: "hero_starter",
+        cta_label: "Få et modbud til mit firma",
+      }),
+    );
+    expect(events.some((e) => e.event === "lead_flow_started")).toBe(true);
+  });
+
+  test("the comparison switches audience and its button follows the choice", async ({ page }) => {
+    await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
+    await page.goto("/");
+    await acceptCookies(page);
+
+    const compare = page.locator("#to-aftaler");
+    await compare.scrollIntoViewIfNeeded();
+    await expect(compare.getByRole("radio", { name: "Firma" })).toHaveAttribute("aria-checked", "true");
+    await expect(compare.locator("dt", { hasText: "Produktansvar" })).toBeVisible();
+    await expect(compare.getByRole("link", { name: "Få et modbud til mit firma" })).toBeVisible();
+
+    await compare.getByRole("radio", { name: "Privat" }).click();
+    await expect(compare.getByRole("radio", { name: "Privat" })).toHaveAttribute("aria-checked", "true");
+    await expect(compare.locator("dt", { hasText: "Pludselig skade, fx tabt telefon" })).toBeVisible();
+    const cta = compare.getByRole("link", { name: "Sammenlign mine forsikringer" });
+    await expect(cta).toHaveAttribute("href", "/forsikringstjek?type=privat");
+
+    await cta.click();
+    await expect(page).toHaveURL(/\/forsikringstjek\?type=privat/);
+    await expect(page.getByRole("heading", { name: /Hvilke forsikringer/ })).toBeVisible();
+    expect(await pushed(page)).toContainEqual(
+      expect.objectContaining({ event: "cta_click", cta_location: "compare_section" }),
+    );
+  });
+
+  test("the offer entry is still its own way in", async ({ page }) => {
+    await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
+    await page.goto("/");
+    await acceptCookies(page);
+    await page.getByRole("link", { name: "Jeg har fået et tilbud, jeg vil have set efter" }).click();
+    await expect(page).toHaveURL(/\/forsikringstjek\?intent=tilbud/);
+  });
+});
+
 test.describe("sticky bar hands over to the page's own button", () => {
   // The bar is mobile-only; on desktop it never renders.
   test.skip(({ isMobile }) => !isMobile, "mobile behaviour");
@@ -114,8 +193,11 @@ test.describe("sticky bar hands over to the page's own button", () => {
     // Nothing at the top of the page: the visitor has not read anything yet.
     await expect(bar(page)).toHaveCount(0);
 
-    // Past the hero, it is the only way back into the funnel.
-    await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+    // Past the hero and the comparison (both have their own green buttons),
+    // the steps section has none: there the bar is the way back in.
+    await page
+      .getByRole("heading", { name: "Det sker der, når du har trykket" })
+      .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(bar(page)).toBeVisible();
     await expect(bar(page)).not.toHaveAttribute("data-yielding", "");
 

@@ -1,5 +1,4 @@
 import { Hero } from "./Hero";
-import { TrustStrip } from "./TrustStrip";
 import { CompareSection } from "./CompareSection";
 import { SegmentSplit } from "./SegmentSplit";
 import { ProcessSection } from "./ProcessSection";
@@ -18,26 +17,29 @@ import type { HeroVariant } from "@/content/policyExamples";
  * same component tree, so a difference in behaviour between the two URLs can
  * only come from the note.
  *
- * Rhythm, deliberately alternating so no two neighbouring sections share a
- * background or a layout:
+ * Order, chosen for a phone arriving from an ad:
  *
- *   1  Hero            navy    the marked policy line, and the way in
- *   2  TrustStrip      white   three short facts about the process
- *   3  CompareSection  grey    the signature doing work: two agreements
- *   4  SegmentSplit    navy    is this me? — asymmetric panels
- *   5  ProcessSection  white   four steps
- *   6  CategoryGrid    grey    what we can review
- *   7  Faq             white   objections
- *   8  CtaBand         navy    ask
+ *   1  Hero            two doors   firm / family, each with its marked line
+ *   2  CompareSection  grey        the first scroll: two agreements, one line
+ *                                  apart, switchable between firm and family
+ *   3  ProcessSection  white       what happens after the tap — a person calls
+ *   4  SegmentSplit    navy        "is this me?" for those still deciding
+ *   5  CategoryGrid    grey        the areas, as navigation
+ *   6  Cases           —           renders nothing until a real case exists
+ *   7  Faq             white       objections
+ *   8  CtaBand         navy        ask
+ *
+ * The trust strip that sat under the old hero is folded into the hero's
+ * closing line: three facts a phone user read in two seconds were pushing
+ * the comparison a whole screen further away.
  */
 export function FrontPage({ variant = "a" }: { variant?: HeroVariant }) {
   return (
     <>
       <Hero variant={variant} />
-      <TrustStrip />
       <CompareSection />
-      <SegmentSplit />
       <ProcessSection />
+      <SegmentSplit />
       <CategoryGrid />
       <CasesTeaser />
       <FaqSection items={homepageFaq} context="homepage" />

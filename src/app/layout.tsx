@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Manrope } from "next/font/google";
+import { Inter, Manrope, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 import { ConsentBanner } from "@/components/analytics/ConsentBanner";
@@ -24,6 +24,19 @@ const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-manrope",
+});
+
+/**
+ * The policy's own voice. Excerpts used to be set in monospace, which made a
+ * printed insurance document read like source code. A text serif with an
+ * optical-size axis is what a policy actually looks like on paper, and it is
+ * the only place this face is used — so it always means "this is the
+ * document", never the interface.
+ */
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-source-serif",
 });
 
 export const metadata: Metadata = {
@@ -56,7 +69,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="da" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="da" className={`${inter.variable} ${manrope.variable} ${sourceSerif.variable}`}>
       <body className="min-h-dvh antialiased">
         {children}
 

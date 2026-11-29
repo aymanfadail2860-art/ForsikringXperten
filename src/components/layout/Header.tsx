@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils/cn";
  */
 export function Header() {
   const pathname = usePathname();
+  const isFrontPage = pathname === "/" || pathname === "/forside-b";
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
@@ -165,10 +166,14 @@ export function Header() {
                   share a line. The brand wins: the hero still carries the
                   primary CTA above the fold, and the sticky bar takes over
                   from there. */}
+              {/* On the front page the hero's two doors are the green
+                  buttons; a third one in the header only competes with them,
+                  so it steps down to the quiet style there. */}
               <PrimaryCta
                 location="header"
                 size="sm"
                 label="Forsikringstjek"
+                variant={isFrontPage ? "secondary" : "primary"}
                 className="hidden xs:inline-flex"
               />
               <button
