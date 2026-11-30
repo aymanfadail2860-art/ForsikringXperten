@@ -58,3 +58,15 @@ npx next build && npx playwright test
 ```
 
 Byg hjemmesiden igen uden variablerne bagefter, før dens egne tests køres.
+
+### Demotilstand (offentlig demo uden login)
+
+Med `CRM_DATA_MODE=demo` kører appen på en Postgres i hukommelsen (PGlite). Den bruger de samme migrationer som Supabase (`src/lib/demo/migrations.generated.ts`, som genereres ved build) og har kun fiktive personer (`src/lib/demo/seed.ts`).
+
+Den besøgendes ændringer ligger kun i den besøgendes egne cookies. Opsætning og slukning står i `../docs/crm.md`.
+
+Test demoen lokalt med:
+
+```bash
+npx next build && npx playwright test -c playwright.demo.config.ts
+```
