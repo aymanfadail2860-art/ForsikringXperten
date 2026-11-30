@@ -30,6 +30,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="mt-auto border-t border-white/10 px-2 pt-4">
           <p className="truncate text-sm font-semibold">{name}</p>
           <p className="text-xs text-ink-300">{me.role === "admin" ? "Administrator" : "Rådgiver"}</p>
+          <Link href="/konto" className="mt-3 block text-sm font-semibold text-ink-200 underline-offset-4 hover:text-white hover:underline">
+            Skift adgangskode
+          </Link>
           <form action={signOut}>
             <button className="mt-3 text-sm font-semibold text-ink-200 underline-offset-4 hover:text-white hover:underline">
               Log ud
@@ -48,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <span className="text-[0.9375rem] font-bold tracking-tight">ForsikringsXperten CRM</span>
           </Link>
           <form action={signOut} className="flex items-center gap-3">
-            <span className="max-w-[9rem] truncate text-sm text-ink-200">{name}</span>
+            <Link href="/konto" className="max-w-[9rem] truncate text-sm text-ink-200 underline-offset-4 hover:underline">{name}</Link>
             <button className="text-sm font-semibold text-white underline-offset-4 hover:underline">Log ud</button>
           </form>
         </header>
