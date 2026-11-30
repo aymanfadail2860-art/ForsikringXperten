@@ -102,6 +102,20 @@ export const attributionSchema = z.object({
 
 export type AttributionInput = z.infer<typeof attributionSchema>;
 
+/**
+ * Meta measurement context. Sent by the browser only with marketing consent;
+ * used for the Conversions API "Lead" and never stored with the lead.
+ */
+export const metaContextSchema = z
+  .object({
+    eventId: z.string().regex(/^lead\.[0-9a-f-]{36}$/),
+    consent: z.literal(true),
+    fbp: z.string().max(200).regex(/^fb\.\d\.\d+\.[\w.-]+$/).optional(),
+    fbc: z.string().max(400).regex(/^fb\.\d\.\d+\.[\w.-]+$/).optional(),
+    sourceUrl: z.string().url().max(300).optional(),
+  })
+  .optional();
+
 const productsSchema = z
   .array(z.string())
   .min(1, "Vælg mindst ét område")
@@ -129,6 +143,7 @@ const baseLeadFields = {
   /** One id per send, reused on retry — a double tap cannot create two leads. */
   submissionId: z.string().uuid().optional(),
   attribution: attributionSchema.optional(),
+  meta: metaContextSchema,
   /** Bot trap — must stay empty. Never rendered to real users. */
   website: z.string().max(0, "Ugyldig indsendelse").optional(),
 };
@@ -186,6 +201,7 @@ export const callbackLeadSchema = z.object({
   calculator: calculatorAnswersSchema.optional(),
   submissionId: z.string().uuid(),
   attribution: attributionSchema.optional(),
+  meta: metaContextSchema,
   website: z.string().max(0, "Ugyldig indsendelse").optional(),
 });
 

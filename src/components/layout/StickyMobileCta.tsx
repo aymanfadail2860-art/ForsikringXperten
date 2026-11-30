@@ -64,7 +64,8 @@ export function StickyMobileCta() {
   const yielding = observed.pathname === pathname && observed.onScreen;
 
   useEffect(() => {
-    const targets = document.querySelectorAll("[data-cta-primary]");
+    // Own green buttons, and forms the visitor may be filling in.
+    const targets = document.querySelectorAll("[data-cta-primary], [data-sticky-yield]");
     if (targets.length === 0) return;
     const onScreen = new Set<Element>();
     const observer = new IntersectionObserver(

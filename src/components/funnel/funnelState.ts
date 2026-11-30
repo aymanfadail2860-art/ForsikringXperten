@@ -198,6 +198,8 @@ export function toLeadPayload(
     sessionId?: string;
     submissionId?: string;
     attribution?: Record<string, string | undefined>;
+    /** Meta measurement context; only present with marketing consent. */
+    meta?: unknown;
   },
 ) {
   const base = {
@@ -215,6 +217,7 @@ export function toLeadPayload(
     sessionId: extras.sessionId,
     submissionId: extras.submissionId,
     attribution: extras.attribution,
+    meta: extras.meta,
   };
 
   if (state.leadType === "erhverv") {

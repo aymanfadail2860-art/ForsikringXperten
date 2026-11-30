@@ -36,6 +36,7 @@ import {
 } from "@/lib/validation/lead";
 import { getAttribution } from "@/lib/attribution/attribution";
 import { trackEvent } from "@/lib/analytics/track";
+import { metaLeadContext, trackMetaLead } from "@/lib/analytics/meta";
 import { heroVariantForPath } from "@/lib/analytics/heroVariant";
 import { useHydrated } from "@/lib/analytics/useConsent";
 import { LEAD_CONSENT_SHORT } from "./consentText";
@@ -311,6 +312,7 @@ function LeadFunnelForm({
             sessionId: sessionId ?? undefined,
             submissionId: submissionId.current,
             attribution: getAttribution() as Record<string, string | undefined>,
+            meta: metaLeadContext(submissionId.current),
           }),
         ),
       });
@@ -331,12 +333,9 @@ function LeadFunnelForm({
         return;
       }
 
-      trackEvent("lead_submitted", {
-        lead_type: state.leadType,
-        product_count: state.selectedProducts.length,
-        primary_goal: state.primaryGoal,
-        preferred_contact: state.preferredContact,
-      });
+      // No insurance answers in analytics events: segment and form only.
+      trackEvent("lead_submitted", { lead_type: state.leadType, form_source: "forsikringstjek" });
+      trackMetaLead(submissionId.current, "forsikringstjek");
 
       try {
         window.sessionStorage.removeItem(DRAFT_KEY);

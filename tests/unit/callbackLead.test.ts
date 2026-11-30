@@ -93,6 +93,7 @@ const repo = vi.hoisted(() => ({
 }));
 const db = vi.hoisted(() => ({ configured: true }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/services/crm/leadRepository", () => ({
   ...repo,
   IntakeRateLimitedError: class IntakeRateLimitedError extends Error {},

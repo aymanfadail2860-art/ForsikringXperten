@@ -67,6 +67,11 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document
         </Script>
       ) : null}
 
+      {/* Meta Pixel: marketing consent only. autoConfig is off so the Pixel
+          never collects button texts or form fields on its own; the only
+          conversion is the explicit "Lead" after a confirmed save
+          (src/lib/analytics/meta.ts), deduplicated with the server-side
+          Conversions API by event ID. */}
       {consent.marketing && metaPixelId ? (
         <Script id="meta-pixel" strategy="afterInteractive">
           {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -74,7 +79,7 @@ n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','${metaPixelId}');fbq('track','PageView');`}
+fbq('set','autoConfig',false,'${metaPixelId}');fbq('init','${metaPixelId}');fbq('track','PageView');`}
         </Script>
       ) : null}
 

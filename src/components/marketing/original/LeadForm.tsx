@@ -5,6 +5,7 @@ import { z } from "zod";
 import { leadFormCopy } from "@/content/pageCopy";
 import { getAttribution } from "@/lib/attribution/attribution";
 import { trackEvent } from "@/lib/analytics/track";
+import { metaLeadContext, trackMetaLead } from "@/lib/analytics/meta";
 import type { CallbackFormSource } from "@/lib/leads/formSource";
 import { cn } from "@/lib/utils/cn";
 
@@ -180,6 +181,7 @@ export function LeadForm({
           calculator,
           submissionId: submissionId.current,
           attribution: getAttribution(),
+          meta: metaLeadContext(submissionId.current),
           website: String(f.get("website") ?? ""),
         }),
       });
@@ -201,6 +203,7 @@ export function LeadForm({
       }
 
       trackEvent("lead_submitted", { lead_type: chosenType, form_source: formSource });
+      trackMetaLead(submissionId.current, formSource);
       setDone(true);
     } catch {
       setSendError("Vi kunne ikke få forbindelse. Tjek din internetforbindelse og prøv igen.");
@@ -218,6 +221,9 @@ export function LeadForm({
       aria-busy={sending}
       className="glass-card p-6 sm:p-8"
       data-original-leadform=""
+      // The mobile sticky bar steps aside while this form is on screen, so it
+      // never covers the fields or the send button.
+      data-sticky-yield=""
       data-form-source={formSource}
     >
       {/* Bot trap — hidden from people, filled by scripts. */}

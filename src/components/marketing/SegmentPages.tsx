@@ -5,7 +5,7 @@ import { Reveal } from "./original/Reveal";
 import { LeadForm } from "./original/LeadForm";
 import { Target, TrendingDown, TriangleAlert } from "./original/Icons";
 import {
-  CALCULATOR_HREF,
+  CALCULATOR_PRIVAT_HREF,
   CALLBACK_ANCHOR,
   FUNNEL_ERHVERV,
   FUNNEL_PRIVAT,
@@ -29,7 +29,7 @@ export function PrivatPage() {
         headline={c.headline}
         lead={c.lead}
         primary={{ label: c.primary, href: FUNNEL_PRIVAT }}
-        secondary={{ label: c.secondary, href: CALCULATOR_HREF }}
+        secondary={{ label: c.secondary, href: CALCULATOR_PRIVAT_HREF }}
       />
 
       <section>

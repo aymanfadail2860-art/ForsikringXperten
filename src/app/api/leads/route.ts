@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { leadSchema, callbackLeadSchema, fieldErrors } from "@/lib/validation/lead";
 import {
   createLead,
@@ -6,6 +6,7 @@ import {
   IntakeRateLimitedError,
 } from "@/services/crm/leadRepository";
 import { isIntakeConfigured } from "@/lib/supabase/public";
+import { sendMetaLead } from "@/services/meta/capi";
 import { rateLimit, getClientIp, truncateIp } from "@/lib/security/rateLimit";
 import { logger, describeError } from "@/lib/observability/logger";
 import { siteConfig, publicValue } from "@/config/site";
@@ -103,6 +104,25 @@ export async function POST(request: Request) {
       "form" in lead
         ? await createCallbackLead({ lead, ipPrefix, userAgent })
         : await createLead({ lead, ipPrefix, userAgent });
+
+    // Meta "Lead" through the Conversions API: only for a lead that was just
+    // stored (not a repeated send), only with the visitor's marketing consent,
+    // and after the response — measurement never delays or breaks the form.
+    if (!result.duplicate && lead.meta?.consent) {
+      const meta = lead.meta;
+      const formSource = "form" in lead ? lead.formSource : "forsikringstjek";
+      after(() =>
+        sendMetaLead({
+          eventId: meta.eventId,
+          formSource,
+          sourceUrl: meta.sourceUrl,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          clientIp: ip === "unknown" ? null : ip,
+          userAgent,
+        }),
+      );
+    }
 
     // A repeated submission id lands here too, with the lead that already
     // exists. Notification intents are queued by the database, once.

@@ -25,6 +25,8 @@ export const FUNNEL_ERHVERV = "/forsikringstjek?type=erhverv";
 export const CALLBACK_ANCHOR = "#ring-op";
 /** Anchor of the savings calculator on the front page. */
 export const CALCULATOR_HREF = "/#beregner";
+/** The calculator, opened with the segment already chosen (from /privat). */
+export const CALCULATOR_PRIVAT_HREF = "/?segment=privat#beregner";
 
 /* ------------------------------------------------------------------ */
 /* Shared                                                              */

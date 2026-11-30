@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LeadForm } from "./LeadForm";
 import { ArrowLeft, ArrowRight, Sparkle } from "./Icons";
 import { calculatorCopy as c, estimateSavings } from "@/content/pageCopy";
@@ -25,6 +25,19 @@ export function SavingsCalculator() {
   const [provider, setProvider] = useState("");
   const [showResult, setShowResult] = useState(false);
 
+  // Arriving from /privat or /erhverv (`/?segment=privat#beregner`): the
+  // visitor has already said who they are, so the calculator does not ask
+  // again and opens on the products step. Read once, after hydration.
+  useEffect(() => {
+    const preset = new URLSearchParams(window.location.search).get("segment");
+    if (preset === "privat" || preset === "erhverv") {
+      // One-time sync from the URL, not derived state.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSegment(preset);
+      setStep(1);
+    }
+  }, []);
+
   const list = c.products[segment];
   const est = useMemo(
     () => estimateSavings(segment, selected, Number(revenue) || 0, Number(employees) || 0),
@@ -36,7 +49,7 @@ export function SavingsCalculator() {
 
   if (showResult) {
     return (
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2" data-sticky-yield="">
         <div className="glass-card flex flex-col justify-center p-8">
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-success-500/10 px-3 py-1 text-caption font-semibold text-success-700">
             <Sparkle className="size-3.5" /> {c.result.badge}
@@ -82,7 +95,7 @@ export function SavingsCalculator() {
   }
 
   return (
-    <div className="glass-card p-6 sm:p-10">
+    <div className="glass-card p-6 sm:p-10" data-sticky-yield="">
       <div className="flex items-center justify-between text-caption font-medium text-ink-500">
         <span>{c.stepLabel(step + 1)}</span>
         <span>{c.duration}</span>
