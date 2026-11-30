@@ -379,7 +379,7 @@ export const privatCopy = {
   eyebrow: "Privat",
   headline: "Dine privatforsikringer – gennemgået gratis",
   lead: "Familier, bilister, husejere og lejere sparer i gennemsnit 4.300 kr. om året, når vi gennemgår policerne. Du får bedre dækning – ikke bare en lavere pris.",
-  primary: "Book gratis gennemgang",
+  primary: "Start forsikringstjek",
   secondary: "Beregn min besparelse",
   products: [
     {
@@ -438,7 +438,7 @@ export const privatCopy = {
       "Kasko på en bil hvor det ikke længere kan betale sig",
       "Cykler og elektronik uden for særskilt sum",
     ],
-    cta: "Book gratis gennemgang",
+    cta: "Start forsikringstjek",
   },
   form: { heading: "Få dine privatforsikringer tjekket" },
   band: { title: "Se hvad du kan spare på dine privatforsikringer" },
@@ -457,7 +457,7 @@ export const erhvervCopy = {
   eyebrow: "Erhverv",
   headline: "Er virksomheden både overforsikret og underdækket?",
   lead: "Det er den typiske situation, vi finder. Vi kortlægger jeres reelle risici, forhandler med selskaberne og samler programmet ét sted. Gratis og uforpligtende.",
-  primary: "Book gratis risikogennemgang",
+  primary: "Start forsikringstjek",
   secondary: "Bliv ringet op",
   industries: {
     heading: "Brancher vi rådgiver",
@@ -529,7 +529,7 @@ export const erhvervCopy = {
       "Implementering: vi opsiger, flytter og sikrer, at der ikke opstår huller i dækningen.",
       "Årlig opfølgning: programmet justeres, når virksomheden ændrer sig.",
     ],
-    cta: "Book gratis risikogennemgang",
+    cta: "Start forsikringstjek",
   },
   form: { heading: "Få en erhvervsgennemgang", cta: "Kontakt mig om erhverv" },
   band: {

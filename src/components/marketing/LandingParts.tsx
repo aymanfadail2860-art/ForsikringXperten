@@ -79,11 +79,14 @@ export function CtaBand({
   title = ctaBandDefaults.title,
   subtitle = ctaBandDefaults.subtitle,
   bookHref,
+  bookLabel = ctaBandDefaults.primary,
   location = "segment_offer",
 }: {
   title?: string;
   subtitle?: string;
   bookHref: string;
+  /** The landing pages say "Start forsikringstjek"; the front page keeps the original. */
+  bookLabel?: string;
   location?: CtaLocation;
 }) {
   return (
@@ -96,7 +99,7 @@ export function CtaBand({
             </h2>
             <p className="mt-4 text-body text-white/80">{subtitle}</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <PillLink href={bookHref} label={ctaBandDefaults.primary} location={location} />
+              <PillLink href={bookHref} label={bookLabel} location={location} />
               <PillLink
                 href={CALLBACK_ANCHOR}
                 label={ctaBandDefaults.secondary}

@@ -83,14 +83,20 @@ export const offerReviewCta = {
  * who has already chosen Privat or Erhverv back to "what do you want
  * reviewed?". Everywhere else it is the general forsikringstjek.
  */
+/**
+ * Label of the button that opens the forsikringstjek on /privat and /erhverv
+ * (approved 2026-11-30): it says what happens on click — a short
+ * questionnaire — instead of promising a booking. Header, sticky bar, hero,
+ * offer section and closing band on those two pages all use it.
+ */
+export const FUNNEL_START_LABEL = "Start forsikringstjek";
+
 export function ctaForPath(pathname: string): { label: string; shortLabel: string; href: string } {
-  // The label is the original's "Book gratis gennemgang" everywhere; on a
-  // landing page the destination carries the segment.
-  const href =
-    pathname === "/privat"
-      ? segmentCta.private.href
-      : pathname === "/erhverv"
-        ? segmentCta.business.href
-        : primaryCta.href;
-  return { label: primaryCta.label, shortLabel: primaryCta.shortLabel, href };
+  // On a landing page the destination carries the segment and the label says
+  // what happens next; everywhere else it is the original's label.
+  if (pathname === "/privat")
+    return { label: FUNNEL_START_LABEL, shortLabel: FUNNEL_START_LABEL, href: segmentCta.private.href };
+  if (pathname === "/erhverv")
+    return { label: FUNNEL_START_LABEL, shortLabel: FUNNEL_START_LABEL, href: segmentCta.business.href };
+  return { label: primaryCta.label, shortLabel: primaryCta.shortLabel, href: primaryCta.href };
 }

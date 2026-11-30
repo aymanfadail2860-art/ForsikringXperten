@@ -32,9 +32,9 @@ const VARIANTS = [
   { path: "/forside-b", hook: "Hvad betaler du for – og hvad står du selv med?" },
 ] as const;
 
-const PRIVAT_CTA = /^Book (gratis )?gennemgang$/;
+/** /privat and /erhverv: the button that opens the forsikringstjek. */
+const START_CTA = /^Start forsikringstjek$/;
 const BOOK = /^Book gratis gennemgang$/;
-const ERHVERV_CTA = /^Book (gratis )?risikogennemgang$/;
 
 const heroLink = (page: Page, name: string) =>
   page.getByRole("main").getByRole("link", { name }).first();
@@ -147,14 +147,14 @@ const LANDINGS = [
   {
     path: "/privat",
     hook: /Dine privatforsikringer – gennemgået gratis/,
-    cta: PRIVAT_CTA,
+    cta: START_CTA,
     href: "/forsikringstjek?type=privat",
     nextStep: /Hvilke forsikringer/,
   },
   {
     path: "/erhverv",
     hook: /Er virksomheden både overforsikret og underdækket\?/,
-    cta: ERHVERV_CTA,
+    cta: START_CTA,
     href: "/forsikringstjek?type=erhverv",
     nextStep: /Hvilken virksomhed drejer det sig om\?/,
   },
@@ -162,6 +162,44 @@ const LANDINGS = [
 
 test.describe("landing pages", () => {
   for (const l of LANDINGS) {
+    test(`${l.path}: at 375px the headline and main button show above the cookie banner`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 667 });
+      await page.goto(`${l.path}?utm_source=facebook&utm_medium=paid_social`);
+      const banner = page.getByRole("dialog", { name: "Vi bruger cookies" });
+      await expect(banner).toBeVisible();
+      const hero = page.getByRole("main").getByRole("link", { name: l.cta }).first();
+      const h1 = page.getByRole("heading", { level: 1 });
+      // Measure once the hero's fade-and-rise has settled.
+      await page.waitForFunction(() =>
+        document.getAnimations().every((a) => a.playState !== "running"),
+      );
+      const bannerTop = (await banner.locator("> div").boundingBox())!.y;
+      const h1Box = (await h1.boundingBox())!;
+      expect(h1Box.y + h1Box.height).toBeLessThanOrEqual(bannerTop);
+      // The main button's label and a tappable strip of it sit above the banner.
+      // (With the banner text unchanged the bottom edge of the button is still
+      // under it at 375×667 — see docs/meta/annonceklar.md, decision A+B.)
+      const heroBox = (await hero.boundingBox())!;
+      expect(bannerTop - heroBox.y).toBeGreaterThanOrEqual(24);
+      // All three choices, accept and reject side by side at the same size.
+      const accept = (await banner.getByRole("button", { name: "Accepter alle" }).boundingBox())!;
+      const reject = (await banner.getByRole("button", { name: "Kun nødvendige" }).boundingBox())!;
+      await expect(banner.getByRole("button", { name: "Tilpas" })).toBeVisible();
+      expect(Math.abs(accept.y - reject.y)).toBeLessThan(1);
+      expect(Math.abs(accept.width - reject.width)).toBeLessThan(1);
+      expect(Math.abs(accept.height - reject.height)).toBeLessThan(1);
+    });
+
+    test(`${l.path}: "Bliv ringet op" lands on the call-me-back form`, async ({ page }) => {
+      await page.goto(l.path);
+      await acceptCookies(page);
+      await page.getByRole("main").getByRole("link", { name: "Bliv ringet op" }).first().click();
+      await expect(page).toHaveURL(/#ring-op$/);
+      await expect(page.locator("#ring-op form").getByRole("textbox").first()).toBeInViewport();
+    });
+
     test(`${l.path}: works on its own, straight from an ad`, async ({ page }) => {
       await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
       // A campaign visitor who never saw the front page.
@@ -210,7 +248,7 @@ test.describe("landing pages", () => {
     test.skip(isMobile, "the header button is desktop-only; the bar covers mobile");
     await page.goto("/erhverv");
     await acceptCookies(page);
-    await expect(page.getByRole("banner").getByRole("link", { name: BOOK })).toHaveAttribute(
+    await expect(page.getByRole("banner").getByRole("link", { name: START_CTA })).toHaveAttribute(
       "href",
       "/forsikringstjek?type=erhverv",
     );
@@ -234,7 +272,7 @@ test.describe("sticky bar hands over to the page's own button", () => {
     await expect(bar(page)).not.toHaveAttribute("data-yielding", "");
     await expect(bar(page).getByRole("link").first()).toHaveAttribute("href", "/forsikringstjek?type=erhverv");
 
-    const offer = page.getByRole("main").getByRole("link", { name: ERHVERV_CTA }).last();
+    const offer = page.getByRole("main").getByRole("link", { name: START_CTA }).last();
     await offer.scrollIntoViewIfNeeded();
     await expect(bar(page)).toHaveAttribute("data-yielding", "");
     await expect(bar(page)).not.toBeInViewport();

@@ -86,7 +86,7 @@ test.describe("forsikringstjek", () => {
     expect(payload.website).toBe("");
   });
 
-  test("privat: front page → landing page → funnel on step two", async ({ page }) => {
+  test("privat: front page → landing page → funnel on step one", async ({ page }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
     await page.goto("/");
     await acceptCookies(page);
@@ -96,9 +96,10 @@ test.describe("forsikringstjek", () => {
     await expect(page).toHaveURL(/\/privat$/);
 
     // …and the landing page carries it into the funnel.
-    await page.getByRole("main").getByRole("link", { name: /^Book (gratis )?gennemgang$/ }).first().click();
+    await page.getByRole("main").getByRole("link", { name: "Start forsikringstjek" }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=privat/);
-    await expect(page.getByText("Trin 2 af 5")).toBeVisible();
+    // The segment question is skipped and not counted: the first screen is step 1.
+    await expect(page.getByText("Trin 1 af 4")).toBeVisible();
     await expect(page.getByRole("heading", { name: /Hvilke forsikringer/ })).toBeVisible();
   });
 
@@ -110,7 +111,7 @@ test.describe("forsikringstjek", () => {
     await page.getByRole("main").getByRole("link", { name: "Se erhvervsforsikringer" }).first().click();
     await expect(page).toHaveURL(/\/erhverv$/);
 
-    await page.getByRole("main").getByRole("link", { name: /^Book (gratis )?risikogennemgang$/ }).first().click();
+    await page.getByRole("main").getByRole("link", { name: "Start forsikringstjek" }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=erhverv/);
     await expect(
       page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" }),
@@ -168,7 +169,48 @@ test.describe("forsikringstjek", () => {
     await expect(
       page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" }),
     ).toBeVisible();
-    await expect(page.getByText("Trin 2 af 7")).toBeVisible();
+    await expect(page.getByText("Trin 1 af 6")).toBeVisible();
+    // Nothing to go back to: the segment was chosen on the landing page.
+    await expect(page.getByRole("button", { name: "← Tilbage" })).toHaveCount(0);
+  });
+
+  test("with the segment chosen, the counter stays right going back and forth", async ({ page }) => {
+    await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
+    await page.goto("/forsikringstjek?type=erhverv");
+    await acceptCookies(page);
+
+    await expect(page.getByText("Trin 1 af 6")).toBeVisible();
+    await page.getByLabel(/Virksomhedens navn/).fill("Testfirma ApS");
+    await page.getByRole("button", { name: "Fortsæt" }).click();
+    await expect(page.getByText("Trin 2 af 6")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fortæl kort om virksomheden" })).toBeVisible();
+
+    await page.getByRole("button", { name: "← Tilbage" }).click();
+    await expect(page.getByText("Trin 1 af 6")).toBeVisible();
+    // Back on the first question, the segment is still erhverv and the answer kept.
+    await expect(page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" })).toBeVisible();
+    await expect(page.getByLabel(/Virksomhedens navn/)).toHaveValue("Testfirma ApS");
+    await expect(page.getByRole("button", { name: "← Tilbage" })).toHaveCount(0);
+
+    // A reload keeps the place and the count.
+    await page.getByRole("button", { name: "Fortsæt" }).click();
+    await expect(page.getByText("Trin 2 af 6")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Trin 2 af 6")).toBeVisible();
+  });
+
+  test("from the front page the visitor chooses the segment, and that is step 1", async ({ page }) => {
+    await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
+    await page.goto("/forsikringstjek");
+    await acceptCookies(page);
+
+    await expect(page.getByText("Trin 1 af 5")).toBeVisible();
+    await page.getByRole("radio", { name: /Mine private forsikringer/ }).check();
+    await page.getByRole("button", { name: "Fortsæt" }).click();
+    await expect(page.getByText("Trin 2 af 5")).toBeVisible();
+    await page.getByRole("button", { name: "← Tilbage" }).click();
+    await expect(page.getByText("Trin 1 af 5")).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Mine private forsikringer/ })).toBeChecked();
   });
 
   test("validation blocks an incomplete step and explains why", async ({ page }) => {

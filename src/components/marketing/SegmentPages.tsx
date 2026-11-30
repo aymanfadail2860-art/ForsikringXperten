@@ -53,7 +53,7 @@ export function PrivatPage() {
         </Container>
       </section>
 
-      <section id="ring-op" className="scroll-mt-20 bg-surface-muted/40 py-20">
+      <section className="bg-surface-muted/40 py-20">
         <Container width="content" className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
             <SectionHeading title={c.holes.heading} />
@@ -72,13 +72,13 @@ export function PrivatPage() {
               className="mt-8 h-12 px-6"
             />
           </Reveal>
-          <Reveal delay={100}>
+          <Reveal delay={100} id="ring-op" className="scroll-mt-20">
             <LeadForm compact heading={c.form.heading} idPrefix="privat" formSource="ring_op_privat" leadType="privat" />
           </Reveal>
         </Container>
       </section>
 
-      <CtaBand title={c.band.title} bookHref={FUNNEL_PRIVAT} />
+      <CtaBand title={c.band.title} bookHref={FUNNEL_PRIVAT} bookLabel={c.primary} />
     </>
   );
 }
@@ -140,7 +140,7 @@ export function ErhvervPage() {
         </Container>
       </section>
 
-      <section id="ring-op" className="scroll-mt-20 bg-surface-muted/40 py-20">
+      <section className="bg-surface-muted/40 py-20">
         <Container width="content" className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
             <SectionHeading title={c.method.heading} />
@@ -162,7 +162,7 @@ export function ErhvervPage() {
               className="mt-8 h-12 px-6"
             />
           </Reveal>
-          <Reveal delay={100}>
+          <Reveal delay={100} id="ring-op" className="scroll-mt-20">
             <LeadForm
               compact
               business
@@ -176,7 +176,7 @@ export function ErhvervPage() {
         </Container>
       </section>
 
-      <CtaBand title={c.band.title} subtitle={c.band.subtitle} bookHref={FUNNEL_ERHVERV} />
+      <CtaBand title={c.band.title} subtitle={c.band.subtitle} bookHref={FUNNEL_ERHVERV} bookLabel={c.primary} />
     </>
   );
 }

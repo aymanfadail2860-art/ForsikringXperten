@@ -126,8 +126,16 @@ function LeadFunnelForm({
   const [state, setState] = useState<FunnelState>(
     () => draft?.state ?? { ...initialFunnelState, leadType: initialType },
   );
-  const [stepIndex, setStepIndex] = useState(
-    () => draft?.stepIndex ?? (initialType ? 1 : 0),
+  /*
+    Arriving from /privat or /erhverv the segment is already chosen, so the
+    "what do you want reviewed?" question is skipped for good: it is neither
+    shown nor counted, and "Tilbage" stops at the first real question. The
+    counter then reads "Trin 1 af X" on the first screen after the click.
+    Analytics keep the raw step index, so reports stay comparable.
+  */
+  const firstStep = initialType ? 1 : 0;
+  const [stepIndex, setStepIndex] = useState(() =>
+    Math.max(firstStep, draft?.stepIndex ?? firstStep),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
@@ -281,7 +289,7 @@ function LeadFunnelForm({
   };
 
   const goBack = () => {
-    if (stepIndex === 0) return;
+    if (stepIndex <= firstStep) return;
     setErrors({});
     setSubmitError(null);
     setDirection("back");
@@ -373,7 +381,7 @@ function LeadFunnelForm({
 
   return (
     <div>
-      <FunnelProgress current={stepIndex + 1} total={steps.length} />
+      <FunnelProgress current={stepIndex - firstStep + 1} total={steps.length - firstStep} />
 
       <form
         className="mt-8"
@@ -688,7 +696,7 @@ function LeadFunnelForm({
         ) : null}
 
         <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {stepIndex > 0 ? (
+          {stepIndex > firstStep ? (
             <Button variant="ghost" onClick={goBack} disabled={status === "submitting"}>
               ← Tilbage
             </Button>

@@ -136,7 +136,7 @@ test.describe("navigation", () => {
       .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(bar).toBeVisible();
     await expect(bar.getByRole("link").first()).toHaveAttribute("href", "/forsikringstjek?type=privat");
-    await expect(bar.getByRole("link").first()).toHaveText(/^Book (gratis )?gennemgang$/);
+    await expect(bar.getByRole("link").first()).toHaveText("Start forsikringstjek");
   });
 
   test("footer product links resolve", async ({ page }) => {
