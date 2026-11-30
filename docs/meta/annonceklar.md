@@ -11,6 +11,7 @@
 | Hele "Start forsikringstjek" synlig ved 375 × 635 med banneret åbent | Ja, 51 px luft | Ja, 25 px luft |
 | Godkendt første skærm | Indført | Indført |
 | Lead → CRM med segment, formular og kampagne | Bevist lokalt | Bevist lokalt |
+| Kampagnesporing kun med samtykke (intet valg / "Kun nødvendige" / tilbagetrukket) | Bevist lokalt | Bevist lokalt |
 | Kontroller på det offentlige domæne | **Ingen endnu**: intet domæne og ingen produktion | **Ingen endnu** |
 
 ## Indført på preview
@@ -112,34 +113,46 @@ Vælg for hver: **behold** (hvis dokumenteret), **neutral** eller **fjern**.
 
 I en betalt annonce bestemmer du selv overskrift, tekst og billede i Meta. Linkforhåndsvisningen ses især, når linket deles.
 
-### C. Øvrige beslutninger
+### C. Afklaret siden sidst
 
-1. **Cookiepolitikken mangler partnerlisten.** Siden siger selv "skal udfyldes".
-   - Forslag: et afsnit "Partnere" med Meta Platforms Ireland: Meta Pixel (cookie `_fbp`) og Conversions API (sender kun hændelsen "Lead" med formulartype, IP-adresse, browser og `_fbp`/`_fbc`, og kun med samtykke).
-   - Afsnittet udfyldes for de værktøjer, du slår til. Banneret viser allerede partnerne.
-2. **Kampagneparametre gemmes i browseren før samtykke.** Det gælder `utm_*` og `fbclid` (localStorage), som sendes med henvendelsen til CRM'et, ikke til Meta.
-   - Det giver kampagnen på leadet.
-   - Vil du have det med i "nødvendige" (og beskrevet i cookiepolitikken), eller kun med samtykke? Uden samtykke mister leads fra afviste cookies deres kampagne.
-3. **Beskyttelse af produktionen** (se Udgivelse).
+1. **Kampagnesporing kun med samtykke** (indført i `729620a`):
+   - `utm_*`, `fbclid`, `gclid`, `msclkid` og henvisning gemmes først i browseren efter accept af markedsføring.
+   - **Før et valg og ved "Kun nødvendige"** bliver leadet gemt med kontaktoplysninger, segment, formular og landingsside, men med kampagnen som ukendt. I CRM'et vises det som "Kilde ukendt".
+   - **Ved tilbagetrukket samtykke** slettes den gemte kampagnesporing og Metas cookies `_fbp`/`_fbc`, Pixel får besked om at stoppe, og der sendes ingen Conversions API-hændelse.
+   - **Serveren** fjerner desuden kampagnefelter fra leads uden samtykke.
+2. **Cookiepolitikken** viser nu de tjenester, der faktisk er slået til, med formål, modtager og lagring. Den bygger på samme liste som banneret. Privatlivspolitikken er rettet, så den passer til samtykkereglen.
+   - Begge sider viser stadig "Udkast — skal godkendes juridisk".
 
 ## Udgivelse
 
-### Produktionsbranch: risiko og løsning
+### Produktionsbranch og beskyttelse
 
 - **Hvad jeg kan se:**
   - Hjemmesideprojektets eneste produktionsdeployment er fejlet (oprettelsen, fra `claude/forside-konvertering-v2`).
-  - Senere push til `claude/forside-konvertering-v2` og `claude/lead-crm` er bygget som preview. Ingen af dem er altså produktionsbranch.
-  - Repoets standardbranch er `claude/forsikringxperten-platform-gc54f6`: en ældre, separat version (15. aug.) uden det nye design, uden leadforbindelse og uden Meta-måling. Den er aldrig deployet.
+  - Push til `claude/forside-konvertering-v2` og `claude/lead-crm` bygges som preview.
+  - Repoets standardbranch `claude/forsikringxperten-platform-gc54f6` er en ældre, separat version uden leadforbindelse og Meta-måling. Den er aldrig deployet.
 - **Hvad jeg ikke kan se:** Vercels API giver mig ikke adgang til indstillingen "Production Branch". Den står i Vercel under **forsikringxperten → Settings → Environments → Production → Branch Tracking**.
-- **Risiko:** Er produktionsbranchen repoets standardbranch, vil et push dertil udgive den gamle version.
-- **Anbefaling (kræver dit ja):**
-  1. Jeg opretter branchen `udgivelse` på den godkendte commit. Jeg må kun pushe til `claude/lead-crm` uden din tilladelse.
-  2. Du sætter "Production Branch" til `udgivelse` i Vercel.
-  3. Fremover flytter jeg kun `udgivelse`, når du har sagt ja. Brug **ikke** `claude/lead-crm` som produktionsbranch, for så bliver hvert push udgivet.
+- **Beskyttelse (indført 2026-11-30):** Hjemmesideprojektet har nu et "Ignored Build Step", der springer **alle** produktionsbuilds over:
+
+  ```text
+  if [ "$VERCEL_ENV" = "production" ]; then exit 0; else exit 1; fi
+  ```
+
+  Intet push kan derfor udgive produktion, heller ikke et push til den gamle standardbranch. Previews bygges som før. Ved godkendt lancering fjernes linjen igen (Settings → Git → Ignored Build Step), ellers bliver også den godkendte produktion sprunget over.
+- **Branchen `udgivelse`** er oprettet på `729620a`. Oprettelsen udløste ingen deployment, hverken preview eller produktion. Produktionslisten er uændret: kun den gamle, fejlede oprettelse. `udgivelse` er endnu **ikke** produktionsbranch.
+- **Ved lancering (kræver dit ja):**
+  1. Sæt "Production Branch" til `udgivelse`.
+  2. Sæt produktionsvariablerne.
+  3. Fjern beskyttelsen.
+  4. Udgiv `udgivelse`.
+
+  Fremover flytter jeg kun `udgivelse` efter dit ja. Brug ikke `claude/lead-crm` som produktionsbranch.
 
 ### Commit, der skal udgives
 
-`614b68b` på `claude/lead-crm` (kode). Senere commits, der kun ændrer `docs/`, ændrer ikke siden.
+**`729620a`.** Den indeholder den godkendte mobilversion (`614b68b`) og samtykkerettelsen.
+
+`61deb2c` lå mellem dem og ændrede kun `docs/meta/annonceklar.md`, ikke siden.
 
 ### Produktionsvariabler (navne, ingen værdier)
 
