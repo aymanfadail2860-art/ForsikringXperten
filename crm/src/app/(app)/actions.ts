@@ -34,6 +34,7 @@ const DB_MESSAGES: Record<string, string> = {
   invalid_meeting: "Tjek mødets tidspunkt og varighed.",
   cannot_lock_out_self: "Du kan ikke fjerne din egen administratoradgang.",
   invalid_advisor: "Medarbejderen er ikke aktiv.",
+  demo_full: "Demoens hukommelse er fuld. Tryk “Nulstil demo” øverst for at starte forfra.",
 };
 
 function fail(e: unknown): ActionResult {
@@ -295,6 +296,9 @@ export async function inviteStaff(_prev: ActionResult | null, formData: FormData
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Udfyld felterne." };
   const { email, fullName, role } = parsed.data;
+  if (dataMode() === "demo") {
+    return { ok: false, error: "Invitationer er slået fra i demotilstand. Her findes kun fiktive kolleger." };
+  }
 
   try {
     if (dataMode() === "localpg") {
@@ -338,6 +342,7 @@ export async function inviteStaff(_prev: ActionResult | null, formData: FormData
 export async function passwordLink(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (dataMode() === "demo") return { ok: false, error: "Ikke tilgængeligt i demotilstand." };
   if (dataMode() === "localpg") return { ok: true, message: "Lokal testtilstand: ingen adgangskoder." };
   const admin = getAuthAdmin();
   if (!admin) return { ok: false, error: "Kræver SUPABASE_SERVICE_ROLE_KEY i CRM-projektets miljøvariabler." };

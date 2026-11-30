@@ -9,7 +9,7 @@ import { createServerClient } from "@supabase/ssr";
  * who the caller is (crm_me) and whether they are active staff, and the
  * database enforces the same rules again on every read and write.
  */
-const PUBLIC = [/^\/login$/, /^\/auth\//, /^\/robots\.txt$/];
+const PUBLIC = [/^\/login$/, /^\/auth\//, /^\/robots\.txt$/, /^\/demo$/];
 
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -17,7 +17,11 @@ export default async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   let signedIn = false;
-  if (process.env.CRM_DATA_MODE === "localpg" && !process.env.VERCEL) {
+  const demo = process.env.CRM_DATA_MODE === "demo";
+  if (demo) {
+    // The public demo: no real data exists in this deployment.
+    signedIn = Boolean(request.cookies.get("crm_demo_user")?.value);
+  } else if (process.env.CRM_DATA_MODE === "localpg" && !process.env.VERCEL) {
     signedIn = Boolean(request.cookies.get("crm_local_session")?.value);
   } else {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,7 +45,11 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
+  if (demo && (path === "/login" || path.startsWith("/auth/") || path === "/velkommen")) {
+    return NextResponse.redirect(new URL("/demo", request.url));
+  }
   if (!signedIn && !isPublic) {
+    if (demo) return NextResponse.redirect(new URL("/demo", request.url));
     const login = new URL("/login", request.url);
     if (path !== "/") login.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(login);

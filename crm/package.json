@@ -16,9 +16,11 @@
     "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "db:local": "scripts/local-db.sh crm_e2e",
-    "db:demo": "node scripts/demo-seed.mjs"
+    "db:demo": "node scripts/demo-seed.mjs",
+    "prebuild": "node scripts/embed-migrations.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@supabase/ssr": "0.8.0",
     "@supabase/supabase-js": "2.112.3",
     "next": "16.3.1",

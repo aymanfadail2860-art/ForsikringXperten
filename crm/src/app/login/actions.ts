@@ -19,6 +19,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Skriv din e-mail og adgangskode." };
   if (!isConfigured()) return { error: "CRM'et er ikke forbundet til databasen endnu." };
+  if (dataMode() === "demo") redirect("/demo");
 
   if (dataMode() === "localpg") {
     // Local test mode only: emulated login against the local auth.users table.
@@ -54,6 +55,11 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
 }
 
 async function signOutQuietly() {
+  if (dataMode() === "demo") {
+    const { clearDemo } = await import("@/lib/demo/session");
+    await clearDemo();
+    return;
+  }
   if (dataMode() === "localpg") {
     (await cookies()).delete(LOCAL_COOKIE);
   } else {
@@ -64,7 +70,7 @@ async function signOutQuietly() {
 
 export async function signOut(): Promise<void> {
   await signOutQuietly();
-  redirect("/login");
+  redirect(dataMode() === "demo" ? "/demo" : "/login");
 }
 
 /** Sends a reset link. Same answer whether or not the e-mail exists. */

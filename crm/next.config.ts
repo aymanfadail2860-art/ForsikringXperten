@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   turbopack: { root: path.join(__dirname) },
   // `pg` is only loaded in the local test mode (CRM_DATA_MODE=localpg).
-  serverExternalPackages: ["pg"],
+  // `@electric-sql/pglite` only in the public demo (CRM_DATA_MODE=demo).
+  serverExternalPackages: ["pg", "@electric-sql/pglite"],
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/@electric-sql/pglite/dist/**"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

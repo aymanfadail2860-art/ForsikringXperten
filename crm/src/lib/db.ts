@@ -16,6 +16,8 @@ import { getSessionClient } from "./supabase";
  *   localpg   a local Postgres with the same migrations; the call runs inside
  *             a transaction with `SET LOCAL ROLE authenticated` and the user
  *             id in request.jwt.claims — what PostgREST does per request.
+ *   demo      the public demo: an in-memory Postgres with the same migrations
+ *             and fictitious data (src/lib/demo). No Supabase involved.
  */
 
 export class DbError extends Error {
@@ -37,7 +39,35 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
   if (!NAME.test(fn) || !Object.keys(args).every((k) => NAME.test(k))) {
     throw new Error("Invalid function call");
   }
-  return dataMode() === "localpg" ? localRpc<T>(fn, args) : supabaseRpc<T>(fn, args);
+  const mode = dataMode();
+  if (mode === "demo") return demoRpc<T>(fn, args);
+  return mode === "localpg" ? localRpc<T>(fn, args) : supabaseRpc<T>(fn, args);
+}
+
+/**
+ * Demo: run on the in-memory database as the visitor's fictitious colleague,
+ * on top of the visitor's own earlier changes. A change that succeeds is
+ * added to the visitor's log (their browser) — never stored on the server.
+ */
+async function demoRpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { demoCall, MUTATING } = await import("./demo/engine");
+  const { readDemoUser, readDemoLog, writeDemoLog } = await import("./demo/session");
+  const uid = await readDemoUser();
+  if (!uid) throw new DbError("not_staff", "42501");
+  const log = await readDemoLog();
+  let result: unknown;
+  try {
+    result = await demoCall(uid, fn, args, log);
+  } catch (e) {
+    const err = e as { message?: string; code?: string };
+    throw new DbError(err.message ?? "db_error", err.code);
+  }
+  const refused = typeof result === "object" && result !== null && (result as { ok?: unknown }).ok === false;
+  if (MUTATING.has(fn) && !refused) {
+    const saved = await writeDemoLog([...log, { f: fn, a: args, u: uid, t: Date.now() }]);
+    if (!saved) throw new DbError("demo_full", "P0001");
+  }
+  return result as T;
 }
 
 async function supabaseRpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {

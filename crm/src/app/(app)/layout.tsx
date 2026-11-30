@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { Nav, MobileTabs } from "@/components/Nav";
 import { signOut } from "../login/actions";
+import { dataMode } from "@/lib/env";
+import { DemoBar } from "@/components/DemoBar";
 
 /**
  * Every page inside (app) requires an active staff member. The check runs on
@@ -37,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-h-dvh flex-col pb-20 lg:pb-0">
+        {dataMode() === "demo" ? <DemoBar role={me.role} /> : null}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-navy px-4 text-white lg:hidden">
           <Link href="/" className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-md bg-white">
