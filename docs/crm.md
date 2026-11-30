@@ -86,20 +86,11 @@ Under Authentication:
 
 ## Første administratorkonto
 
-Der findes allerede én administratorrække fra før (en konto, der aldrig har været logget ind). Den bevares. Du har to måder at komme ind på:
+**Ejerens konto er allerede klar** (kontrolleret 2026-11-30). Der findes ét Supabase Auth-login med ejerens e-mail og en adgangskode, og e-mailen er bekræftet. Kontoen har en aktiv administratorrække i `admin_users`. Den har aldrig været logget ind.
 
-**A. Den hurtigste**
-1. Gå til Supabase → Authentication → Users → **Add user → Create new user**.
-2. Skriv din e-mail og en adgangskode, og sæt flueben ved **Auto Confirm User**.
-3. Åbn SQL Editor og kør:
-   ```sql
-   select crm_make_admin('din@e-mail.dk', 'Dit navn');
-   ```
-4. Log ind på CRM-previewet.
-
-**B. Den eksisterende konto**
-1. Når Supabase Auth URL Configuration er sat (se ovenfor), så brug "Glemt adgangskode?" på CRM'ets loginside.
-2. Vælg en adgangskode via linket i mailen.
+- **Du kender adgangskoden:** Log ind på CRM'et.
+- **Du kender den ikke:** Brug "Glemt adgangskode?" på CRM'ets loginside. Det kræver, at Supabase Auth → URL Configuration er sat (se ovenfor). Linket i mailen fører tilbage til CRM'et, hvor du vælger en ny adgangskode.
+- **Nødudvej:** Opret en ny bruger i Supabase (Authentication → Users → Add user → Create new user, med "Auto Confirm"). Kør derefter `select crm_make_admin('e-mail', 'Navn');` i SQL Editor.
 
 ## Invitere den næste rådgiver
 
