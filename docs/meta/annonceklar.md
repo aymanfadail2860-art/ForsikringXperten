@@ -1,183 +1,199 @@
-# Meta-trafik til /erhverv og /privat: status og beslutninger (2026-11-30)
+# Meta-lancering af /erhverv og /privat (opdateret 2026-11-30)
 
-- **Branch:** `claude/lead-crm`. Det er den eneste, hvor hjemmesidens preview har forbindelse til Supabase.
-- **Preview:** https://forsikringxperten-git-claude-lead-crm-skrotnu.vercel.app
-- **Bemærk:** Previewet kræver Vercel-login (se "Lancering").
-- **Prioritet:** /erhverv er første landingsside til Meta. /privat får de samme mobilforbedringer.
+- **Branch:** `claude/lead-crm`
+- **Preview:** https://forsikringxperten-git-claude-lead-crm-skrotnu.vercel.app. Kræver Vercel-login.
+- **Prioritet:** /erhverv først.
 
 ## Status
 
 | | /erhverv | /privat |
 |---|---|---|
-| **Vurdering** | Afventer domæne og produktion. Resten er klar på preview | Afventer det samme. Derudover lover første skærm "4.300 kr." og "gratis", og ingen af delene er dokumenteret |
-| Kompakt cookie-banner (godkendt) | Indført | Indført |
-| "Start forsikringstjek" og "Bliv ringet op" (godkendt) | Indført | Indført |
-| "Trin 1 af X" efter klik (godkendt) | Indført: Trin 1 af 6 | Indført: Trin 1 af 4 |
-| Lead → CRM med kampagne | Bevist lokalt | Bevist lokalt |
-| Bevist på offentligt domæne | Nej, intet domæne endnu | Nej |
+| Hele "Start forsikringstjek" synlig ved 375 × 635 med banneret åbent | Ja, 51 px luft | Ja, 25 px luft |
+| Godkendt første skærm | Indført | Indført |
+| Lead → CRM med segment, formular og kampagne | Bevist lokalt | Bevist lokalt |
+| Kontroller på det offentlige domæne | **Ingen endnu**: intet domæne og ingen produktion | **Ingen endnu** |
 
-## 1. Godkendte ændringer, indført på preview
+## Indført på preview
 
-### Kompakt cookie-banner (mobil)
+1. **Første skærm (godkendt tekst)**
+   - **/erhverv:**
+     - Overskrift: "Passer jeres forsikringer stadig til det arbejde, I laver i dag?"
+     - Brødtekst: "Har I fået flere ansatte, købt nyt udstyr eller taget nye opgaver ind? En rådgiver gennemgår jeres forsikringer med jer og viser, hvor I eventuelt mangler dækning, og om der er penge at spare."
+     - Under knappen: "Svar på spørgsmål om virksomheden. Derefter ringer en rådgiver jer op."
+   - **/privat:**
+     - Overskrift: "Hvad betaler du for dine forsikringer – og hvordan er du dækket?"
+     - Brødtekst: "Måske er du flyttet, har købt bil eller har fået børn, siden du sidst så på dine forsikringer. En rådgiver gennemgår dem med dig og ser efter huller, overlap og muligheder for at spare. Du bestemmer selv, om du vil ændre noget."
+     - Under knappen: "Svar på spørgsmål om dine forsikringer. Derefter ringer en rådgiver dig op."
+   - **Uden tidsangivelse.** Den kommer først, når vi har tal fra faktiske gennemførelser.
+2. **Mobil (godkendt):**
+   - mindre luft over "ERHVERV/PRIVAT",
+   - overskrift 30 px og brødtekst 16 px med 8 px mindre luft.
+   - Tablet og computer er uændret.
+3. **Cookie-banner:**
+   - **Kort tekst:** "**Vi bruger cookies** til … – kun hvis du siger ja." Formålet (statistik og/eller annoncer) skrives ud fra de værktøjer, der faktisk er slået til i Vercel. Med kun Meta Pixel står der "til annoncer".
+   - **Formål og partnere:** linket "Formål og partnere" åbner samme panel som "Tilpas". Der står formålet for hver kategori og de partnere, der faktisk er aktive, fx "Meta Pixel og Conversions API (Meta Platforms Ireland)". Panelet linker også til cookiepolitikken.
+   - **Valgene er de samme tre:** "Accepter alle", "Kun nødvendige" og "Tilpas". Accept og afvisning er lige store og står side om side.
+   - **Rettet:** i "Tilpas" var statistik og markedsføring sat til på forhånd, og det er ikke gyldigt samtykke. De starter nu tomme, så "Gem mit valg" uden flueben betyder "kun nødvendige".
 
-- **Samme tekst og samme tre valg** ("Accepter alle", "Kun nødvendige", "Tilpas").
-- **Overskriften** "Vi bruger cookies" står først i teksten i stedet for på sin egen linje.
-- **Knapperne** ligger på én linje, og "Accepter alle" og "Kun nødvendige" er præcis lige brede.
-- **"Tilpas"** viser fortsat de tre kategorier.
-- **Fra tabletbredde og op** er banneret uændret.
+## Det skal du tage stilling til
 
-**Ved 375 × 667 px:**
-- Banneret er nu 146 px højt (før ca. 340 px).
-- Overskriften er helt synlig, og knappen "Start forsikringstjek" kan læses og trykkes over banneret.
-- Bunden af knappen ligger stadig ca. 22 px under banneret.
+### A. Udfyldningsliste
 
-**Afprøvet:**
-- **Accepter alle:** samtykket gemmes, og Meta Pixel indlæses.
-- **Kun nødvendige:** intet til Meta, og formularen gemmer stadig leadet (se afsnit 4).
-
-**Beslutning A+B (kræver dit ja), hvis knappen skal være helt fri:**
-
-| Valg | 375 × 667 | 375 × 635 (typisk Facebook/Instagram-browser) |
-|---|---|---|
-| Som nu (tekst uændret) | Knappen 22 px under banneret | Knappen 58 px under banneret |
-| A: kortere bannertekst på mobil | Fri | 20 px under |
-| B: 32 px mindre luft over "ERHVERV/PRIVAT" på mobil | Fri | 23 px under |
-| **A+B** | **Fri** | **Fri** |
-
-Forslag A er "Vi bruger cookies til statistik og annoncer – kun hvis du siger ja. Læs om cookies". De tre valg er de samme, og den fulde tekst står fortsat under "Tilpas" og i cookiepolitikken.
-
-### Knaptekster
-
-- **/erhverv og /privat:** alle knapper, der åbner spørgeskemaet, hedder "Start forsikringstjek". Det gælder topbjælken, første skærm, sektionen midt på siden, det mørke bånd nederst og bundknappen på mobil.
-- **"Bliv ringet op"** fører til kontaktformularen. Den lander nu på selve formularen med "Navn"-feltet på skærmen; før landede den på sektionen over formularen.
-- **Uændret:** forsiden, produkt-, guide- og branchesider beholder "Book gratis gennemgang". Kortene på /privat og /erhverv beholder "Få den tjekket gratis" og "Book gennemgang".
-
-### Trintæller
-
-- **Fra /privat eller /erhverv:** første skærm efter klik er "Trin 1 af 4" (privat) eller "Trin 1 af 6" (erhverv). Segmentspørgsmålet vises og tælles ikke.
-- **Tilbage:** "Tilbage" stopper ved trin 1, svarene bevares, og en genindlæsning holder trin og tal.
-- **Fra forsiden eller /forsikringstjek uden segment:** kunden vælger selv på "Trin 1 af 5". Efter valget skifter tælleren til erhvervsforløbets 7 trin, hvis kunden vælger erhverv. Tilbage til trin 1 bevarer valget.
-- **Statistik** bruger fortsat det rå trinnummer, så tidligere rapporter kan sammenlignes.
-
-## 2. Tekstforslag: første skærm (kræver dit ja)
-
-### /erhverv
-
-| | Nuværende | Forslag |
-|---|---|---|
-| Etiket | ERHVERV | For virksomheder |
-| Overskrift | Er virksomheden både overforsikret og underdækket? | Har virksomheden huller i forsikringerne – eller betaler den for meget? |
-| Brødtekst | Det er den typiske situation, vi finder. Vi kortlægger jeres reelle risici, forhandler med selskaberne og samler programmet ét sted. Gratis og uforpligtende. | En rådgiver gennemgår jeres policer med jer: Hvad dækker de, hvor er der huller i forhold til jeres drift, og kan I få det samme billigere? I får et klart svar – også hvis det er, at I allerede er godt dækket. |
-| Knap | Start forsikringstjek | Start forsikringstjek (uændret) |
-| Under knappen | – | 6 korte spørgsmål · ca. 2 minutter · derefter ringer en rådgiver |
-
-### /privat
-
-| | Nuværende | Forslag |
-|---|---|---|
-| Etiket | PRIVAT | For dig og din familie |
-| Overskrift | Dine privatforsikringer – gennemgået gratis | Er du dækket der, hvor det tæller – og betaler du for meget? |
-| Brødtekst | Familier, bilister, husejere og lejere sparer i gennemsnit 4.300 kr. om året, når vi gennemgår policerne. Du får bedre dækning – ikke bare en lavere pris. | En rådgiver gennemgår dine forsikringer – bil, hus, indbo, ulykke og rejse – og viser dig, hvor der er huller i dækningen, og om du kan få det samme billigere. Du bestemmer selv, om du vil skifte. |
-| Knap | Start forsikringstjek | Start forsikringstjek (uændret) |
-| Under knappen | – | 4 korte spørgsmål · ca. 2 minutter · derefter ringer en rådgiver |
-
-## 3. Virksomhedsoplysninger og påstande, der skal bekræftes
-
-| # | Oplysning | Hvor den er synlig |
-|---|---|---|
-| 1 | **Telefon +45 70 12 34 56** (ligner pladsholder) | **"Ring til os"**: den runde telefonknap i bundbjælken på mobil på alle sider, inkl. /erhverv. Den ringer direkte til `+4570123456`. **Footer** på alle sider |
-| 2 | **CVR 00000000** (pladsholder) | **Footer**: "Forsikringxperten. Forsikringsformidling. CVR 00000000." |
-| 3 | **Firmanavn og domæne**: footer skriver "Forsikringxperten" og e-mail `kontakt@forsikringxperten.dk`. Logo og CRM skriver "ForsikringsXperten" og "forsikringsxperten.dk" | **Footer**, sidens standard-URL (`forsikringxperten.dk`) |
-| 4 | **"Gratis"**: "Gratis og uforpligtende", "100 % gratis", "Gennemgangen er gratis" | **/erhverv** første skærm, båndet nederst og under kontaktformularen. **Footer** (beskrivelse og "100 % gratis gennemgang"). **Linkforhåndsvisningen** på Facebook ("Gratis risikogennemgang for SMV'er") |
-| 5 | **"Svar inden for 24 timer"** / "kontakter dig inden for 24 timer på hverdage" | **/erhverv**: båndet nederst og takbeskeden efter "Bliv ringet op". **Footer** ("Tryghed") |
-| 6 | **"Certificeret (forsikrings)rådgiver"** | **/erhverv**: takbeskeden efter "Bliv ringet op". **Footer** ("Tryghed") |
-| 7 | **"8–35 %" besparelse** | **/erhverv**: båndet nederst. **Linkforhåndsvisningen** på Facebook |
-| 8 | **"Typisk besparelse: 12.000–250.000 kr./år"** (9 branchekort) | **/erhverv**: branchekortene |
-| 9 | **"GDPR-sikker databehandling"**, **"SSL-krypteret"**, "Data videregives aldrig uden samtykke" | **Footer** ("Tryghed"). Samtykketeksten i formularen |
-| 10 | **"i gennemsnit 4.300 kr. om året"**, "spar op til 35 %", produktkortenes besparelser | **/privat** første skærm og kort. Linkforhåndsvisningen |
-| 11 | **"4,9/5 baseret på 500+ kunder"**, kundecases (fx Lars, 17.000 kr.) | Kun forsiden (ikke /erhverv eller /privat) |
-
-Annoncetekster i Meta må ikke gentage tal eller garantier fra listen, før de er bekræftet.
-
-## 4. Bevis: fra annonce til CRM (lokalt, 2026-11-30)
-
-Testen brugte den rigtige hjemmesidekode og den rigtige `/api/leads`. En testbro skrev til en lokal Postgres med de samme migrationer som Supabase, og leads blev fulgt videre ind i CRM'et. Meta blev erstattet af en lokal opsamler.
-
-| Rejse (iPhone, kampagnelink) | Resultat |
-|---|---|
-| /erhverv → "Bliv ringet op" → formular, cookies accepteret, dobbelttryk | Lander på formularen · **1 lead** · erhverv · `ring_op_erhverv` · facebook / `test-erhverv-meta` · fbclid gemt · Pixel og CAPI `Lead` én gang med samme event-ID |
-| /erhverv → "Start forsikringstjek", første afsendelse fejler | "Trin 1 af 6" · "Hvilken virksomhed drejer det sig om?" · fejl vises, intet `Lead` før succes · **1 lead** · `forsikringstjek` · test-erhverv-meta |
-| /privat → "Bliv ringet op", første afsendelse fejler | Fejl vises, navn og e-mail bevaret · **1 lead** · `ring_op_privat` · test-privat-meta |
-| /privat → "Start forsikringstjek", **cookies afvist** | "Trin 1 af 4" · **1 lead** · `forsikringstjek` · test-privat-meta · **intet til Meta** |
-| CRM som rådgiver | Alle fire i fælleskøen. Leadsiden viser telefon "71 45 17 61", e-mail, virksomhed, segment "Erhverv", formular "/erhverv – Bliv ringet op", kampagne og "Meta (Facebook/Instagram)" |
-| CRM uden login (deployet preview) | `/koe` viser "Log ind". CRM'et kræver fortsat medarbejderlogin |
-
-Ingen kontaktoplysninger blev sendt til Meta, hverken i Pixel, CAPI eller URL'er.
-
-## 5. Lancering
-
-### Hvilken version bliver udgivet?
-
-- **Seneste produktionsdeployment:** Hjemmesideprojektet `forsikringxperten` har én, og den er **fejlet** (build-fejl ved oprettelsen, fra `claude/forside-konvertering-v2`). Der er ingen fungerende produktion i dag.
-- **Standardbranch:** Repoets standardbranch er `claude/forsikringxperten-platform-gc54f6` (15. aug.). Den er en **separat, ældre historik**: uden det nye design, uden leadforbindelsen til CRM'et og uden Meta-målingen.
-- **Produktionsbranch:** Senere push til `claude/forside-konvertering-v2` er bygget som preview, så den er ikke produktionsbranch. Produktionsbranchen er derfor sandsynligvis repoets standardbranch. Vercels API viser ikke indstillingen direkte; den står under Settings → Git i projektet.
-- **Anbefaling:** Udgiv **præcis den preview-deployment, du har godkendt**, med "Promote to Production" i Vercel. Den bygges så igen med produktionens variabler. Alternativt kan du sætte produktionsbranch til `claude/lead-crm`. Udgiv ikke ved at pushe til standardbranchen.
-- **Version til godkendelse:** commit `6d91349` på `claude/lead-crm` (eller den, der er nyest, når du siger ja).
-
-### Miljøvariabler, hjemmesideprojektet mangler for Production
-
-| Variabel | Hemmelig | Formål | Status i dag |
+| Oplysning | Står i dag | Hvor det er synligt | Dit svar |
 |---|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Nej | Gem leads | Kun preview for `claude/lead-crm` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Nej (offentlig nøgle) | Gem leads | Kun preview for `claude/lead-crm` |
-| `NEXT_PUBLIC_SITE_URL` | Nej | Korrekte links og linkforhåndsvisning, fx `https://<domæne>` | Mangler (koden bruger ellers `https://forsikringxperten.dk`) |
-| `NEXT_PUBLIC_META_PIXEL_ID` | Nej | Meta Pixel | Mangler |
-| `META_CAPI_ACCESS_TOKEN` | **Ja**, typen *Sensitive* | Conversions API | Mangler |
-| `META_TEST_EVENT_CODE` | Nej | Kun under test i Test Events. Fjernes bagefter | Mangler |
+| Officielt navn (juridisk enhed) | Ikke angivet. Footer: "Forsikringxperten" | Footer på alle sider, privatlivspolitik | |
+| Brandets stavemåde | Logo: "ForsikringsXperten". Footer og sidetitler: "Forsikringxperten" | Logo, footer, browserfane og Facebook-linkforhåndsvisning ("… \| Forsikringxperten") | |
+| CVR | "CVR 00000000" (pladsholder) | Footer på alle sider | |
+| Telefon | "+45 70 12 34 56" (ligner pladsholder) | **"Ring til os"** (den runde telefonknap i bundbjælken på mobil på alle sider, inkl. /erhverv; den ringer direkte op) og footer | |
+| Kontaktmail | `kontakt@forsikringxperten.dk` | Footer | |
+| Domæne | Koden bruger `forsikringxperten.dk`. CRM'et skriver `forsikringsxperten.dk` | Annoncelinks, links i linkforhåndsvisningen, footer-mail | |
+| Er gennemgangen gratis? | Står som gratis mange steder, men er ikke bekræftet | Se "Gratis" i tabel B | Ja / Nej |
+
+### B. Løfter og påstande: nuværende formulering og neutralt alternativ
+
+Vælg for hver: **behold** (hvis dokumenteret), **neutral** eller **fjern**.
+
+**Svartid**
+
+| Nuværende | Hvor | Neutralt alternativ |
+|---|---|---|
+| "Svar inden for 24 timer" | Footer ("Tryghed"). Båndet nederst på /erhverv og /privat | "En rådgiver ringer dig op" |
+| "En certificeret rådgiver kontakter dig inden for 24 timer på hverdage. Du er ikke bundet til noget." | **Takbesked** efter "Bliv ringet op" på /erhverv, /privat og forsiden | "En rådgiver ringer dig op på det nummer, du har oplyst. Du er ikke bundet til noget." |
+| "Svar på 24 timer – Vi vender tilbage samme eller næste hverdag." og "Vi ringer inden for 24 timer på hverdage" | Forsiden | "Vi ringer dig op – du vælger selv, hvad der skal ske" |
+| "Udfyld på 30 sekunder – vi ringer dig op og gennemgår dine forsikringer gratis." | Øverst i alle "Bliv ringet op"-formularer (også /erhverv) | "Udfyld formularen, så ringer en rådgiver dig op." |
+
+**Certificering**
+
+| Nuværende | Hvor | Neutralt alternativ |
+|---|---|---|
+| "Certificeret forsikringsrådgiver" | Footer ("Tryghed") | "Personlig rådgiver". Eller, hvis det er rigtigt: "Registreret forsikringsformidler hos Finanstilsynet" |
+| "En certificeret rådgiver …" | Takbeskeden (se ovenfor) | "En rådgiver …" |
+| "Certificeret rådgiver – Registreret forsikringsformidler.", "Vi er registrerede forsikringsformidlere …", "En certificeret rådgiver gennemgår …", billed-alt "Certificeret forsikringsrådgiver" | Forsiden | Samme mønster: "rådgiver" uden "certificeret". Registrering kun med registreringsnummer |
+
+**Besparelser**
+
+| Nuværende | Hvor | Neutralt alternativ |
+|---|---|---|
+| "Gennemsnitlig erhvervsbesparelse er 8-35 % af præmien. Gennemgangen er gratis." | /erhverv, båndet nederst | "Vi undersøger, om I kan få den samme dækning billigere." |
+| **Branchekort:** "Besparelse: Typisk besparelse: 12.000–48.000 kr./år" … "35.000–250.000 kr./år" (9 kort) | /erhverv | "Besparelse: Vi regner på det i gennemgangen." Eller fjern linjen |
+| "Typisk besparelse: 1.200–4.800 kr./år" … (9 kort) | /privat | Som ovenfor |
+| "Vores kunder sparer i gennemsnit 4.300 kr. om året", "4.300 kr. Gennemsnitlig årlig besparelse", "-27 %" | Forsiden | Fjern tallene, eller angiv kilde og periode |
+
+**Ratings og cases**
+
+| Nuværende | Hvor | Neutralt alternativ |
+|---|---|---|
+| "4,9/5 baseret på 500+ kunder", "500+", "5.000+" | Forsiden | Fjern. Eller link til den rigtige kilde (fx Trustpilot) med antal anmeldelser |
+| Kundecases med navn og beløb (fx "Sparede 11.400 kr. …", "Nordvest Byg 48.600 kr./år") | Forsiden og /cases | Kun rigtige cases med kundens skriftlige samtykke. Ellers "Typiske fund" uden navne og beløb |
+
+**"Gratis"** (afhænger af dit svar i A)
+
+| Nuværende | Hvor | Hvis ikke gratis |
+|---|---|---|
+| "100 % gratis · Ingen binding · Ingen salgspres" | Under send-knappen i alle "Bliv ringet op"-formularer (også /erhverv) | "Ingen binding" |
+| "100 % gratis og uforpligtende" | Båndet nederst på /erhverv og /privat | "Uforpligtende" |
+| "Gratis, uforpligtende og uden binding." og "100 % gratis gennemgang" | Footer | "Uforpligtende og uden binding." |
+| "Få den tjekket gratis" og "Book gratis gennemgang" | Kort på /privat, forsiden | "Få den tjekket" og "Book gennemgang" |
+
+**Takbeskeder**
+
+| Nuværende | Hvor | Forslag |
+|---|---|---|
+| "Tak for din henvendelse" + takbeskeden med certificering og 24 timer | Efter "Bliv ringet op" | Se Svartid ovenfor |
+| "Tak — vi har modtaget dit forsikringstjek" + "Vi ringer dig op på det nummer, du har oplyst." | Efter forsikringstjekket | Ingen ændring nødvendig (ingen løfter) |
+
+**Facebooks linkforhåndsvisning** (titel og beskrivelse, når linket deles; der er **intet billede** i dag)
+
+| Side | Nuværende | Neutralt alternativ (bygger på den godkendte første skærm) |
+|---|---|---|
+| /erhverv | **Erhvervsforsikring \| Gratis risikogennemgang for SMV'er**. "Erhvervsforsikring til SMV'er, håndværkere, transport, landbrug, produktion og ejendomsselskaber. Gratis risikogennemgang – typisk 8-35 % besparelse." | **Erhvervsforsikring \| Forsikringstjek for virksomheder**. "Passer jeres forsikringer stadig til det arbejde, I laver i dag? En rådgiver gennemgår dem med jer og viser, hvor I eventuelt mangler dækning, og om der er penge at spare." |
+| /privat | **Privatforsikringer \| Bilforsikring, indbo og hus – gratis tjek**. "Gratis forsikringstjek af dine privatforsikringer: bilforsikring, indboforsikring, husforsikring, rejse, ulykke og børn. Sammenlign og spar op til 35 %." | **Privatforsikringer \| Forsikringstjek for dig og din familie**. "Hvad betaler du for dine forsikringer – og hvordan er du dækket? En rådgiver gennemgår dem med dig og ser efter huller, overlap og muligheder for at spare." |
+| Billede | Intet | Vælg ét billede (fx logo på navy) |
+
+I en betalt annonce bestemmer du selv overskrift, tekst og billede i Meta. Linkforhåndsvisningen ses især, når linket deles.
+
+### C. Øvrige beslutninger
+
+1. **Cookiepolitikken mangler partnerlisten.** Siden siger selv "skal udfyldes".
+   - Forslag: et afsnit "Partnere" med Meta Platforms Ireland: Meta Pixel (cookie `_fbp`) og Conversions API (sender kun hændelsen "Lead" med formulartype, IP-adresse, browser og `_fbp`/`_fbc`, og kun med samtykke).
+   - Afsnittet udfyldes for de værktøjer, du slår til. Banneret viser allerede partnerne.
+2. **Kampagneparametre gemmes i browseren før samtykke.** Det gælder `utm_*` og `fbclid` (localStorage), som sendes med henvendelsen til CRM'et, ikke til Meta.
+   - Det giver kampagnen på leadet.
+   - Vil du have det med i "nødvendige" (og beskrevet i cookiepolitikken), eller kun med samtykke? Uden samtykke mister leads fra afviste cookies deres kampagne.
+3. **Beskyttelse af produktionen** (se Udgivelse).
+
+## Udgivelse
+
+### Produktionsbranch: risiko og løsning
+
+- **Hvad jeg kan se:**
+  - Hjemmesideprojektets eneste produktionsdeployment er fejlet (oprettelsen, fra `claude/forside-konvertering-v2`).
+  - Senere push til `claude/forside-konvertering-v2` og `claude/lead-crm` er bygget som preview. Ingen af dem er altså produktionsbranch.
+  - Repoets standardbranch er `claude/forsikringxperten-platform-gc54f6`: en ældre, separat version (15. aug.) uden det nye design, uden leadforbindelse og uden Meta-måling. Den er aldrig deployet.
+- **Hvad jeg ikke kan se:** Vercels API giver mig ikke adgang til indstillingen "Production Branch". Den står i Vercel under **forsikringxperten → Settings → Environments → Production → Branch Tracking**.
+- **Risiko:** Er produktionsbranchen repoets standardbranch, vil et push dertil udgive den gamle version.
+- **Anbefaling (kræver dit ja):**
+  1. Jeg opretter branchen `udgivelse` på den godkendte commit. Jeg må kun pushe til `claude/lead-crm` uden din tilladelse.
+  2. Du sætter "Production Branch" til `udgivelse` i Vercel.
+  3. Fremover flytter jeg kun `udgivelse`, når du har sagt ja. Brug **ikke** `claude/lead-crm` som produktionsbranch, for så bliver hvert push udgivet.
+
+### Commit, der skal udgives
+
+`614b68b` på `claude/lead-crm` (kode). Senere commits, der kun ændrer `docs/`, ændrer ikke siden.
+
+### Produktionsvariabler (navne, ingen værdier)
+
+Sættes i hjemmesideprojektet `forsikringxperten` for **Production**, **før** produktionen bygges. `NEXT_PUBLIC_*` bliver bagt ind ved build.
+
+| Variabel | Hemmelig | Værdi |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Nej | Samme som preview |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Nej (offentlig nøgle) | Samme som preview |
+| `NEXT_PUBLIC_SITE_URL` | Nej | `https://<domæne>` |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Nej | Pixel-ID fra Events Manager |
+| `META_CAPI_ACCESS_TOKEN` | **Ja**, typen *Sensitive* | Conversions API-nøgle, sættes af dig |
+| `META_TEST_EVENT_CODE` | Nej | Kun under lanceringstesten. Fjernes bagefter |
 
 - **Ikke nødvendigt:** Hjemmesiden skal **ikke** have `SUPABASE_SERVICE_ROLE_KEY`.
-- **CRM-projektet** (`forsikringsxperten-crm`) har allerede Supabase-variablerne for alle miljøer og kræver medarbejderlogin.
+- **Domæne:** Tilføj domænet til projektet. Projektet har Vercel-login på alt undtagen eget domæne, så domænet bliver offentligt, mens `*.vercel.app` forbliver lukket.
+- **CRM'et** er et separat projekt og kræver fortsat medarbejderlogin. Kontrolleret: `/koe` viser "Log ind".
 
-### Offentlig adgang
+## Lanceringstest (efter dit ja til domæne og produktion)
 
-- Hjemmesideprojektet har Vercel-login på alt **undtagen eget domæne**. Et eget domæne åbnes derfor direkte fra Facebook og Instagram, mens `*.vercel.app` fortsat kræver login.
-- CRM'et er et separat projekt med eget login.
-
-### Annoncelinks (færdige, når domænet er kendt)
+**Annoncelinks**, når domænet er kendt:
 
 ```text
-https://<domæne>/erhverv?utm_source=facebook&utm_medium=paid_social&utm_campaign=erhverv-test&utm_content=annonce-a
-https://<domæne>/privat?utm_source=facebook&utm_medium=paid_social&utm_campaign=privat-test&utm_content=annonce-a
+https://<domæne>/erhverv?utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-erhverv&utm_content=test
+https://<domæne>/privat?utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-privat&utm_content=test
 ```
 
-I Metas felt "URL-parametre" kan i stedet bruges:
+Mit arbejdsmiljø kan ikke åbne offentlige sider i en browser, så de to handlinger på telefonen er dine.
 
-```text
-utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}
-```
+**Inden testen:** Log ud af Vercel på telefonen, eller brug et privat vindue.
 
-### Telefontest, når domæne og produktion er godkendt
-
-Den test, du skal tage på telefonen, er én handling pr. side:
-
-1. **/erhverv:** Åbn `https://<domæne>/erhverv?utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-erhverv` fra Facebook eller Instagram.
+1. **/erhverv:** Åbn erhvervslinket.
    - Tryk **Accepter alle**.
-   - Tryk **Bliv ringet op**, og send formularen med navnet "Lanceringstest Erhverv" og dit eget nummer.
-2. **/privat:** Åbn `https://<domæne>/privat?utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-privat`.
+   - Tryk **Bliv ringet op**, og send med navnet "Lanceringstest Erhverv", virksomhed "Test ApS" og et nummer, du kan tage.
+2. **/privat:** Åbn privatlinket.
    - Tryk **Kun nødvendige**.
-   - Tryk **Start forsikringstjek**, gå spørgeskemaet igennem, og send med navnet "Lanceringstest Privat".
+   - Tryk **Start forsikringstjek**, svar på spørgsmålene, og send med navnet "Lanceringstest Privat".
 
-Bagefter kontrollerer jeg i databasen og CRM'et:
-- telefonnummer, segment, formular, kampagne og kanal på begge leads,
-- at /erhverv-leadet har ét `Lead` i Meta Test Events, med browser og server deduplikeret,
-- at /privat-leadet er gemt uden noget i Test Events.
+**Det kontrollerer jeg bagefter**, og jeg skriver præcist, hvad der er gennemført:
 
-## Beslutninger, der kræver dit ja
+| Kontrol | Hvordan |
+|---|---|
+| Siden åbner uden Vercel-login | Din telefon og domænets svar |
+| Leadet findes med telefon, segment, formular, kampagne og kanal | Opslag i databasen, og leadet i CRM-køen |
+| Rådgiveren kan ringe op | Leadsiden i CRM'et viser "Ring …" med nummeret. Du eller en rådgiver trykker |
+| Ét `Lead` fra browser og server med samme event-ID (erhverv) | Serverloggen i Vercel (`meta_capi_sent` med event-ID). Du ser "Deduplikeret" i Meta Test Events, fordi jeg ikke har adgang til Meta |
+| Intet til Meta ved afviste cookies, men leadet er gemt (privat) | Ingen `meta_capi_sent` for leadet. Leadet findes i CRM'et |
 
-1. Banner A+B (kortere bannertekst på mobil og mindre luft over overskriften), så hovedknappen er helt fri.
-2. Ny overskrift og brødtekst på /erhverv og /privat (afsnit 2).
-3. Påstande og virksomhedsoplysninger (afsnit 3): bekræft, ret eller fjern hver enkelt. Mindst telefon, CVR, firmanavn og domæne skal være rigtige før annoncering.
-4. Domænet.
-5. Produktion: variablerne ovenfor, og at præcis den godkendte preview-deployment udgives.
-6. Pixel-ID og CAPI-nøgle. Du sætter nøglen selv i Vercel.
-7. Annoncebudget for en lille test af /erhverv.
+## Bevis indtil nu (lokalt, med den rigtige kode)
+
+Fire rejser fra iPhone med kampagnelink gav hver præcis ét lead med rigtigt segment, formular og kampagne:
+- /erhverv → "Bliv ringet op", accepteret, dobbelttryk.
+- /erhverv → "Start forsikringstjek" → "Trin 1 af 6", første afsendelse fejler.
+- /privat → "Bliv ringet op", første afsendelse fejler.
+- /privat → "Start forsikringstjek", afvist.
+
+Pixel og CAPI sendte `Lead` én gang med samme event-ID og uden kontaktoplysninger, og intet ved afvisning. I CRM-køen stod leadet som "Meta (Facebook/Instagram) · test-erhverv-meta", og leadsiden viste "Ring 71 45 17 61".
