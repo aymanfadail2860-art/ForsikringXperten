@@ -91,12 +91,13 @@ const repo = vi.hoisted(() => ({
   createLead: vi.fn(),
   createCallbackLead: vi.fn(),
 }));
-const notify = vi.hoisted(() => ({ queueNotification: vi.fn() }));
 const db = vi.hoisted(() => ({ configured: true }));
 
-vi.mock("@/services/crm/leadRepository", () => repo);
-vi.mock("@/services/notifications", () => notify);
-vi.mock("@/lib/supabase/admin", () => ({ isSupabaseAdminConfigured: () => db.configured }));
+vi.mock("@/services/crm/leadRepository", () => ({
+  ...repo,
+  IntakeRateLimitedError: class IntakeRateLimitedError extends Error {},
+}));
+vi.mock("@/lib/supabase/public", () => ({ isIntakeConfigured: () => db.configured }));
 
 let ipCounter = 0;
 async function post(body: unknown) {
@@ -127,14 +128,12 @@ describe("POST /api/leads with the call-back form", () => {
     expect(stored.formSource).toBe("ring_op_erhverv");
     expect(stored.leadType).toBe("erhverv");
     expect(repo.createLead).not.toHaveBeenCalled();
-    expect(notify.queueNotification).toHaveBeenCalledTimes(2);
   });
 
-  it("a repeated submission id confirms the existing lead and notifies no one again", async () => {
-    repo.createCallbackLead.mockResolvedValue({ leadId: "lead-1", score: 34, temperature: "low", duplicate: true });
+  it("a repeated submission id confirms the existing lead", async () => {
+    repo.createCallbackLead.mockResolvedValue({ leadId: "lead-1", duplicate: true });
     const res = await post(valid);
     expect(await res.json()).toEqual({ ok: true, leadId: "lead-1" });
-    expect(notify.queueNotification).not.toHaveBeenCalled();
   });
 
   it("without a database it says so and stores nothing", async () => {

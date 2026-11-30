@@ -57,27 +57,18 @@ Lovable-originalen er gendannet i sin helhed. Tekster og data er hentet fra orig
 - **Ved fejl:** kort besked. Felterne bevares, og den besøgende kan prøve igen.
 - **Dobbelttryk:** Hver indsendelse har et `submissionId`, der genbruges ved genforsøg. `leads.submission_id` er unik, så et dobbelttryk eller et genforsøg finder det eksisterende lead.
 - **Kampagnedata:** UTM-parametre gemmes for alle veje.
-- **Hvor rådgiveren finder leadet:** `/admin/leads`. Listen viser segment og formular, og detaljesiden viser "Formular" under "Hvor kommer leadet fra?".
+- **Hvor rådgiveren finder leadet:** i det separate CRM (`crm/`, se `docs/crm.md`). Hjemmesidens gamle `/admin` er fjernet (2026-11-30) og svarer 404.
 - **Filer:**
   - `src/app/api/leads/route.ts`
-  - `src/services/crm/leadRepository.ts` (`createCallbackLead`)
+  - `src/services/crm/leadRepository.ts` (bygger indsendelsen og kalder databasefunktionen `submit_lead`)
   - `src/lib/validation/lead.ts` (`callbackLeadSchema`)
   - `src/lib/leads/formSource.ts`
   - `src/components/marketing/original/LeadForm.tsx`
   - `supabase/migrations/0003_lead_form_source_and_submission_id.sql`
 
-### Det kræver Supabase på previewet (ikke sat op endnu)
+### Supabase (opdateret 2026-11-30)
 
-Vercel-projektet `forsikringxperten` har i dag ingen miljøvariabler. Supabase-projektet "ForsikringsXperten" (ref `vubsbmyzlpthdruyrjox`) er sat på pause. Indtil begge dele er på plads, svarer `/api/leads` 503, og formularerne viser fejlbeskeden.
-
-1. **Genstart Supabase-projektet**, eller vælg et separat testprojekt.
-2. **Kør migrationerne** `0001_init.sql`, `0002_rls.sql` og `0003_lead_form_source_and_submission_id.sql`, i den rækkefølge (SQL-editoren eller `supabase db push`).
-3. **Sæt variablerne i Vercel:** `forsikringxperten` → Settings → Environment Variables, miljø *Preview* (eventuelt kun branch `claude/forside-konvertering-v2`).
-   - `NEXT_PUBLIC_SUPABASE_URL` er projektets API-URL.
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` er den offentlige anon/publishable-nøgle.
-   - `SUPABASE_SERVICE_ROLE_KEY` er hemmelig og må kun stå i Vercel. Del den ikke.
-4. **Opret en rådgiver:** Authentication → Users, derefter en række i `admin_users` (se README "Admin access").
-5. **Byg previewet igen** (Redeploy), så variablerne kommer med.
+Supabase-projektet "ForsikringsXperten" (ref `vubsbmyzlpthdruyrjox`) er genstartet, og migrationerne `0003`–`0007` er kørt. Hjemmesiden gemmer nu henvendelser gennem databasefunktionen `submit_lead` med den offentlige nøgle og har **ingen** service-role-nøgle. Opsætning af hjemmesidens og CRM'ets Vercel-variabler står i `docs/crm.md`.
 
 ## Visuel identitet (2026-11-30)
 

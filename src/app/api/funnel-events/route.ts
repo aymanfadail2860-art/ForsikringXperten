@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { funnelEventSchema } from "@/lib/validation/lead";
 import { recordFunnelEvent } from "@/services/crm/leadRepository";
-import { isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { isIntakeConfigured } from "@/lib/supabase/public";
 import { rateLimit, getClientIp } from "@/lib/security/rateLimit";
 import { logger } from "@/lib/observability/logger";
 
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const limit = rateLimit({ key: `funnel:${ip}`, limit: 60, windowMs: 10 * 60 * 1000 });
   if (!limit.allowed) return noContent();
 
-  if (!isSupabaseAdminConfigured()) return noContent();
+  if (!isIntakeConfigured()) return noContent();
 
   try {
     const parsed = funnelEventSchema.safeParse(await request.json());

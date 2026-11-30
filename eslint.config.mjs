@@ -12,6 +12,8 @@ const eslintConfig = [
       "next-env.d.ts",
       "playwright-report/**",
       "test-results/**",
+      // The CRM is a separate app with its own lint config.
+      "crm/**",
     ],
   },
   ...next,

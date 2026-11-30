@@ -1,0 +1,11 @@
+-- CRM pipeline: "Møde afholdt" as its own step.
+--
+-- Kept in a migration of its own: Postgres does not allow a new enum value
+-- to be used in the same transaction that adds it, and 0005 uses it.
+--
+-- The pipeline the CRM shows is:
+--   new → attempted_contact → contacted → meeting_booked → meeting_held
+--   → proposal → won | lost
+-- 'qualified' and 'follow_up' stay in the enum so existing rows remain
+-- valid; the CRM shows them, but no longer sets them.
+alter type lead_status add value if not exists 'meeting_held' after 'meeting_booked';

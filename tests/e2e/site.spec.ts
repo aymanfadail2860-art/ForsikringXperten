@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Site-wide guarantees: pages render, navigation works on both viewports,
- * the admin area is closed, and consent gates tracking.
+ * there is no CRM on the website, and consent gates tracking.
  */
 
 async function acceptCookies(page: Page) {
@@ -194,18 +194,22 @@ test.describe("SEO plumbing", () => {
   });
 });
 
-test.describe("admin is protected", () => {
-  for (const path of ["/admin", "/admin/leads", "/admin/pipeline"]) {
-    test(`${path} is not reachable without a session`, async ({ page }) => {
-      await page.goto(path);
-      await expect(page).toHaveURL(/\/admin\/login/);
-      await expect(page.getByRole("heading", { name: "Log ind" })).toBeVisible();
+test.describe("the website has no CRM", () => {
+  // The CRM is a separate app (crm/). The old /admin area is gone from the
+  // website, so there is no second way in.
+  for (const path of ["/admin", "/admin/login", "/admin/leads", "/admin/leads/00000000-0000-4000-8000-000000000000"]) {
+    test(`${path} does not exist on the website`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(404);
     });
   }
 
-  test("admin pages are marked noindex", async ({ page }) => {
-    const response = await page.goto("/admin/login");
-    expect(response?.headers()["x-robots-tag"]).toContain("noindex");
+  test("no CRM links in the menu or footer", async ({ page }) => {
+    await page.goto("/");
+    const hrefs = await page.locator("header a, footer a").evaluateAll((as) =>
+      as.map((a) => a.getAttribute("href") ?? ""),
+    );
+    expect(hrefs.filter((h) => /admin|crm|login/i.test(h))).toEqual([]);
   });
 });
 

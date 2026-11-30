@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { leadSchema, callbackLeadSchema, fieldErrors } from "@/lib/validation/lead";
-import { createLead, createCallbackLead } from "@/services/crm/leadRepository";
-import { queueNotification } from "@/services/notifications";
-import { isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import {
+  createLead,
+  createCallbackLead,
+  IntakeRateLimitedError,
+} from "@/services/crm/leadRepository";
+import { isIntakeConfigured } from "@/lib/supabase/public";
 import { rateLimit, getClientIp, truncateIp } from "@/lib/security/rateLimit";
 import { logger, describeError } from "@/lib/observability/logger";
 import { siteConfig, publicValue } from "@/config/site";
@@ -19,9 +22,10 @@ import { siteConfig, publicValue } from "@/config/site";
  * after the lead row exists. A repeated `submissionId` returns the lead that
  * already exists, so a double tap or a retry cannot create two.
  *
- * This is the only way lead data enters the database. The browser never holds a
- * key that can write to Supabase — the service role lives here, behind
- * rate limiting, a bot trap and full server-side validation.
+ * This is the only way lead data enters the database. Validation, the bot trap
+ * and rate limiting happen here; the database function `submit_lead` checks
+ * the fields again and accepts only customer-facing ones. The site has no key
+ * that can read leads — the CRM is a separate app with its own login.
  */
 
 export const runtime = "nodejs";
@@ -72,7 +76,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, leadId: null });
   }
 
-  if (!isSupabaseAdminConfigured()) {
+  if (!isIntakeConfigured()) {
     // Losing a real enquiry silently is unacceptable — log it loudly enough
     // that it can be recovered from the logs, and tell the user honestly.
     logger.error("lead_submit_no_database", {
@@ -91,40 +95,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const source = lead.attribution?.utm_source ? "paid" : "direct";
   const ipPrefix = truncateIp(ip);
   const userAgent = request.headers.get("user-agent");
 
   try {
     const result =
       "form" in lead
-        ? await createCallbackLead({ lead, ipPrefix, userAgent, source })
-        : await createLead({ lead, ipPrefix, userAgent, source });
+        ? await createCallbackLead({ lead, ipPrefix, userAgent })
+        : await createLead({ lead, ipPrefix, userAgent });
 
-    if (result.duplicate) {
-      // Already stored and already notified — confirm, do nothing else.
-      return NextResponse.json({ ok: true, leadId: result.leadId });
-    }
-    // Queued, not sent — see services/notifications.
-    await queueNotification({
-      leadId: result.leadId,
-      channel: "internal",
-      template: "advisor_new_lead",
-      payload: { score: result.score, temperature: result.temperature },
-    });
-    await queueNotification({
-      leadId: result.leadId,
-      channel: "email",
-      template: "lead_confirmation",
-      recipient: lead.email,
-    });
-
-    return NextResponse.json({
-      ok: true,
-      leadId: result.leadId,
-      // The score is internal — never returned to the browser.
-    });
+    // A repeated submission id lands here too, with the lead that already
+    // exists. Notification intents are queued by the database, once.
+    return NextResponse.json({ ok: true, leadId: result.leadId });
   } catch (error) {
+    if (error instanceof IntakeRateLimitedError) {
+      return NextResponse.json(
+        { ok: false, error: "For mange forsøg. Prøv igen om lidt." },
+        { status: 429, headers: { "Retry-After": "600" } },
+      );
+    }
     const described = describeError(error);
     logger.error("lead_submit_failed", {
       message: described.message,
