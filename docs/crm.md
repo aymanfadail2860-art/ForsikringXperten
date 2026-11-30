@@ -86,11 +86,15 @@ Under Authentication:
 
 ## Første administratorkonto
 
-**Ejerens konto er allerede klar** (kontrolleret 2026-11-30). Der findes ét Supabase Auth-login med ejerens e-mail og en adgangskode, og e-mailen er bekræftet. Kontoen har en aktiv administratorrække i `admin_users`. Den har aldrig været logget ind.
+**Ejerens konto er klar** (2026-11-30). Kontoen har ejerens e-mail og en aktiv administratorrolle. Adgangskoden blev sat efter ejerens ønske og skal skiftes efter første login: klik på dit navn, eller vælg "Skift adgangskode" i menuen (`/konto`).
 
-- **Du kender adgangskoden:** Log ind på CRM'et.
-- **Du kender den ikke:** Brug "Glemt adgangskode?" på CRM'ets loginside. Det kræver, at Supabase Auth → URL Configuration er sat (se ovenfor). Linket i mailen fører tilbage til CRM'et, hvor du vælger en ny adgangskode.
-- **Nødudvej:** Opret en ny bruger i Supabase (Authentication → Users → Add user → Create new user, med "Auto Confirm"). Kør derefter `select crm_make_admin('e-mail', 'Navn');` i SQL Editor.
+**Kendt fejl i Supabase Auth (2026-11-30):**
+- **Hvad der fejler:** Links til ny adgangskode og invitationer virker ikke. Tabellen `auth.one_time_tokens` mangler kolonnen `expires_at`, som den kørende Supabase Auth (v2.199.0) bruger. Supabase' logs viser "Database error creating recovery token" og "Database error finding user from email link".
+- **Hvad der virker:** Almindeligt login med adgangskode og "Skift adgangskode" inde i CRM'et.
+- **Løsning:** Bed Supabase-support om at rette auth-skemaet. Alternativt kan kolonnen tilføjes manuelt, men kun med ejerens godkendelse, fordi tabellen ejes af Supabase.
+- **Site URL:** Sæt den til CRM'ets adresse (se "Supabase Auth" ovenfor), så linkene også lander rigtigt, når de virker igen.
+
+**Vercels adgangsskærm er slået fra på CRM-projektet** (2026-11-30). CRM'ets eget medarbejderlogin gælder stadig på alle sider og serverhandlinger.
 
 ## Invitere den næste rådgiver
 
