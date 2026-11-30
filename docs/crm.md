@@ -135,6 +135,26 @@ Alle tider vises i dansk tid, også på tværs af sommer- og vintertid.
 - **Pris pr. lead eller kunde** vises ikke, før der findes en registreret annonceudgift.
 - **Eksempel:** "Hvor mange erhvervsleads fra Facebook-kampagnen i november endte med et afholdt møde, og hvor mange blev kunder?" Vælg november, Erhverv, Meta og kampagnen. Svaret står i linjerne *Møde afholdt* og *Vundet*.
 
+## Offentlig demo (uden login)
+
+- **Adresse:** https://forsikringsxperten-crm-demo-git-claude-lead-crm-skrotnu.vercel.app/demo
+- **Projekt:** et separat Vercel-projekt, `forsikringsxperten-crm-demo`. Det har ingen Vercel-adgangsskærm og kun variablen `CRM_DATA_MODE=demo`.
+- **Hvad den er:**
+  - Det samme CRM med samme kode, men kørende på en Postgres i serverens hukommelse (PGlite).
+  - Databasen bruger de samme migrationer og funktioner som Supabase, men har kun fiktive personer.
+  - Den har ingen forbindelse til Supabase. Starter den med Supabase-variabler sat, nægter den at køre.
+- **Den besøgendes ændringer:**
+  - De gemmes kun i den besøgendes egen browser, som en komprimeret handlingslog i cookies.
+  - De afspilles ved hver forespørgsel i en transaktion, der rulles tilbage.
+  - Derfor overlever de en genindlæsning på samme enhed. Andre besøgende ser dem aldrig, og intet gemmes på serveren.
+  - "Nulstil demo" starter forfra.
+- **Slået fra i demoen:** invitationer og links til ny adgangskode.
+- **Det rigtige CRM** (`forsikringsxperten-crm`) har ikke demotilstand og kræver fortsat medarbejderlogin på alle sider og serverhandlinger.
+
+**Sådan slår du demoen fra igen** (vælg én af to):
+1. **Slet projektet:** Vercel → `forsikringsxperten-crm-demo` → Settings → Advanced → Delete Project. Demoadressen holder op med at virke.
+2. **Behold projektet, men stop det:** Fjern variablen `CRM_DATA_MODE` og redeploy. Uden variablen er der intet login og ingen database, så siden viser kun en login-side, der ikke kan bruges.
+
 ## Fiktive data
 
 - Personer med e-mail på `example.com` markeres automatisk som **DEMO**. De tælles ikke med i rapporten, medmindre "Medtag demodata" er slået til.
