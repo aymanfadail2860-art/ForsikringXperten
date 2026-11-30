@@ -5,9 +5,15 @@
  * where the build cannot read files outside crm/. A unit test fails if the
  * copy drifts from the migration files.
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 const dir = path.resolve(import.meta.dirname, "../../supabase/migrations");
+if (!existsSync(dir)) {
+  // Built without the rest of the repository: use the committed copy (a unit
+  // test keeps it identical to the migration files).
+  console.log("supabase/migrations not available; using the committed copy");
+  process.exit(0);
+}
 const files = readdirSync(dir).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
 const entries = files.map((f) => `  { name: ${JSON.stringify(f)}, sql: ${JSON.stringify(readFileSync(path.join(dir, f), "utf8"))} },`);
 writeFileSync(

@@ -9,7 +9,7 @@ import { createServerClient } from "@supabase/ssr";
  * who the caller is (crm_me) and whether they are active staff, and the
  * database enforces the same rules again on every read and write.
  */
-const PUBLIC = [/^\/login$/, /^\/auth\//, /^\/robots\.txt$/, /^\/demo$/];
+const PUBLIC = [/^\/login$/, /^\/auth\//, /^\/robots\.txt$/, /^\/demo$/, /^\/api\/demo-check$/];
 
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
