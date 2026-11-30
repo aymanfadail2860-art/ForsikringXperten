@@ -28,7 +28,7 @@ export function PrivatPage() {
         eyebrow={c.eyebrow}
         headline={c.headline}
         lead={c.lead}
-        primary={{ label: c.primary, href: FUNNEL_PRIVAT }}
+        primary={{ label: c.primary, href: FUNNEL_PRIVAT, note: c.primaryNote }}
         secondary={{ label: c.secondary, href: CALCULATOR_PRIVAT_HREF }}
       />
 
@@ -91,7 +91,7 @@ export function ErhvervPage() {
         eyebrow={c.eyebrow}
         headline={c.headline}
         lead={c.lead}
-        primary={{ label: c.primary, href: FUNNEL_ERHVERV }}
+        primary={{ label: c.primary, href: FUNNEL_ERHVERV, note: c.primaryNote }}
         secondary={{ label: c.secondary, href: CALLBACK_ANCHOR }}
       />
 

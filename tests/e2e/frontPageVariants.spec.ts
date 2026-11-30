@@ -34,7 +34,6 @@ const VARIANTS = [
 
 /** /privat and /erhverv: the button that opens the forsikringstjek. */
 const START_CTA = /^Start forsikringstjek$/;
-const BOOK = /^Book gratis gennemgang$/;
 
 const heroLink = (page: Page, name: string) =>
   page.getByRole("main").getByRole("link", { name }).first();
@@ -146,14 +145,14 @@ test.describe("front page (Lovable original)", () => {
 const LANDINGS = [
   {
     path: "/privat",
-    hook: /Dine privatforsikringer – gennemgået gratis/,
+    hook: /Hvad betaler du for dine forsikringer – og hvordan er du dækket\?/,
     cta: START_CTA,
     href: "/forsikringstjek?type=privat",
     nextStep: /Hvilke forsikringer/,
   },
   {
     path: "/erhverv",
-    hook: /Er virksomheden både overforsikret og underdækket\?/,
+    hook: /Passer jeres forsikringer stadig til det arbejde, I laver i dag\?/,
     cta: START_CTA,
     href: "/forsikringstjek?type=erhverv",
     nextStep: /Hvilken virksomhed drejer det sig om\?/,
@@ -162,10 +161,10 @@ const LANDINGS = [
 
 test.describe("landing pages", () => {
   for (const l of LANDINGS) {
-    test(`${l.path}: at 375px the headline and main button show above the cookie banner`, async ({
+    test(`${l.path}: at 375 × 635 the whole main button sits above the open cookie banner`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 375, height: 667 });
+      await page.setViewportSize({ width: 375, height: 635 });
       await page.goto(`${l.path}?utm_source=facebook&utm_medium=paid_social`);
       const banner = page.getByRole("dialog", { name: "Vi bruger cookies" });
       await expect(banner).toBeVisible();
@@ -178,11 +177,14 @@ test.describe("landing pages", () => {
       const bannerTop = (await banner.locator("> div").boundingBox())!.y;
       const h1Box = (await h1.boundingBox())!;
       expect(h1Box.y + h1Box.height).toBeLessThanOrEqual(bannerTop);
-      // The main button's label and a tappable strip of it sit above the banner.
-      // (With the banner text unchanged the bottom edge of the button is still
-      // under it at 375×667 — see docs/meta/annonceklar.md, decision A+B.)
+      // The whole main button is above the banner — and nothing covers it.
       const heroBox = (await hero.boundingBox())!;
-      expect(bannerTop - heroBox.y).toBeGreaterThanOrEqual(24);
+      expect(heroBox.y + heroBox.height).toBeLessThanOrEqual(bannerTop);
+      const onTop = await page.evaluate(({ x, y, w, h }) =>
+        [[x + h / 2, y + 2], [x + w - h / 2, y + h - 2], [x + w / 2, y + h / 2]].every(
+          ([px, py]) => !!document.elementFromPoint(px!, py!)?.closest("a[data-cta-primary]"),
+        ), { x: heroBox.x, y: heroBox.y, w: heroBox.width, h: heroBox.height });
+      expect(onTop).toBe(true);
       // All three choices, accept and reject side by side at the same size.
       const accept = (await banner.getByRole("button", { name: "Accepter alle" }).boundingBox())!;
       const reject = (await banner.getByRole("button", { name: "Kun nødvendige" }).boundingBox())!;

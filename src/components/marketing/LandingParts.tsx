@@ -32,7 +32,14 @@ export function SectionHeading({
   );
 }
 
-/** Hero of a landing page: orange eyebrow, headline, lead, two pills. */
+/**
+ * Hero of a landing page: eyebrow, headline, lead, two pills, and an optional
+ * line under the main button saying what happens after the click.
+ *
+ * On phones (approved 2026-11-30): less space above the eyebrow, a 30px
+ * headline, a 16px lead and 8px less between them, so the whole main button
+ * sits above the cookie banner on a 375 × 635 screen. Unchanged from sm up.
+ */
 export function SegmentHero({
   eyebrow,
   headline,
@@ -43,20 +50,27 @@ export function SegmentHero({
   eyebrow: string;
   headline: string;
   lead: string;
-  primary: { label: string; href: string };
+  primary: { label: string; href: string; note?: string };
   secondary: { label: string; href: string };
 }) {
   return (
     <section className="bg-hero-glow">
-      <Container className="py-16 lg:py-24">
+      <Container className="pt-8 pb-16 sm:pt-16 lg:py-24">
         <Reveal className="max-w-3xl">
           <p className="text-caption font-semibold uppercase tracking-[0.025em] text-accent-700">{eyebrow}</p>
-          <h1 className="mt-4 text-[2.25rem] font-extrabold leading-[2.5rem] tracking-[-0.03em] hyphens-manual sm:text-[3rem] sm:leading-[3rem]">
+          <h1 className="mt-4 text-[1.875rem] font-extrabold leading-[2.25rem] tracking-[-0.03em] hyphens-manual sm:text-[3rem] sm:leading-[3rem]">
             {headline}
           </h1>
-          <p className="mt-6 max-w-2xl text-[1.125rem] leading-[1.75rem] text-ink-500">{lead}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <PillLink href={primary.href} label={primary.label} location="segment_hero" />
+          <p className="mt-4 max-w-2xl text-body leading-[1.625rem] text-ink-500 sm:mt-6 sm:text-[1.125rem] sm:leading-[1.75rem]">
+            {lead}
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-start">
+            <div className="flex flex-col">
+              <PillLink href={primary.href} label={primary.label} location="segment_hero" />
+              {primary.note ? (
+                <p className="mt-2 text-small text-ink-500 sm:max-w-xs">{primary.note}</p>
+              ) : null}
+            </div>
             <PillLink
               href={secondary.href}
               label={secondary.label}

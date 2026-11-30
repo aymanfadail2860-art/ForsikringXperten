@@ -87,11 +87,11 @@ test.describe("navigation", () => {
 
     await nav.getByRole("link", { name: "Privat", exact: true }).click();
     await expect(page).toHaveURL(/\/privat$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Dine privatforsikringer");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Hvad betaler du for dine forsikringer");
 
     await nav.getByRole("link", { name: "Erhverv", exact: true }).click();
     await expect(page).toHaveURL(/\/erhverv$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("overforsikret");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Passer jeres forsikringer stadig");
   });
 
   test("mobile menu opens, navigates and closes", async ({ page, isMobile }) => {
@@ -235,6 +235,23 @@ test.describe("consent gates tracking", () => {
 
     await page.goto("/privat");
     await expect(page.getByRole("heading", { name: "Vi bruger cookies" })).toHaveCount(0);
+  });
+
+  test("optional categories start unticked, and purposes and partners are one tap away", async ({
+    page,
+  }) => {
+    await page.goto("/erhverv");
+    const banner = page.getByRole("dialog", { name: "Vi bruger cookies" });
+    await banner.getByRole("button", { name: "Formål og partnere" }).click();
+    await expect(banner.getByRole("checkbox", { name: /Statistik/ })).not.toBeChecked();
+    await expect(banner.getByRole("checkbox", { name: /Markedsføring/ })).not.toBeChecked();
+    // This build has no tracking ids, so no partner is named.
+    await expect(banner.getByText("Ingen værktøjer er slået til lige nu.").first()).toBeVisible();
+    await expect(banner.getByRole("link", { name: "Læs om cookies" })).toHaveAttribute("href", "/cookiepolitik");
+    // Saving without ticking anything is "only necessary".
+    await banner.getByRole("button", { name: "Gem mit valg" }).click();
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("fx_consent") ?? "null"));
+    expect(stored).toMatchObject({ analytics: false, marketing: false });
   });
 
   test("the footer can reopen the choice", async ({ page }) => {

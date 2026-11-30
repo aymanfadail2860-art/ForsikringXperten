@@ -377,9 +377,12 @@ export const privatCopy = {
       "Gratis forsikringstjek af dine privatforsikringer: bilforsikring, indboforsikring, husforsikring, rejse, ulykke og børn. Sammenlign og spar op til 35 %.",
   },
   eyebrow: "Privat",
-  headline: "Dine privatforsikringer – gennemgået gratis",
-  lead: "Familier, bilister, husejere og lejere sparer i gennemsnit 4.300 kr. om året, når vi gennemgår policerne. Du får bedre dækning – ikke bare en lavere pris.",
+  // First screen approved 2026-11-30 (replaces the original's headline and lead).
+  headline: "Hvad betaler du for dine forsikringer – og hvordan er du dækket?",
+  lead: "Måske er du flyttet, har købt bil eller har fået børn, siden du sidst så på dine forsikringer. En rådgiver gennemgår dem med dig og ser efter huller, overlap og muligheder for at spare. Du bestemmer selv, om du vil ændre noget.",
   primary: "Start forsikringstjek",
+  /** Under the main button. No time estimate until it rests on real completions. */
+  primaryNote: "Svar på spørgsmål om dine forsikringer. Derefter ringer en rådgiver dig op.",
   secondary: "Beregn min besparelse",
   products: [
     {
@@ -455,9 +458,12 @@ export const erhvervCopy = {
       "Erhvervsforsikring til SMV'er, håndværkere, transport, landbrug, produktion og ejendomsselskaber. Gratis risikogennemgang – typisk 8-35 % besparelse.",
   },
   eyebrow: "Erhverv",
-  headline: "Er virksomheden både overforsikret og underdækket?",
-  lead: "Det er den typiske situation, vi finder. Vi kortlægger jeres reelle risici, forhandler med selskaberne og samler programmet ét sted. Gratis og uforpligtende.",
+  // First screen approved 2026-11-30 (replaces the original's headline and lead).
+  headline: "Passer jeres forsikringer stadig til det arbejde, I laver i dag?",
+  lead: "Har I fået flere ansatte, købt nyt udstyr eller taget nye opgaver ind? En rådgiver gennemgår jeres forsikringer med jer og viser, hvor I eventuelt mangler dækning, og om der er penge at spare.",
   primary: "Start forsikringstjek",
+  /** Under the main button. No time estimate until it rests on real completions. */
+  primaryNote: "Svar på spørgsmål om virksomheden. Derefter ringer en rådgiver jer op.",
   secondary: "Bliv ringet op",
   industries: {
     heading: "Brancher vi rådgiver",

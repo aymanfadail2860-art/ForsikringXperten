@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
 import { writeConsent } from "@/lib/analytics/consent";
 import { useConsentPromptOpen } from "@/lib/analytics/useConsent";
 import { trackEvent } from "@/lib/analytics/track";
@@ -14,12 +15,56 @@ import { trackEvent } from "@/lib/analytics/track";
  * into invisibility is a dark pattern, and it also produces consent that does
  * not hold up. The choice can be reopened from the footer at any time.
  *
- * Compact on phones (approved 2026-11-30): same text and the same three
- * choices, but a smaller heading, tighter type and the buttons on one line,
- * so a visitor arriving from an ad sees the page's headline and main button
- * above the banner. "Accepter alle" and "Kun nødvendige" share one row at
- * equal width. From the sm breakpoint up it is unchanged.
+ * Short text (approved 2026-11-30) so a visitor arriving from an ad sees the
+ * page's headline and the whole main button above the banner on a phone.
+ * The text names only the purposes the site actually has switched on, and
+ * "Formål og partnere" opens the same panel as "Tilpas", where each category
+ * lists its purpose and the partners that are actually active. The three
+ * choices are unchanged; "Accepter alle" and "Kun nødvendige" share one row at
+ * equal width.
+ *
+ * In the panel the optional categories start unticked: pre-ticked boxes are
+ * not consent, so "Gem mit valg" without touching them means "only necessary".
  */
+
+type Partner = { name: string; company: string };
+
+/**
+ * The tools that are actually switched on (their ids are set at build time).
+ * Mirrors TagScripts: statistics tools load only with analytics consent,
+ * marketing tools only with marketing consent.
+ */
+function activePartners() {
+  const a = siteConfig.analytics;
+  const statistics: Partner[] = [];
+  if (a.gtmId) statistics.push({ name: "Google Tag Manager", company: "Google Ireland" });
+  if (a.ga4Id) statistics.push({ name: "Google Analytics", company: "Google Ireland" });
+  if (a.clarityId) statistics.push({ name: "Microsoft Clarity", company: "Microsoft" });
+  const marketing: Partner[] = [];
+  if (a.metaPixelId)
+    marketing.push({ name: "Meta Pixel og Conversions API", company: "Meta Platforms Ireland" });
+  if (a.linkedInPartnerId) marketing.push({ name: "LinkedIn Insight Tag", company: "LinkedIn Ireland" });
+  return { statistics, marketing };
+}
+
+/** "statistik og annoncer", "annoncer" … — only what is actually in use. */
+function purposeText(p: ReturnType<typeof activePartners>) {
+  const parts = [p.statistics.length ? "statistik" : null, p.marketing.length ? "annoncer" : null].filter(
+    Boolean,
+  );
+  return parts.length ? parts.join(" og ") : "statistik og annoncer";
+}
+
+function PartnerLine({ partners }: { partners: Partner[] }) {
+  return (
+    <span className="mt-0.5 block text-caption text-ink-500">
+      {partners.length
+        ? `Partnere: ${partners.map((p) => `${p.name} (${p.company})`).join(", ")}.`
+        : "Ingen værktøjer er slået til lige nu."}
+    </span>
+  );
+}
+
 /** 40px tall on phones (well above the 24px minimum target), unchanged from sm up. */
 const compactButton =
   "h-10 px-2 text-small whitespace-nowrap sm:h-auto sm:min-w-44 sm:px-5 sm:text-body";
@@ -29,10 +74,12 @@ export function ConsentBanner() {
   // in front of someone who already made a choice.
   const open = useConsentPromptOpen();
   const [showDetails, setShowDetails] = useState(false);
-  const [analytics, setAnalytics] = useState(true);
-  const [marketing, setMarketing] = useState(true);
+  const [analytics, setAnalytics] = useState(false);
+  const [marketing, setMarketing] = useState(false);
 
   if (!open) return null;
+
+  const partners = activePartners();
 
   const decide = (next: { analytics: boolean; marketing: boolean }) => {
     writeConsent(next);
@@ -59,11 +106,16 @@ export function ConsentBanner() {
             Vi bruger cookies
           </h2>
           <p className="inline text-ink-600 sm:mt-2 sm:block">
-            Nødvendige cookies får siden til at fungere. Statistik og markedsføring bruger vi
-            kun, hvis du siger ja — og du kan altid ændre dit valg igen.{" "}
-            <Link href="/cookiepolitik" className="font-medium text-accent-700 underline">
-              Læs om cookies
-            </Link>
+            til {purposeText(partners)} – kun hvis du siger ja.{" "}
+            {showDetails ? null : (
+              <button
+                type="button"
+                onClick={() => setShowDetails(true)}
+                className="font-medium text-accent-700 underline underline-offset-2"
+              >
+                Formål og partnere
+              </button>
+            )}
           </p>
         </div>
 
@@ -96,6 +148,7 @@ export function ConsentBanner() {
                 <span className="block text-ink-500">
                   Hjælper os med at se, hvilke sider der er brugbare.
                 </span>
+                <PartnerLine partners={partners.statistics} />
               </span>
             </label>
             <label className="flex items-start gap-3">
@@ -110,8 +163,14 @@ export function ConsentBanner() {
                 <span className="block text-ink-500">
                   Bruges til at måle og målrette annoncer.
                 </span>
+                <PartnerLine partners={partners.marketing} />
               </span>
             </label>
+            <p className="text-caption text-ink-500">
+              <Link href="/cookiepolitik" className="font-medium text-accent-700 underline">
+                Læs om cookies
+              </Link>
+            </p>
           </fieldset>
         ) : null}
 
