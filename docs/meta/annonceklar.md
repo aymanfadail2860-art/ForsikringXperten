@@ -140,7 +140,10 @@ Afsnittet **"Statistik om, hvor langt folk når i forsikringstjekket"**:
 ### Version
 
 - `udgivelse` peger på **`f0f68f9`**. Den indeholder den godkendte mobilversion (`614b68b`), samtykkerettelsen (`729620a`) og denne omgangs rettelser.
-- Oprettelsen af `udgivelse` udløste ingen deployment. Produktionslisten indeholder stadig kun det fejlede deploy fra oprettelsen.
+- Oprettelsen af `udgivelse` udløste ingen deployment.
+- Flytningen til `f0f68f9` gav et **preview** (`forsikringxperten-6ocfx70n3`, READY, ikke produktion). Det bekræfter, at `udgivelse` endnu ikke er produktionsbranch.
+- Produktionslisten indeholder stadig kun det fejlede deploy fra oprettelsen.
+- Previewet af `udgivelse` har ingen Supabase-variabler (de er kun sat for `claude/lead-crm`), så det kan ikke gemme leads. Det er forventet.
 
 ## 5. Det mangler fra dig
 
