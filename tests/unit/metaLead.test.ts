@@ -110,3 +110,62 @@ describe("POST /api/leads → Conversions API", () => {
     expect(res.status).toBe(422);
   });
 });
+
+describe("POST /api/leads → campaign only with marketing consent", () => {
+  const attribution = {
+    utm_source: "facebook",
+    utm_medium: "paid_social",
+    utm_campaign: "erhverv-test",
+    fbclid: "IwTEST",
+    referrer: "https://l.facebook.com/",
+    landing_page: "/erhverv",
+  };
+  const body = (meta?: object) => ({
+    form: "callback",
+    formSource: "ring_op_erhverv",
+    leadType: "erhverv",
+    name: "Testa Testesen",
+    phone: "12345678",
+    email: "test@example.com",
+    company: "Test ApS",
+    consent: true,
+    submissionId: SUBMISSION,
+    attribution,
+    ...(meta ? { meta } : {}),
+  });
+  const post = async (b: unknown) => {
+    const { POST } = await import("@/app/api/leads/route");
+    return POST(
+      new Request("http://localhost/api/leads", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": `10.2.0.${Math.floor(Math.random() * 250)}` },
+        body: JSON.stringify(b),
+      }),
+    );
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    repo.createCallbackLead.mockResolvedValue({ leadId: "lead-1" });
+  });
+
+  it("without marketing consent the lead is stored, campaign unknown, landing page kept", async () => {
+    const res = await post(body());
+    expect(res.status).toBe(200);
+    const stored = repo.createCallbackLead.mock.calls[0]![0].lead;
+    expect(stored.phone).toBe("12345678");
+    expect(stored.leadType).toBe("erhverv");
+    expect(stored.formSource).toBe("ring_op_erhverv");
+    expect(stored.attribution.landing_page).toBe("/erhverv");
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "fbclid", "referrer"]) {
+      expect(stored.attribution[k]).toBeUndefined();
+    }
+    expect(capi.sendMetaLead).not.toHaveBeenCalled();
+  });
+
+  it("with marketing consent the campaign is kept", async () => {
+    await post(body({ eventId: `lead.${SUBMISSION}`, consent: true }));
+    const stored = repo.createCallbackLead.mock.calls[0]![0].lead;
+    expect(stored.attribution).toMatchObject({ utm_campaign: "erhverv-test", fbclid: "IwTEST" });
+  });
+});

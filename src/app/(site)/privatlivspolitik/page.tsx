@@ -66,8 +66,9 @@ export default function PrivacyPage() {
         {
           heading: "Oplysninger om, hvordan du fandt os",
           paragraphs: [
-            "Hvis du kommer til siden via en annonce eller et link, gemmer vi de kampagneparametre, der står i adressen (fx utm_source, utm_campaign, gclid og fbclid), sammen med hvilken side du landede på, og hvor du kom fra.",
-            "Formålet er at kunne se, hvilke annoncer og sider der er brugbare. Oplysningerne knyttes til din henvendelse, hvis du sender en.",
+            "Hvis du kommer til siden via en annonce eller et link, og du har accepteret markedsføring i cookievalget, gemmer vi de kampagneparametre, der står i adressen (fx utm_source, utm_campaign, gclid og fbclid), og hvor du kom fra. Uden det samtykke gemmes de ikke, og din henvendelse registreres uden kampagne.",
+            "Vi registrerer altid, hvilken side på hjemmesiden du startede på, så rådgiveren ved, hvad din henvendelse handler om.",
+            "Formålet med kampagneparametrene er at kunne se, hvilke annoncer der er brugbare. De knyttes til din henvendelse, hvis du sender en. Trækker du dit samtykke tilbage, slettes de fra din browser.",
           ],
         },
         {

@@ -34,7 +34,7 @@ import {
   type LeadType,
   type PrimaryGoal,
 } from "@/lib/validation/lead";
-import { getAttribution } from "@/lib/attribution/attribution";
+import { getAttribution, getSessionLandingPage } from "@/lib/attribution/attribution";
 import { trackEvent } from "@/lib/analytics/track";
 import { metaLeadContext, trackMetaLead } from "@/lib/analytics/meta";
 import { heroVariantForPath } from "@/lib/analytics/heroVariant";
@@ -175,7 +175,7 @@ function LeadFunnelForm({
         sessionId,
         eventType,
         leadType: state.leadType,
-        landingPage: getAttribution().landing_page,
+        landingPage: getSessionLandingPage(),
         ...extra,
       });
       // keepalive so the event survives the user navigating away mid-step.
@@ -197,7 +197,7 @@ function LeadFunnelForm({
 
     // Read inside the effect: attribution lives in localStorage, which must
     // not be touched while rendering.
-    const heroVariant = heroVariantForPath(getAttribution().landing_page);
+    const heroVariant = heroVariantForPath(getSessionLandingPage());
 
     if (!startedRef.current) {
       startedRef.current = true;

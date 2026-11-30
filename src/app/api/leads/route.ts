@@ -70,6 +70,17 @@ export async function POST(request: Request) {
 
   const lead = parsed.data;
 
+  // Campaign data only with marketing consent. The browser sends a Meta
+  // context exactly when the visitor has accepted marketing; without it the
+  // campaign is stored as unknown — whatever an old browser may still hold.
+  if (!lead.meta?.consent) {
+    if (lead.attribution) {
+      for (const key of Object.keys(lead.attribution) as (keyof typeof lead.attribution)[]) {
+        if (key !== "landing_page") lead.attribution[key] = undefined;
+      }
+    }
+  }
+
   // Bot trap: a filled honeypot gets a success response so the script has no
   // signal to adapt to, but nothing is stored.
   if (lead.website) {

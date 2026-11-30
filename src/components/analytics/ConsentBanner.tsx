@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { siteConfig } from "@/config/site";
+import { activeTrackingPartners, type TrackingPartner } from "@/lib/analytics/partners";
 import { writeConsent } from "@/lib/analytics/consent";
 import { useConsentPromptOpen } from "@/lib/analytics/useConsent";
 import { trackEvent } from "@/lib/analytics/track";
@@ -27,40 +27,35 @@ import { trackEvent } from "@/lib/analytics/track";
  * not consent, so "Gem mit valg" without touching them means "only necessary".
  */
 
-type Partner = { name: string; company: string };
+type Partner = Pick<TrackingPartner, "name" | "company">;
 
-/**
- * The tools that are actually switched on (their ids are set at build time).
- * Mirrors TagScripts: statistics tools load only with analytics consent,
- * marketing tools only with marketing consent.
- */
+/** Third-party partners actually switched on (our own processing is not one). */
 function activePartners() {
-  const a = siteConfig.analytics;
-  const statistics: Partner[] = [];
-  if (a.gtmId) statistics.push({ name: "Google Tag Manager", company: "Google Ireland" });
-  if (a.ga4Id) statistics.push({ name: "Google Analytics", company: "Google Ireland" });
-  if (a.clarityId) statistics.push({ name: "Microsoft Clarity", company: "Microsoft" });
-  const marketing: Partner[] = [];
-  if (a.metaPixelId)
-    marketing.push({ name: "Meta Pixel og Conversions API", company: "Meta Platforms Ireland" });
-  if (a.linkedInPartnerId) marketing.push({ name: "LinkedIn Insight Tag", company: "LinkedIn Ireland" });
-  return { statistics, marketing };
+  const { statistics, marketing } = activeTrackingPartners();
+  const external = (list: TrackingPartner[]) => list.filter((p) => !p.ownProcessing);
+  return {
+    statistics: external(statistics),
+    marketing: external(marketing),
+    // Campaign tracking of our own counts as a marketing purpose even when no
+    // ad partner is switched on.
+    marketingPurpose: marketing.length > 0,
+  };
 }
 
 /** "statistik og annoncer", "annoncer" … — only what is actually in use. */
 function purposeText(p: ReturnType<typeof activePartners>) {
-  const parts = [p.statistics.length ? "statistik" : null, p.marketing.length ? "annoncer" : null].filter(
+  const parts = [p.statistics.length ? "statistik" : null, p.marketingPurpose ? "annoncer" : null].filter(
     Boolean,
   );
   return parts.length ? parts.join(" og ") : "statistik og annoncer";
 }
 
-function PartnerLine({ partners }: { partners: Partner[] }) {
+function PartnerLine({ partners, empty = "Ingen værktøjer er slået til lige nu." }: { partners: Partner[]; empty?: string }) {
   return (
     <span className="mt-0.5 block text-caption text-ink-500">
       {partners.length
         ? `Partnere: ${partners.map((p) => `${p.name} (${p.company})`).join(", ")}.`
-        : "Ingen værktøjer er slået til lige nu."}
+        : empty}
     </span>
   );
 }
@@ -163,7 +158,10 @@ export function ConsentBanner() {
                 <span className="block text-ink-500">
                   Bruges til at måle og målrette annoncer.
                 </span>
-                <PartnerLine partners={partners.marketing} />
+                <PartnerLine
+                  partners={partners.marketing}
+                  empty="Ingen partnere er slået til lige nu. Vi husker kun selv, hvilken kampagne du kom fra."
+                />
               </span>
             </label>
             <p className="text-caption text-ink-500">

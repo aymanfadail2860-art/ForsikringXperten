@@ -67,3 +67,35 @@ export function trackMetaLead(submissionId: string, formSource: string) {
   if (typeof window === "undefined" || !readConsent()?.marketing || !window.fbq) return;
   window.fbq("track", "Lead", { content_name: formSource }, { eventID: metaLeadEventId(submissionId) });
 }
+
+/** Meta's own browser ids: `_fbp` (browser) and `_fbc` (contains the fbclid). */
+const META_COOKIES = ["_fbp", "_fbc"];
+
+/** Deletes a first-party cookie on every domain level the Pixel may have used. */
+function deleteCookie(name: string) {
+  const host = window.location.hostname;
+  const parts = host.split(".");
+  const domains = new Set<string>(["", host, `.${host}`]);
+  for (let i = 1; i < parts.length - 1; i++) domains.add(`.${parts.slice(i).join(".")}`);
+  for (const d of domains) {
+    document.cookie = `${name}=; Max-Age=0; path=/${d ? `; domain=${d}` : ""}`;
+  }
+}
+
+/**
+ * Keeps Meta in line with the visitor's current choice.
+ *
+ * Withdrawn or refused: the Pixel already running in this page is told to
+ * hold everything (`consent revoke`), and Meta's cookies are deleted — the
+ * server sends no Conversions API event either, because the browser no longer
+ * sends a Meta context with the lead. Granted again: the Pixel resumes.
+ */
+export function applyMetaConsent(marketing: boolean) {
+  if (typeof window === "undefined") return;
+  if (marketing) {
+    window.fbq?.("consent", "grant");
+    return;
+  }
+  window.fbq?.("consent", "revoke");
+  for (const c of META_COOKIES) deleteCookie(c);
+}
