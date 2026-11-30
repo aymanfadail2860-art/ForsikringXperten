@@ -36,7 +36,7 @@ export function OfferReviewCallout({
       <Link
         href={offerReviewCta.href}
         onClick={() => trackCtaClick(location, offerReviewCta.shortLabel, offerReviewCta.href)}
-        className="mt-5 inline-flex shrink-0 items-center justify-center rounded-lg bg-accent-600 px-5 py-3 text-body font-semibold text-white transition-colors hover:bg-accent-700 sm:mt-0"
+        className="mt-5 inline-flex shrink-0 items-center justify-center rounded-lg bg-accent-600 px-5 py-3 text-body font-semibold text-navy transition-colors hover:bg-accent-hover sm:mt-0"
       >
         {offerReviewCta.shortLabel}
       </Link>

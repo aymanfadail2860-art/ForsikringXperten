@@ -128,7 +128,7 @@ export default async function IndustryPage({
                       </span>
                       <span
                         aria-hidden="true"
-                        className="mt-1 shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-accent-600"
+                        className="mt-1 shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5 group-hover:text-accent-700"
                       >
                         →
                       </span>

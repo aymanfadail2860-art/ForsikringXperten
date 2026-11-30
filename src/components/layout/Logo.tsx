@@ -1,53 +1,70 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Wordmark, as in the reference: a navy disc with a shield, and
- * "Forsikring" + an orange "x" + "perten".
+ * ForsikringsXperten's logo, from the original logo file.
+ *
+ * The original is a circle with the shield-and-X above the wordmark and a
+ * tagline. At header size that wordmark would be a few pixels tall, so the
+ * web variants are cut from the original's own elements — nothing redrawn:
+ *
+ *   public/brand/forsikringsxperten-skjold.png     shield + X  (430 × 469)
+ *   public/brand/forsikringsxperten-ordmaerke.png  wordmark    (960 × 119)
+ *   public/brand/forsikringsxperten-logo.png       stacked, as in the original, without circle and tagline (960 × 609)
+ *
+ * `horizontal` (top bar) sets the shield beside the wordmark; `stacked`
+ * (footer) keeps the original arrangement. Each element keeps its own
+ * proportions. The shield alone is the favicon (src/app/icon.png).
  */
+const SHIELD = { src: "/brand/forsikringsxperten-skjold.png", w: 430, h: 469 };
+const WORDMARK = { src: "/brand/forsikringsxperten-ordmaerke.png", w: 960, h: 119 };
+const STACKED = { src: "/brand/forsikringsxperten-logo.png", w: 960, h: 609 };
+
 export function Logo({
-  onDark = false,
+  variant = "horizontal",
+  priority = false,
   className,
 }: {
-  onDark?: boolean;
+  variant?: "horizontal" | "stacked";
+  /** The top-bar logo is above the fold on every page. */
+  priority?: boolean;
   className?: string;
 }) {
   return (
     <Link
       href="/"
-      className={cn("group inline-flex items-center gap-2.5", className)}
-      aria-label="Forsikringxperten — til forsiden"
+      className={cn("inline-flex items-center", className)}
+      aria-label="ForsikringsXperten — til forsiden"
     >
-      <span
-        className={cn(
-          "grid size-8 place-items-center rounded-full sm:size-9",
-          onDark ? "bg-white/10" : "bg-navy",
-        )}
-      >
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M10 1.9 3.6 4.3v5.4c0 3.8 2.6 6.8 6.4 8.4 3.8-1.6 6.4-4.6 6.4-8.4V4.3L10 1.9Z"
-            stroke="#fff"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
+      {variant === "stacked" ? (
+        <Image
+          src={STACKED.src}
+          alt=""
+          width={STACKED.w}
+          height={STACKED.h}
+          className="h-auto w-[13.5rem]"
+        />
+      ) : (
+        <span className="inline-flex items-center gap-2 sm:gap-2.5">
+          <Image
+            src={SHIELD.src}
+            alt=""
+            width={SHIELD.w}
+            height={SHIELD.h}
+            priority={priority}
+            className="h-[2.125rem] w-auto sm:h-[2.375rem]"
           />
-          <path
-            d="m7.4 9.9 1.9 1.9 3.4-3.6"
-            stroke="#fff"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <Image
+            src={WORDMARK.src}
+            alt=""
+            width={WORDMARK.w}
+            height={WORDMARK.h}
+            priority={priority}
+            className="h-[1.0625rem] w-auto sm:h-[1.25rem]"
           />
-        </svg>
-      </span>
-      <span
-        className={cn(
-          "text-[1.0625rem] font-bold tracking-[-0.02em] sm:text-[1.1875rem]",
-          onDark ? "text-white" : "text-ink-900",
-        )}
-      >
-        Forsikring<span className="text-accent-500">x</span>perten
-      </span>
+        </span>
+      )}
     </Link>
   );
 }

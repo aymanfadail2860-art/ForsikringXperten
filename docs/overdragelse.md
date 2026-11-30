@@ -79,6 +79,35 @@ Vercel-projektet `forsikringxperten` har i dag ingen miljøvariabler. Supabase-p
 4. **Opret en rådgiver:** Authentication → Users, derefter en række i `admin_users` (se README "Admin access").
 5. **Byg previewet igen** (Redeploy), så variablerne kommer med.
 
+## Visuel identitet (2026-11-30)
+
+Logo og farver er skiftet til ForsikringsXpertens egne. Tekst, rækkefølge, struktur, beregner, cases, navigation, segmentvalg og formularer er uændrede.
+
+**Logo** (`src/components/layout/Logo.tsx`): filerne er klippet ud af originalens egne elementer, intet er tegnet om.
+
+| Fil | Indhold | Bruges i |
+|---|---|---|
+| `public/brand/forsikringsxperten-skjold.png` | Skjold og X | Topbaren, ved siden af ordmærket |
+| `public/brand/forsikringsxperten-ordmaerke.png` | Ordmærket | Topbaren |
+| `public/brand/forsikringsxperten-logo.png` | Stablet som originalen, uden cirkel og tagline | Footeren |
+| `src/app/icon.png`, `src/app/apple-icon.png` | Skjold og X | Favicon og hjemmeskærmsikon |
+
+I topbaren er skjoldet 34 px højt på mobil og 38 px på desktop. Ordmærket er 17 og 20 px højt, og headeren er stadig 64 px.
+
+**Farver.** Alle tokens ligger i `@theme` i `src/app/globals.css`.
+
+| Rolle | Værdi | Kontrast |
+|---|---|---|
+| Overskrifter, mørk tekst og mørke flader (`navy`, `ink-900`) | `#011831` | |
+| Primærknapper, aktive valg og progress (`accent-600`) | `#3AAC3E` med navy tekst | 6,1:1 |
+| Hover og active (`accent-hover`) | `#349B38` med navy tekst | 5,0:1 |
+| Grøn tekst og links på lys baggrund (`accent-700`) | `#287A2B` | 5,2:1 |
+| Fokus på felter, knapper og links | Navy outline eller ring | |
+| Fejl (`danger-500`) | `#C62828` | 5,6:1 |
+
+- Fejlrøden ligger bevidst langt fra den grønne.
+- Hvid tekst på `#3AAC3E` giver kun 2,9:1, så den bruges ikke.
+
 ## Filer
 
 - **Tekst og data:** `src/content/pageCopy.ts`. Fotoet ligger i `public/images/hero-advisor.jpg`.

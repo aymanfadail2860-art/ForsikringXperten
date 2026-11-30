@@ -11,62 +11,71 @@
  */
 
 @theme {
-  /* Palette taken from the Lovable reference (its oklch tokens converted to
-     hex). Cool, very light background; navy text; orange for actions. */
+  /* ForsikringsXperten's brand colours, taken from the logo: navy #011831
+     and green #3AAC3E. Light surfaces and air from the Lovable design stay.
 
-  /* --- Neutrals --------------------------------------------------- */
-  --color-canvas: #fcfdff;
+     Roles:
+       navy  — headlines, body text, dark brand surfaces
+       green — primary actions, selected states, key details
+     The logo green is a FILL colour: buttons carry navy text on it (6.1:1).
+     White on #3AAC3E is only 2.9:1, so it is never used. Green TEXT on light
+     surfaces uses the darker accent-700 (#287A2B, 5.2:1). */
+
+  /* --- Neutrals, hue-shifted towards the brand navy ------------------ */
+  --color-canvas: #fbfcfd;
   --color-surface: #ffffff;
-  --color-surface-muted: #f3f7fc;
+  --color-surface-muted: #f2f5f8;
 
-  --color-ink-50: #f4f7fb;
-  --color-ink-100: #e3e9f0;
-  --color-ink-200: #ccd5e0;
-  --color-ink-300: #a3afbf;
-  --color-ink-400: #7a8798;
-  --color-ink-500: #5e6a7a; /* muted text — 5.5:1 on white */
-  --color-ink-600: #4a5668;
-  --color-ink-700: #313d50;
-  --color-ink-800: #1a2740;
-  --color-ink-900: #0b1a31; /* foreground */
-  --color-ink-950: #06101f;
+  --color-ink-50: #f3f6f9;
+  --color-ink-100: #e3e8ee;
+  --color-ink-200: #cdd5de;
+  --color-ink-300: #a4afbd;
+  --color-ink-400: #7b8899;
+  --color-ink-500: #55657a; /* muted text — 5.9:1 on white */
+  --color-ink-600: #3f5068;
+  --color-ink-700: #22364f;
+  --color-ink-800: #0b2846;
+  --color-ink-900: #011831; /* brand navy: headlines and text */
+  --color-ink-950: #000d1c;
 
-  /* --- Primary: deep navy (logo mark, dark bands). */
-  --color-navy: #10284d;
-  --color-navy-soft: #1b3560;
+  /* --- Brand navy: logo mark, dark brand surfaces -------------------- */
+  --color-navy: #011831;
+  --color-navy-soft: #0b2846;
 
-  /* --- Accent / CTA: orange, as in the original ----------------------
-     500 and 600 are the original's CTA colour (oklch(70% .19 45)), used for
-     button fills, eyebrows and highlighted numbers. 700 is the hover state. */
-  --color-accent-50: #fff4ec;
-  --color-accent-100: #ffe4d1;
-  --color-accent-200: #ffc8a3;
-  --color-accent-300: #ffa56b;
-  --color-accent-400: #fa8a43;
-  --color-accent-500: #fa6e1d;
-  --color-accent-600: #fa6e1d;
-  --color-accent-700: #e55a00;
-  --color-accent-800: #b94a00;
-  --color-accent-900: #7a3200;
+  /* --- Brand green ----------------------------------------------------
+     500/600 = the logo green, for fills. `accent-hover` darkens a filled
+     button on hover and press (navy text keeps 5.0:1). 700+ are for green
+     text and icons on light surfaces. */
+  --color-accent-50: #eef8ee;
+  --color-accent-100: #d7efd8;
+  --color-accent-200: #b0dfb2;
+  --color-accent-300: #82cc85;
+  --color-accent-400: #5cbd60;
+  --color-accent-500: #3aac3e;
+  --color-accent-600: #3aac3e;
+  --color-accent-hover: #349b38;
+  --color-accent-700: #287a2b; /* green text on light — 5.2:1 */
+  --color-accent-800: #226b25;
+  --color-accent-900: #1d5d20;
 
-  /* Light blue used for chart bars and the hero glow. */
-  --color-sky-soft: #b2defa;
+  /* Pale navy tint for chart bars and the hero glow (was light blue). */
+  --color-sky-soft: #d3dde9;
 
-  /* Orange highlight on navy (text). */
-  --color-highlight: #ffb27f;
+  /* Green highlight on navy surfaces (6.1:1 on #011831). */
+  --color-highlight: #3aac3e;
 
-  --color-marker: #ffe4d1;
-  --color-marker-dark: #3a2a22;
+  --color-marker: #d7efd8;
+  --color-marker-dark: #123d2a;
 
   /* --- Semantic (forms, admin, states) ------------------------------ */
   --color-success-50: #ecfdf3;
-  --color-success-500: #269e5f;
-  --color-success-700: #0a7038;
+  --color-success-500: #2e8a32; /* check icons — 4.3:1 */
+  --color-success-700: #226b25;
   --color-warning-50: #fff8eb;
   --color-warning-500: #d99000;
   --color-warning-700: #97650a;
   --color-danger-50: #fef2f2;
-  --color-danger-500: #dc2626;
+  --color-danger-500: #c62828; /* errors — 5.6:1, clearly not brand green */
   --color-danger-700: #a91b1b;
 
   /* --- Typography --------------------------------------------------- */
@@ -189,13 +198,13 @@
 
   /* A single, consistent focus treatment across every interactive element. */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid #64a7cf;
+    outline: 2px solid var(--color-navy); /* focus: navy, never mistaken for "selected" green */
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
 
   ::selection {
-    background-color: var(--color-sky-soft);
+    background-color: var(--color-accent-100);
     color: var(--color-ink-900);
   }
 
@@ -210,8 +219,8 @@
      orange one top right, over the page colour. */
   .bg-hero-glow {
     background-image:
-      radial-gradient(110% 90% at 12% 0%, rgb(178 222 250 / 0.45) 0%, transparent 60%),
-      radial-gradient(90% 80% at 95% 10%, rgb(250 110 29 / 0.16) 0%, transparent 55%);
+      radial-gradient(110% 90% at 12% 0%, rgb(1 24 49 / 0.07) 0%, transparent 60%),
+      radial-gradient(90% 80% at 95% 10%, rgb(58 172 62 / 0.14) 0%, transparent 55%);
   }
 
   /* The original's cards: translucent white, hairline border, soft shadow,
@@ -246,11 +255,11 @@
   }
 
   .shadow-cta {
-    box-shadow: 0 12px 28px -10px rgb(250 110 29 / 0.6);
+    box-shadow: 0 12px 28px -10px rgb(58 172 62 / 0.55);
   }
 
   .surface-navy {
-    background-image: linear-gradient(135deg, #10284d 0%, #1c3c6b 100%);
+    background-image: linear-gradient(135deg, #011831 0%, #0b2846 100%);
   }
 
   /* Scroll reveal and the floating hero card, as in the original. */

@@ -116,7 +116,7 @@ export default async function LeadDetailPage({
         <div className="flex flex-wrap gap-2">
           <a
             href={`tel:${lead.phone}`}
-            className="rounded-lg bg-accent-600 px-4 py-2.5 text-small font-semibold text-white hover:bg-accent-700"
+            className="rounded-lg bg-accent-600 px-4 py-2.5 text-small font-semibold text-navy hover:bg-accent-hover"
           >
             Ring {lead.phone}
           </a>

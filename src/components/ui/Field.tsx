@@ -226,7 +226,7 @@ export function OptionCard({
     <label
       className={cn(
         "flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors duration-150",
-        "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600",
+        "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy",
         checked
           ? "border-accent-500 bg-accent-50"
           : "border-ink-200 bg-surface hover:border-ink-300 hover:bg-ink-50",
@@ -239,7 +239,7 @@ export function OptionCard({
         checked={checked}
         onChange={(e) => onChange(value, e.target.checked)}
         className={cn(
-          "mt-0.5 size-5 shrink-0 border-ink-300 text-accent-600 accent-accent-600",
+          "mt-0.5 size-5 shrink-0 border-ink-300 text-accent-700 accent-accent-600",
           type === "radio" ? "rounded-full" : "rounded",
         )}
       />

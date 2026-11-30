@@ -107,7 +107,7 @@ export function StickyMobileCta() {
         href={cta.href}
         tabIndex={yielding ? -1 : undefined}
         onClick={() => trackCtaClick("sticky_mobile", cta.shortLabel, cta.href)}
-        className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent-600 px-5 text-body font-bold text-white shadow-[0_10px_24px_-10px_rgb(229_90_0/0.7)]"
+        className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent-600 px-5 text-body font-bold text-navy shadow-[0_10px_24px_-10px_rgb(58_172_62/0.7)]"
       >
         {cta.shortLabel}
       </Link>

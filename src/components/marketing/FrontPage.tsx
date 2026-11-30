@@ -55,7 +55,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
         <Container className="grid gap-12 pb-20 pt-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pb-28 lg:pt-20">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-ink-100 bg-surface/70 px-3 py-1.5 text-caption font-semibold backdrop-blur">
-              <Star className="size-3.5 fill-accent-600 text-accent-600" />
+              <Star className="size-3.5 fill-accent-600 text-accent-700" />
               {c.badge}
             </span>
             <h1 className="mt-6 text-[2.25rem] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[3rem] lg:text-[3.75rem]">
@@ -87,7 +87,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-caption font-medium text-ink-500">{c.card.label}</p>
-                  <p className="mt-1 text-[2.25rem] font-extrabold text-accent-600">
+                  <p className="mt-1 text-[2.25rem] font-extrabold text-accent-700">
                     <Counter value={c.card.value} suffix={c.card.suffix} />
                   </p>
                 </div>
@@ -233,7 +233,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
               const Icon = trustIcons[t.icon as keyof typeof trustIcons];
               return (
                 <div key={t.title} className="glass-card hover-lift p-6">
-                  <Icon className="size-5 text-accent-600" />
+                  <Icon className="size-5 text-accent-700" />
                   <h3 className="mt-4 text-body font-semibold">{t.title}</h3>
                   <p className="mt-1 text-small text-ink-500">{t.text}</p>
                 </div>
@@ -289,7 +289,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 90}>
                 <figure className="glass-card hover-lift h-full p-8">
-                  <Quote className="size-6 text-accent-600" />
+                  <Quote className="size-6 text-accent-700" />
                   <blockquote className="mt-4 text-small leading-relaxed">{t.quote}</blockquote>
                   <figcaption className="mt-6 text-small font-semibold">
                     {t.name}
@@ -311,7 +311,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
                   <p className="mt-2 text-small text-ink-500">
                     <strong className="text-ink-900">Løsning:</strong> {k.solution}
                   </p>
-                  <p className="mt-4 text-[1.5rem] font-extrabold text-accent-600">{k.saving}</p>
+                  <p className="mt-4 text-[1.5rem] font-extrabold text-accent-700">{k.saving}</p>
                 </article>
               </Reveal>
             ))}

@@ -53,7 +53,7 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-ink-100/80 bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
         <Container>
           <div className="flex h-16 items-center justify-between gap-4">
-            <Logo />
+            <Logo priority />
 
             <nav aria-label="Hovedmenu" className="hidden lg:block">
               <ul className="flex items-center gap-1">

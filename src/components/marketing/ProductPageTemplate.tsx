@@ -72,7 +72,7 @@ export function ProductPageTemplate({ product }: { product: Product }) {
                       viewBox="0 0 16 16"
                       fill="none"
                       aria-hidden="true"
-                      className="mt-1 shrink-0 text-accent-600"
+                      className="mt-1 shrink-0 text-accent-700"
                     >
                       <path
                         d="m3.5 8.3 3 3 6-7"

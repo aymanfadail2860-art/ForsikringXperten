@@ -108,13 +108,13 @@ export function ErhvervPage() {
                   <dl className="mt-5 space-y-4 text-small">
                     <div>
                       <dt className="inline-flex items-center gap-1.5 font-semibold">
-                        <TriangleAlert className="size-4 text-accent-600" /> Typiske risici
+                        <TriangleAlert className="size-4 text-accent-700" /> Typiske risici
                       </dt>
                       <dd className="mt-1 text-ink-500">{i.risks}</dd>
                     </div>
                     <div>
                       <dt className="inline-flex items-center gap-1.5 font-semibold">
-                        <Target className="size-4 text-accent-600" /> Typiske fejl
+                        <Target className="size-4 text-accent-700" /> Typiske fejl
                       </dt>
                       <dd className="mt-1 text-ink-500">{i.mistakes}</dd>
                     </div>

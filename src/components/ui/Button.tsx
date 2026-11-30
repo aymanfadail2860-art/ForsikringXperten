@@ -12,7 +12,7 @@ const base =
 const variants: Record<Variant, string> = {
   /** The one and only primary action colour. */
   primary:
-    "bg-accent-600 text-white font-bold hover:bg-accent-700 shadow-[0_10px_28px_-10px_rgb(229_90_0/0.6)]",
+    "bg-accent-600 text-navy font-bold hover:bg-accent-hover shadow-[0_10px_28px_-10px_rgb(58_172_62/0.6)]",
   secondary:
     "bg-surface/70 text-ink-900 border border-ink-100 shadow-xs hover:border-ink-200 hover:bg-surface",
   ghost: "text-accent-700 hover:bg-accent-50",

@@ -101,7 +101,7 @@ export function FunnelSuccess({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent("booking_completed", { provider: booking.id })}
-            className="mt-3 inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-2.5 text-body font-semibold text-white hover:bg-accent-700"
+            className="mt-3 inline-flex items-center justify-center rounded-lg bg-accent-600 px-5 py-2.5 text-body font-semibold text-navy hover:bg-accent-hover"
           >
             Book min samtale
           </a>

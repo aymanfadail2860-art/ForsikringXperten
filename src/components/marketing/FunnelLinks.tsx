@@ -83,10 +83,10 @@ export function PillLink({
       className={cn(
         pill,
         variant === "primary" &&
-          "shadow-cta bg-accent-600 text-white hover:bg-accent-700",
+          "shadow-cta bg-accent-600 text-navy hover:bg-accent-hover",
         variant === "secondary" &&
           "border border-ink-100 bg-surface/80 text-ink-900 shadow-sm hover:border-ink-200 hover:bg-surface",
-        variant === "onDark" && "border border-white/30 bg-white/60 text-ink-900 hover:bg-white/80",
+        variant === "onDark" && "border border-white/45 bg-transparent text-white hover:bg-white/10",
         variant === "ghost" && "h-auto px-0 text-ink-900 hover:text-accent-700",
         className,
       )}

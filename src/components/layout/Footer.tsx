@@ -27,7 +27,7 @@ export function Footer() {
           the bottom edge, and without this it would rest on the last links. */}
       <Container className="grid gap-10 py-16 lg:grid-cols-6">
         <div className="lg:col-span-2">
-          <Logo />
+          <Logo variant="stacked" />
           <p className="mt-4 max-w-md text-small text-ink-500">{originalContact.footerDescription}</p>
           <div className="mt-6 flex flex-col gap-2 text-small">
             <a

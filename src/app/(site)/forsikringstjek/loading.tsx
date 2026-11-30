@@ -17,7 +17,7 @@ export default function ForsikringstjekLoading() {
       <Container width="content" className="py-10 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
           <div>
-            <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-600">
+            <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-700">
               Forsikringstjek
             </p>
             <div aria-hidden="true" className="animate-pulse">

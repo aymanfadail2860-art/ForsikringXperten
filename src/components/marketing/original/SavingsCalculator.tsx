@@ -43,7 +43,7 @@ export function SavingsCalculator() {
           </span>
           <h3 className="mt-4 text-[1.5rem] font-bold leading-tight sm:text-[1.875rem]">
             {c.result.before}{" "}
-            <span className="text-accent-600">
+            <span className="text-accent-700">
               {fmt(est.low)}–{fmt(est.high)} kr.
             </span>{" "}
             {c.result.after}
@@ -92,10 +92,10 @@ export function SavingsCalculator() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(((step + 1) / 3) * 100)}
-        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-navy/20"
+        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-accent-100"
       >
         <div
-          className="h-full bg-navy transition-transform"
+          className="h-full bg-accent-600 transition-transform"
           style={{ transform: `translateX(-${100 - ((step + 1) / 3) * 100}%)` }}
         />
       </div>
@@ -146,7 +146,7 @@ export function SavingsCalculator() {
                     className={cn(
                       "rounded-full border px-5 py-2.5 text-small font-medium transition-all duration-200",
                       on
-                        ? "shadow-cta border-accent-600 bg-accent-600 text-white"
+                        ? "shadow-cta border-accent-600 bg-accent-600 text-navy"
                         : "border-ink-100 bg-surface hover:border-accent-600/50",
                     )}
                   >
@@ -213,7 +213,7 @@ export function SavingsCalculator() {
             type="button"
             onClick={() => setStep((s) => s + 1)}
             disabled={step === 1 && selected.length === 0}
-            className={cn(button, "shadow-cta h-14 bg-accent-600 px-8 text-white hover:bg-accent-700")}
+            className={cn(button, "shadow-cta h-14 bg-accent-600 px-8 text-navy hover:bg-accent-hover")}
           >
             {c.next} <ArrowRight className="size-4" />
           </button>
@@ -221,7 +221,7 @@ export function SavingsCalculator() {
           <button
             type="button"
             onClick={() => setShowResult(true)}
-            className={cn(button, "shadow-cta h-14 bg-accent-600 px-8 text-white hover:bg-accent-700")}
+            className={cn(button, "shadow-cta h-14 bg-accent-600 px-8 text-navy hover:bg-accent-hover")}
           >
             {c.finish} <ArrowRight className="size-4" />
           </button>

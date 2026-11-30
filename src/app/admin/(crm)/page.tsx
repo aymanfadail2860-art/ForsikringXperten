@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
         </div>
         <Link
           href="/admin/leads"
-          className="rounded-lg bg-accent-600 px-4 py-2.5 text-small font-semibold text-white hover:bg-accent-700"
+          className="rounded-lg bg-accent-600 px-4 py-2.5 text-small font-semibold text-navy hover:bg-accent-hover"
         >
           Se alle leads
         </Link>

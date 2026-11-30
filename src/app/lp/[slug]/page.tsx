@@ -79,7 +79,7 @@ export default async function LandingPage({
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                         <path
                           d="m2.5 6.2 2.2 2.2L9.5 3.6"
-                          stroke="#fff"
+                          stroke="#011831"
                           strokeWidth="1.8"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -118,7 +118,7 @@ export default async function LandingPage({
 
             <div className="lg:sticky lg:top-8 lg:self-start">
               <div className="rounded-xl border border-ink-100 bg-surface p-6 shadow-md sm:p-7">
-                <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-600">
+                <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-700">
                   Forsikringstjek
                 </p>
                 <p className="mt-2 text-small text-ink-600">{ctaTrustLine}</p>

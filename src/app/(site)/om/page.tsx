@@ -120,7 +120,7 @@ export default function AboutPage() {
           <ol className="mt-10 grid gap-8 sm:grid-cols-2">
             {process.map((step, i) => (
               <li key={step.title} className="border-t border-ink-200 pt-5">
-                <span className="text-caption font-bold text-accent-600">
+                <span className="text-caption font-bold text-accent-700">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-2 text-h3">{step.title}</h3>

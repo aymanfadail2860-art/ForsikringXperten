@@ -46,7 +46,7 @@ export const segmentQuestion = {
 } as const;
 
 const input =
-  "mt-1.5 block w-full rounded-xl border border-ink-100 bg-surface px-3.5 py-2.5 text-[0.9375rem] text-ink-900 placeholder:text-ink-400 focus:border-sky-soft focus:outline-none focus:ring-2 focus:ring-sky-soft/60";
+  "mt-1.5 block w-full rounded-xl border border-ink-100 bg-surface px-3.5 py-2.5 text-[0.9375rem] text-ink-900 placeholder:text-ink-400 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/15";
 
 function Field({
   id,
@@ -234,7 +234,7 @@ export function LeadForm({
                 key={o.value}
                 className={cn(
                   "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border text-[0.9375rem] font-semibold transition-colors",
-                  "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-soft",
+                  "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy/40",
                   segment === o.value
                     ? "border-accent-600 bg-accent-600/5 text-ink-900"
                     : "border-ink-100 bg-surface text-ink-700 hover:border-accent-600/50",
@@ -303,7 +303,7 @@ export function LeadForm({
         type="submit"
         disabled={sending}
         className={cn(
-          "shadow-cta mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-accent-600 px-8 text-body font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-70",
+          "shadow-cta mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-accent-600 px-8 text-body font-semibold text-navy transition-colors hover:bg-accent-hover disabled:opacity-70",
         )}
       >
         {sending ? (

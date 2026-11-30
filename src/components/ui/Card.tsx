@@ -60,7 +60,7 @@ export function LinkCard({
       ) : null}
       <span
         aria-hidden="true"
-        className="mt-auto pt-5 text-small font-semibold text-accent-600"
+        className="mt-auto pt-5 text-small font-semibold text-accent-700"
       >
         Læs mere
         <span className="ml-1 inline-block transition-transform duration-150 group-hover:translate-x-1">

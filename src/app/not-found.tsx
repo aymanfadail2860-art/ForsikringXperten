@@ -12,7 +12,7 @@ export default function NotFound() {
     <div className="grid min-h-[70dvh] place-items-center bg-canvas py-16">
       <Container width="content">
         <div className="mx-auto max-w-lg text-center">
-          <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-600">
+          <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-700">
             Siden findes ikke
           </p>
           <h1 className="mt-3 text-h1">Vi kunne ikke finde den side</h1>

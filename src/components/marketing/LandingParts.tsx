@@ -50,7 +50,7 @@ export function SegmentHero({
     <section className="bg-hero-glow">
       <Container className="py-16 lg:py-24">
         <Reveal className="max-w-3xl">
-          <p className="text-caption font-semibold uppercase tracking-[0.025em] text-accent-600">{eyebrow}</p>
+          <p className="text-caption font-semibold uppercase tracking-[0.025em] text-accent-700">{eyebrow}</p>
           <h1 className="mt-4 text-[2.25rem] font-extrabold leading-[2.5rem] tracking-[-0.03em] hyphens-manual sm:text-[3rem] sm:leading-[3rem]">
             {headline}
           </h1>

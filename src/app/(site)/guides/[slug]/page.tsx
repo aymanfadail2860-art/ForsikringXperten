@@ -73,7 +73,7 @@ export default async function GuidePage({
               ]}
             />
             <div className="mt-6">
-              <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-600">
+              <p className="text-caption font-semibold uppercase tracking-[0.12em] text-accent-700">
                 {guide.audience === "erhverv"
                   ? "Erhverv"
                   : guide.audience === "privat"

@@ -38,7 +38,7 @@ export function Accordion({
             {item.question}
             <span
               aria-hidden="true"
-              className="mt-1 shrink-0 text-accent-600 transition-transform duration-200 group-open:rotate-45"
+              className="mt-1 shrink-0 text-accent-700 transition-transform duration-200 group-open:rotate-45"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                 <path
