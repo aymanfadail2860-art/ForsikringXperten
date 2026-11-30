@@ -3,7 +3,7 @@
 CRM'et er rådgivernes daglige arbejdsplads. Det er en selvstændig app i `crm/` med eget login, egen navigation og eget Vercel-projekt (`forsikringsxperten-crm`). Hjemmesiden og CRM'et deler kun databasen.
 
 - **Branch:** `claude/lead-crm`, bygget på `claude/forside-konvertering-v2`.
-- **CRM-preview:** https://forsikringsxperten-crm-git-claude-lead-crm-skrotnu.vercel.app
+- **CRM:** https://forsikringsxperten-crm-git-claude-lead-crm-skrotnu.vercel.app (CRM-projektets egen adresse for branchen)
 - **Hjemmesidens preview på samme branch:** https://forsikringxperten-git-claude-lead-crm-skrotnu.vercel.app
 - **Supabase:** projektet "ForsikringsXperten" (`vubsbmyzlpthdruyrjox`). Migrationerne `0003`–`0007` er kørt. De tilføjer kun til databasen, og de eksisterende data er bevaret.
 
@@ -54,14 +54,16 @@ Projekt `forsikringsxperten-crm` → Settings → Environment Variables:
 
 | Variabel | Miljø | Status |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Preview | Sat |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Preview | Sat (offentlig nøgle) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Preview, type *Sensitive* | **Mangler, du sætter den selv.** Værdien står i Supabase → Project Settings → API keys → `service_role`. Del den ikke i chatten. Kræves kun for invitationer og links til ny adgangskode |
+| `NEXT_PUBLIC_SUPABASE_URL` | Alle | Sat |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Alle | Sat (offentlig nøgle) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production og Preview, type *Sensitive* | **Mangler, du sætter den selv.** Værdien står i Supabase → Project Settings → API keys → `service_role`. Del den ikke i chatten. Kræves kun for invitationer og links til ny adgangskode |
 
 Tryk derefter **Redeploy** på seneste preview.
 
-- **Produktion:** CRM-projektet bygger ikke produktion endnu ("Ignored Build Step"). Når CRM'et skal i drift, så fjern den regel og giv projektet et eget domæne, fx `crm.forsikringsxperten.dk`.
-- **Vercel-beskyttelse:** Previews er beskyttet af Vercel-login. Rådgivere uden Vercel-konto skal derfor bruge produktionsdomænet.
+- **Byggeregel:** CRM-projektet bygger kun fra branch `claude/lead-crm` ("Ignored Build Step").
+  - Fordi projektet er nyt, regner Vercel denne branch som CRM-projektets "Production". Det er CRM'ets eget, separate projekt; hjemmesidens produktion er uændret.
+  - Når CRM'et skal i drift fra hovedbranchen, så ret reglen og giv projektet et eget domæne, fx `crm.forsikringsxperten.dk`.
+- **Vercel-beskyttelse:** `*.vercel.app`-adresserne er beskyttet af Vercel-login oven i CRM'ets eget login. Rådgivere uden Vercel-konto skal derfor bruge et eget domæne.
 
 ### 2. Hjemmesidens Vercel-projekt
 
