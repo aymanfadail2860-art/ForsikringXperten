@@ -135,3 +135,49 @@ test.describe("campaign tracking follows the marketing choice", () => {
     expect(after.filter((c) => c[1] === "Lead")).toHaveLength(0);
   });
 });
+
+test.describe("questionnaire step statistics follow the statistics choice", () => {
+  const stepEvents = (page: Page) => {
+    const sent: unknown[] = [];
+    void page.route("**/api/funnel-events", async (r) => {
+      sent.push(JSON.parse(r.request().postData() ?? "{}"));
+      await r.fulfill({ status: 204 });
+    });
+    return sent;
+  };
+  const sessionNumber = (page: Page) => page.evaluate(() => sessionStorage.getItem("fx_funnel_session"));
+
+  test("before a choice and after \"Kun nødvendige\": no session number, no step events", async ({ page }) => {
+    const sent = stepEvents(page);
+    await page.goto("/forsikringstjek?type=privat");
+    await page.getByRole("checkbox", { name: "Bil" }).check();
+    await page.getByRole("button", { name: "Fortsæt" }).evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.getByRole("button", { name: "Fortsæt" }).click();
+    await expect(page.getByText("Trin 2 af 4")).toBeVisible();
+    expect(await sessionNumber(page)).toBeNull();
+
+    await page.getByRole("button", { name: "Kun nødvendige" }).click();
+    await page.getByRole("button", { name: "← Tilbage" }).click();
+    await expect(page.getByText("Trin 1 af 4")).toBeVisible();
+    expect(await sessionNumber(page)).toBeNull();
+    expect(sent).toHaveLength(0);
+  });
+
+  test("with statistics: steps are counted; withdrawing removes the session number", async ({ page }) => {
+    const sent = stepEvents(page);
+    await page.goto("/forsikringstjek?type=privat");
+    await page.getByRole("button", { name: "Accepter alle" }).click();
+    await page.getByRole("checkbox", { name: "Bil" }).check();
+    await page.getByRole("button", { name: "Fortsæt" }).click();
+    await expect.poll(() => sent.length).toBeGreaterThan(0);
+    expect(await sessionNumber(page)).not.toBeNull();
+
+    await page.getByRole("button", { name: "Cookieindstillinger" }).evaluate((el) => (el as HTMLElement).click());
+    await page.getByRole("dialog", { name: "Vi bruger cookies" }).getByRole("button", { name: "Kun nødvendige" }).click();
+    await expect.poll(() => sessionNumber(page)).toBeNull();
+    const before = sent.length;
+    await page.getByRole("button", { name: "← Tilbage" }).click();
+    await expect(page.getByText("Trin 1 af 4")).toBeVisible();
+    expect(sent.length).toBe(before);
+  });
+});

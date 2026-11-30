@@ -36,6 +36,9 @@ function activePartners() {
   return {
     statistics: external(statistics),
     marketing: external(marketing),
+    // Our own step statistics count as a statistics purpose even when no
+    // statistics partner is switched on.
+    statisticsPurpose: statistics.length > 0,
     // Campaign tracking of our own counts as a marketing purpose even when no
     // ad partner is switched on.
     marketingPurpose: marketing.length > 0,
@@ -44,7 +47,7 @@ function activePartners() {
 
 /** "statistik og annoncer", "annoncer" … — only what is actually in use. */
 function purposeText(p: ReturnType<typeof activePartners>) {
-  const parts = [p.statistics.length ? "statistik" : null, p.marketingPurpose ? "annoncer" : null].filter(
+  const parts = [p.statisticsPurpose ? "statistik" : null, p.marketingPurpose ? "annoncer" : null].filter(
     Boolean,
   );
   return parts.length ? parts.join(" og ") : "statistik og annoncer";
@@ -143,7 +146,10 @@ export function ConsentBanner() {
                 <span className="block text-ink-500">
                   Hjælper os med at se, hvilke sider der er brugbare.
                 </span>
-                <PartnerLine partners={partners.statistics} />
+                <PartnerLine
+                  partners={partners.statistics}
+                  empty="Ingen partnere er slået til lige nu. Vi tæller kun selv, hvor langt du når i forsikringstjekket."
+                />
               </span>
             </label>
             <label className="flex items-start gap-3">

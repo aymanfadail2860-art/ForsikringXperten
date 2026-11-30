@@ -18,6 +18,17 @@ export function AnalyticsProvider() {
   const searchParams = useSearchParams();
   const consent = useConsent();
   const marketing = consent ? consent.marketing : null;
+  const analytics = consent ? consent.analytics : null;
+
+  // Without "Statistik" the questionnaire keeps no session number.
+  useEffect(() => {
+    if (analytics !== false) return;
+    try {
+      window.sessionStorage.removeItem("fx_funnel_session");
+    } catch {
+      /* storage unavailable: nothing stored */
+    }
+  }, [analytics]);
 
   // Campaign data and Meta follow the marketing choice: stored and sent only
   // after "yes"; cleared and stopped on "no" or when the choice is withdrawn.

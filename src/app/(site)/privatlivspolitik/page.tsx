@@ -74,7 +74,7 @@ export default function PrivacyPage() {
         {
           heading: "Statistik om, hvor langt folk når i forsikringstjekket",
           paragraphs: [
-            "Vi registrerer, hvilke trin i forsikringstjekket der bliver vist og gennemført. Disse registreringer indeholder ikke navn, telefonnummer eller e-mail — kun et tilfældigt sessionsnummer og hvilket trin der er nået.",
+            "Hvis du har sagt ja til statistik i cookievalget, registrerer vi, hvilke trin i forsikringstjekket der bliver vist og gennemført. Disse registreringer indeholder ikke navn, telefonnummer eller e-mail — kun et tilfældigt sessionsnummer, som gemmes i din browser, indtil du lukker fanen, og hvilket trin der er nået. Uden det samtykke registreres intet.",
             "Formålet er at finde ud af, hvor flowet er besværligt, så vi kan gøre det nemmere.",
           ],
         },

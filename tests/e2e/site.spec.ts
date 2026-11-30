@@ -245,8 +245,9 @@ test.describe("consent gates tracking", () => {
     await banner.getByRole("button", { name: "Formål og partnere" }).click();
     await expect(banner.getByRole("checkbox", { name: /Statistik/ })).not.toBeChecked();
     await expect(banner.getByRole("checkbox", { name: /Markedsføring/ })).not.toBeChecked();
-    // This build has no tracking ids, so no partner is named.
-    await expect(banner.getByText("Ingen værktøjer er slået til lige nu.").first()).toBeVisible();
+    // This build has no tracking ids, so no partner is named — only our own processing.
+    await expect(banner.getByText(/Vi tæller kun selv, hvor langt du når/)).toBeVisible();
+    await expect(banner.getByText(/Vi husker kun selv, hvilken kampagne du kom fra/)).toBeVisible();
     await expect(banner.getByRole("link", { name: "Læs om cookies" })).toHaveAttribute("href", "/cookiepolitik");
     // Saving without ticking anything is "only necessary".
     await banner.getByRole("button", { name: "Gem mit valg" }).click();

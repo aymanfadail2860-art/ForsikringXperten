@@ -68,6 +68,16 @@ export function activeTrackingPartners(): {
       storage: "LinkedIns cookies, bl.a. li_fat_id (30 dage) og bcookie (1 år).",
     });
 
+  // Always part of "Statistik": our own count of how far people get in the questionnaire.
+  statistics.push({
+    name: "Vores egen trinstatistik",
+    company: "os selv",
+    purpose:
+      "Tæller, hvilke trin i forsikringstjekket der bliver vist og gennemført, så vi kan se, hvor det er besværligt. Uden navn, telefon eller e-mail.",
+    storage: "Et tilfældigt sessionsnummer i din browser, indtil du lukker fanen.",
+    ownProcessing: true,
+  });
+
   // Always part of "Markedsføring": our own record of which ad you came from.
   marketing.push({
     name: "Vores egen kampagnesporing",

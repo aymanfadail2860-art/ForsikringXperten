@@ -26,9 +26,7 @@ function partnerSection(): LegalSection {
       "Listen viser de tjenester, der er slået til på hjemmesiden lige nu. Ingen af dem indlæses, før du har sagt ja til den kategori, de hører under.",
     ],
     bullets: [
-      ...(statistics.length
-        ? statistics.map((p) => `Statistik — ${describe(p)}`)
-        : ["Statistik — ingen tjenester er slået til."]),
+      ...statistics.map((p) => `Statistik — ${describe(p)}`),
       ...marketing.map((p) => `Markedsføring — ${describe(p)}`),
     ],
   };

@@ -35,6 +35,7 @@ import {
   type PrimaryGoal,
 } from "@/lib/validation/lead";
 import { getAttribution, getSessionLandingPage } from "@/lib/attribution/attribution";
+import { readConsent } from "@/lib/analytics/consent";
 import { trackEvent } from "@/lib/analytics/track";
 import { metaLeadContext, trackMetaLead } from "@/lib/analytics/meta";
 import { heroVariantForPath } from "@/lib/analytics/heroVariant";
@@ -99,8 +100,14 @@ function readDraft(initialType?: LeadType): RestoredDraft | null {
   }
 }
 
-/** Stable anonymous id linking funnel events to the lead they become. */
-function readOrCreateSessionId(): string | null {
+/**
+ * Stable anonymous id linking funnel events (step statistics) to the lead
+ * they become. Statistics need consent: without "Statistik" no id is created
+ * or stored and no step events are sent — the form works exactly the same.
+ * Read at the moment of use, so consent given mid-funnel counts from then on.
+ */
+function funnelSessionId(): string | null {
+  if (!readConsent()?.analytics) return null;
   try {
     let id = window.sessionStorage.getItem(SESSION_KEY);
     if (!id) {
@@ -144,7 +151,6 @@ function LeadFunnelForm({
   const submissionId = useRef<string | null>(null);
   const inFlight = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [sessionId] = useState<string | null>(() => readOrCreateSessionId());
   /** Which way the last step change went, so the transition can match it. */
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -170,6 +176,7 @@ function LeadFunnelForm({
 
   const postFunnelEvent = useCallback(
     (eventType: string, extra: { stepId?: string; stepIndex?: number } = {}) => {
+      const sessionId = funnelSessionId();
       if (!sessionId) return;
       const body = JSON.stringify({
         sessionId,
@@ -188,7 +195,7 @@ function LeadFunnelForm({
         /* tracking must never break the funnel */
       });
     },
-    [state.leadType, sessionId],
+    [state.leadType],
   );
 
   // --- Step view tracking -------------------------------------------------
@@ -317,7 +324,7 @@ function LeadFunnelForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           toLeadPayload(state, {
-            sessionId: sessionId ?? undefined,
+            sessionId: funnelSessionId() ?? undefined,
             submissionId: submissionId.current,
             attribution: getAttribution() as Record<string, string | undefined>,
             meta: metaLeadContext(submissionId.current),
