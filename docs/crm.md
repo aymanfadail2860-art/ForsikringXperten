@@ -61,7 +61,7 @@ Projekt `forsikringsxperten-crm` → Settings → Environment Variables:
 Tryk derefter **Redeploy** på seneste preview.
 
 - **Byggeregel:** CRM-projektet bygger kun fra branch `claude/lead-crm` ("Ignored Build Step").
-  - Fordi projektet er nyt, regner Vercel denne branch som CRM-projektets "Production". Det er CRM'ets eget, separate projekt; hjemmesidens produktion er uændret.
+  - Deploys fra branchen er almindelige previews. Hjemmesidens produktion er uændret, og CRM-projektet har ingen produktionsdeploy.
   - Når CRM'et skal i drift fra hovedbranchen, så ret reglen og giv projektet et eget domæne, fx `crm.forsikringsxperten.dk`.
 - **Vercel-beskyttelse:** `*.vercel.app`-adresserne er beskyttet af Vercel-login oven i CRM'ets eget login. Rådgivere uden Vercel-konto skal derfor bruge et eget domæne.
 

@@ -97,7 +97,7 @@ async function main() {
   const L = {};
   L.henrik = await submit(lead({
     form_source: "ring_op_erhverv", lead_type: "erhverv", first_name: "Henrik", last_name: "Sørensen",
-    phone: "20 11 22 33", email: "henrik@toemrer-demo.example.com", company_name: "Sørensen Tømrer ApS", cvr: "12345678",
+    phone: "20 11 22 33", email: "henrik.soerensen@example.com", company_name: "Sørensen Tømrer ApS", cvr: "12345678",
     comment: "Vi har 6 ansatte og to varebiler. Synes præmien er steget meget.",
     attribution: { utm_source: "facebook", utm_medium: "paid_social", utm_campaign: "erhverv-nov", utm_content: "video-a", fbclid: "fb.demo.1", landing_page: "/erhverv" },
   }));
@@ -120,7 +120,7 @@ async function main() {
   }));
   L.bager = await submit(lead({
     form_source: "ring_op_forside", lead_type: "erhverv", first_name: "Ali", last_name: "Hassan",
-    phone: "52 10 20 30", email: "ali@bageri-demo.example.com", company_name: "Hassans Bageri",
+    phone: "52 10 20 30", email: "ali.hassan@example.com", company_name: "Hassans Bageri",
     attribution: { utm_source: "facebook", utm_campaign: "erhverv-nov", fbclid: "fb.demo.3" },
   }));
   L.anna = await submit(lead({
@@ -129,7 +129,7 @@ async function main() {
   }));
   L.karsten = await submit(lead({
     form_source: "forsikringstjek", lead_type: "erhverv", first_name: "Karsten", last_name: "Vinther",
-    phone: "22 98 76 54", email: "karsten@vvs-demo.example.com", company_name: "Vinther VVS", industry: "byggeri",
+    phone: "22 98 76 54", email: "karsten.vinther@example.com", company_name: "Vinther VVS", industry: "byggeri",
     employees_range: "6-20", selected_products: ["erhvervsansvar", "arbejdsskade"], primary_goal: "pris",
     attribution: { utm_source: "facebook", utm_campaign: "erhverv-nov", fbclid: "fb.demo.4" },
   }));
