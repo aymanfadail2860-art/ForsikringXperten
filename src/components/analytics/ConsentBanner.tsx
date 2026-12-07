@@ -92,9 +92,12 @@ export function ConsentBanner() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="consent-title"
-      className="fixed inset-x-0 bottom-0 z-50 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4"
+      // The outer frame is only spacing around the card: it must not catch
+      // taps meant for the page behind it (it covered the bottom edge of the
+      // front page's "Book gratis gennemgang" on a 375 × 635 phone).
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4"
     >
-      <div className="mx-auto max-h-[85dvh] max-w-content overflow-y-auto rounded-xl border border-ink-200 bg-surface px-3.5 py-3 shadow-lg sm:max-h-none sm:p-6">
+      <div className="pointer-events-auto mx-auto max-h-[85dvh] max-w-content overflow-y-auto rounded-xl border border-ink-200 bg-surface px-3.5 py-3 shadow-lg sm:max-h-none sm:p-6">
         {/* On phones the heading runs into the text (a run-in head), saving a line. */}
         <div className="text-[0.8125rem] leading-[1.1rem] sm:text-small sm:leading-[1.375rem]">
           <h2

@@ -82,62 +82,74 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
             </ul>
           </div>
 
-          <div className="relative">
-            <div className="glass-card float-slow relative z-10 p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-caption font-medium text-ink-500">{c.card.label}</p>
-                  <p className="mt-1 text-[2.25rem] font-extrabold text-accent-700">
-                    <Counter value={c.card.value} suffix={c.card.suffix} />
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-success-500/10 px-2.5 py-1 text-caption font-semibold text-success-500">
-                  <TrendingDown className="size-3.5" /> {c.card.trend}
-                </span>
-              </div>
-              <div aria-hidden="true" className="mt-6 flex h-28 items-end gap-2">
-                {c.card.bars.map((h, i) => (
-                  <div
-                    key={i}
-                    style={{ height: `${h}%` }}
-                    className={
-                      i === c.card.bars.length - 1
-                        ? "flex-1 rounded-t-md bg-accent-600"
-                        : "flex-1 rounded-t-md bg-sky-soft"
-                    }
-                  />
-                ))}
-              </div>
-              <div className="mt-6 grid grid-cols-3 gap-3">
-                {c.card.tiles.map((t) => {
-                  const Icon = tileIcons[t.icon as keyof typeof tileIcons];
-                  return (
-                    <div key={t.label} className="rounded-xl bg-surface-muted p-3 text-center">
-                      <Icon className="mx-auto size-4 text-ink-500" />
-                      <p className="mt-1 text-small font-bold">
-                        <Counter value={t.value} decimals={t.decimals} suffix={t.suffix} />
-                      </p>
-                      <p className="text-[0.6875rem] text-ink-500">{t.label}</p>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-6 flex flex-wrap gap-2 border-t border-ink-100 pt-4 text-[0.6875rem] font-medium text-ink-500">
-                {c.card.badges.map((b) => (
-                  <span key={b} className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1">
-                    <BadgeCheck className="size-3" /> {b}
+        </Container>
+      </section>
+
+      {/*
+        The savings card, moved out of the hero on preview (owner's yes,
+        2026-12-07) so the hero's right half can hold the meeting photo.
+        Same content, shown once, directly under the top section.
+      */}
+      <section aria-label="Eksempel på besparelse" className="relative">
+        <Container className="pb-16 pt-4 lg:pb-32 lg:pt-6">
+          <div className="mx-auto max-w-xl">
+            <div className="relative">
+              <div className="glass-card float-slow relative z-10 p-6 sm:p-8">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-caption font-medium text-ink-500">{c.card.label}</p>
+                    <p className="mt-1 text-[2.25rem] font-extrabold text-accent-700">
+                      <Counter value={c.card.value} suffix={c.card.suffix} />
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success-500/10 px-2.5 py-1 text-caption font-semibold text-success-500">
+                    <TrendingDown className="size-3.5" /> {c.card.trend}
                   </span>
-                ))}
+                </div>
+                <div aria-hidden="true" className="mt-6 flex h-28 items-end gap-2">
+                  {c.card.bars.map((h, i) => (
+                    <div
+                      key={i}
+                      style={{ height: `${h}%` }}
+                      className={
+                        i === c.card.bars.length - 1
+                          ? "flex-1 rounded-t-md bg-accent-600"
+                          : "flex-1 rounded-t-md bg-sky-soft"
+                      }
+                    />
+                  ))}
+                </div>
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  {c.card.tiles.map((t) => {
+                    const Icon = tileIcons[t.icon as keyof typeof tileIcons];
+                    return (
+                      <div key={t.label} className="rounded-xl bg-surface-muted p-3 text-center">
+                        <Icon className="mx-auto size-4 text-ink-500" />
+                        <p className="mt-1 text-small font-bold">
+                          <Counter value={t.value} decimals={t.decimals} suffix={t.suffix} />
+                        </p>
+                        <p className="text-[0.6875rem] text-ink-500">{t.label}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-ink-100 pt-4 text-[0.6875rem] font-medium text-ink-500">
+                  {c.card.badges.map((b) => (
+                    <span key={b} className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1">
+                      <BadgeCheck className="size-3" /> {b}
+                    </span>
+                  ))}
+                </div>
               </div>
+              <Image
+                src={c.card.image.src}
+                alt={c.card.image.alt}
+                width={1024}
+                height={1024}
+                priority
+                className="shadow-lift absolute -bottom-24 -right-6 hidden aspect-square w-48 rounded-3xl object-cover ring-4 ring-canvas lg:block"
+              />
             </div>
-            <Image
-              src={c.card.image.src}
-              alt={c.card.image.alt}
-              width={1024}
-              height={1024}
-              priority
-              className="shadow-lift absolute -bottom-24 -right-6 hidden aspect-square w-48 rounded-3xl object-cover ring-4 ring-canvas lg:block"
-            />
           </div>
         </Container>
       </section>
@@ -331,7 +343,7 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
       </section>
 
       {/* Bliv ringet op af en ekspert */}
-      <section id="ring-op" className="scroll-mt-20 bg-surface-muted/40 py-20">
+      <section className="bg-surface-muted/40 py-20">
         <Container width="content" className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
             <SectionHeading title={c.callback.heading} />
@@ -344,7 +356,8 @@ export function FrontPage({ variant = "a" }: { variant?: FrontVariant }) {
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={100}>
+          {/* "Bliv ringet op" lands on the form itself, not on the text above it. */}
+          <Reveal delay={100} id="ring-op" className="scroll-mt-20">
             <LeadForm compact idPrefix="front" formSource="ring_op_forside" askSegment />
           </Reveal>
         </Container>

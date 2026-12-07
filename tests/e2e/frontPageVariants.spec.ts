@@ -39,6 +39,37 @@ const heroLink = (page: Page, name: string) =>
   page.getByRole("main").getByRole("link", { name }).first();
 
 test.describe("front page (Lovable original)", () => {
+  test("at 375 × 635 with the cookie banner open, the whole main button takes an ordinary tap", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 635 });
+    await page.goto("/");
+    await expect(page.getByRole("dialog", { name: "Vi bruger cookies" })).toBeVisible();
+    const cta = page.getByRole("main").getByRole("link", { name: /^Book (gratis )?gennemgang/ }).first();
+    const r = (await cta.boundingBox())!;
+    // The banner's transparent frame used to swallow taps on the button's bottom edge.
+    const onButton = await page.evaluate(
+      ({ x, y, w, h }) =>
+        [[x + h / 2, y + 2], [x + w / 2, y + h / 2], [x + w - h / 2, y + h - 2]].every(
+          ([px, py]) => !!document.elementFromPoint(px!, py!)?.closest("a[data-cta-primary]"),
+        ),
+      { x: r.x, y: r.y, w: r.width, h: r.height },
+    );
+    expect(onButton).toBe(true);
+    await cta.click({ position: { x: r.width - r.height / 2, y: r.height - 3 } });
+    await expect(page).toHaveURL(/\/forsikringstjek/);
+  });
+
+  test("the savings card sits once, directly under the top section", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("Din årlige besparelse")).toHaveCount(1);
+    const card = page.getByRole("region", { name: "Eksempel på besparelse" });
+    await expect(card).toContainText("Din årlige besparelse");
+    const heroBottom = await page.locator("main section").first().evaluate((el) => el.getBoundingClientRect().bottom);
+    const cardTop = await card.evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(cardTop - heroBottom)).toBeLessThan(2);
+  });
+
   for (const variant of VARIANTS) {
     test(`${variant.path}: headline, badge and both hero buttons on the first screen`, async ({ page }) => {
       await page.goto(variant.path);
