@@ -36,7 +36,7 @@ export const FORM_SOURCES: { value: string; label: string; short: string }[] = [
   { value: "ring_op_forside", label: "Forside – Bliv ringet op", short: "Ring op · forside" },
   { value: "ring_op_privat", label: "/privat – Bliv ringet op", short: "Ring op · privat" },
   { value: "ring_op_erhverv", label: "/erhverv – Bliv ringet op", short: "Ring op · erhverv" },
-  { value: "beregner", label: "Beregneren på forsiden", short: "Beregner" },
+  { value: "beregner", label: "Pristjekket (beregneren)", short: "Pristjek" },
 ];
 
 export function formSourceLabel(v: string | null | undefined, short = false): string {

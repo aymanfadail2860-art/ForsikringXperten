@@ -183,6 +183,20 @@ export type LeadInput = z.infer<typeof leadSchema>;
  */
 export const calculatorAnswersSchema = z.object({
   products: z.array(z.string().max(40)).max(12),
+  /** Pristjek: the customer's own amounts, as typed (whole kroner). */
+  prices: z
+    .array(
+      z.object({
+        product: z.string().max(40),
+        amount: z.number().int().positive().max(2_000_000),
+        period: z.enum(["md", "aar"]),
+      }),
+    )
+    .max(12)
+    .optional(),
+  unknownPrice: z.boolean().optional(),
+  totalYearly: z.number().int().min(0).max(24_000_000).optional(),
+  scenarioPct: z.number().int().min(0).max(50).optional(),
   revenueMio: z.number().min(0).max(100000).optional(),
   employees: z.number().int().min(0).max(1000000).optional(),
   provider: optionalText(120),

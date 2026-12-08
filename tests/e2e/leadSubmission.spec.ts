@@ -6,7 +6,7 @@ import { expect, test, type Locator, type Page, type Request, type Route } from 
  *   ring_op_forside  front page   "Bliv ringet op af en ekspert" (asks privat/erhverv)
  *   ring_op_privat   /privat      "Få dine privatforsikringer tjekket"
  *   ring_op_erhverv  /erhverv     "Få en erhvervsgennemgang"
- *   beregner         front page   the savings calculator's result
+ *   beregner         /, /privat, /erhverv  the pristjek's contact step (pristjek.spec.ts)
  *   forsikringstjek  /forsikringstjek  (covered in leadFunnel.spec.ts)
  *
  * The thank-you must appear only after the server has answered ok; a failed
@@ -76,7 +76,7 @@ const PATHS = [
     name: "/erhverv",
     url: "/erhverv",
     form: (p: Page) => p.locator("#ring-op form"),
-    button: "Kontakt mig om erhverv",
+    button: "Ring mig op",
     formSource: "ring_op_erhverv",
     leadType: "erhverv",
     company: "Testfirma ApS",
@@ -97,10 +97,10 @@ test.describe("call-back forms send to the lead intake", () => {
 
       // Sent, not yet answered: no thank-you.
       await expect(form.getByRole("button", { name: /Sender/ })).toBeDisabled();
-      await expect(page.getByText("Tak for din henvendelse")).toHaveCount(0);
+      await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toHaveCount(0);
 
       api.release();
-      await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+      await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toBeVisible();
 
       expect(api.bodies).toHaveLength(1);
       const b = api.bodies[0]!;
@@ -156,7 +156,7 @@ test.describe("call-back forms send to the lead intake", () => {
       await fill(form);
       await form.getByRole("button", { name: "Ring mig op" }).click();
       api.release();
-      await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+      await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toBeVisible();
       expect(api.bodies).toHaveLength(1);
       expect(api.bodies[0]!.formSource).toBe("ring_op_forside");
       expect(api.bodies[0]!.leadType).toBe(value);
@@ -182,40 +182,9 @@ test.describe("call-back forms send to the lead intake", () => {
     await expect(form.getByRole("radio", { name: "Privat" })).not.toBeChecked();
     await expect(form.getByLabel("Navn")).toHaveValue(PERSON.name);
     await form.getByRole("button", { name: "Ring mig op" }).click();
-    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+    await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toBeVisible();
     expect(api.bodies.map((b) => b.leadType)).toEqual(["erhverv", "erhverv"]);
     expect(api.bodies[1]!.submissionId).toBe(api.bodies[0]!.submissionId);
-  });
-
-  test("the calculator's form sends the segment and the answers", async ({ page }) => {
-    const api = holdLeads(page, () => ({ status: 200, body: { ok: true, leadId: "test-lead" } }));
-    await page.goto("/#beregner");
-    await acceptCookies(page);
-    const calc = page.locator("#beregner");
-    await calc.getByRole("button", { name: /^erhverv/i }).click();
-    await calc.getByRole("button", { name: "Videre" }).click();
-    await calc.getByRole("button", { name: "Erhvervsansvar" }).click();
-    await calc.getByRole("button", { name: "Arbejdsskade" }).click();
-    await calc.getByRole("button", { name: "Videre" }).click();
-    await calc.getByLabel("Nuværende selskab (valgfri)").fill("Testselskab");
-    await calc.getByRole("button", { name: "Se min besparelse" }).click();
-
-    const form = calc.locator("form");
-    await fill(form, "Testfirma ApS");
-    await form.getByRole("button", { name: "Send og få min besparelse" }).click();
-    await expect(page.getByText("Tak for din henvendelse")).toHaveCount(0);
-    api.release();
-    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
-
-    const b = api.bodies[0]!;
-    expect(b.formSource).toBe("beregner");
-    expect(b.leadType).toBe("erhverv");
-    expect(b.calculator).toEqual({
-      products: ["ansvar", "arbejdsskade"],
-      revenueMio: 5,
-      employees: 5,
-      provider: "Testselskab",
-    });
   });
 
   test("a failed send keeps the input, says so, and can be retried with the same id", async ({ page }) => {
@@ -233,14 +202,14 @@ test.describe("call-back forms send to the lead intake", () => {
     api.release();
 
     await expect(form.getByRole("alert")).toHaveText(/kunne ikke gemme din henvendelse/);
-    await expect(page.getByText("Tak for din henvendelse")).toHaveCount(0);
+    await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toHaveCount(0);
     await expect(form.getByLabel("Navn")).toHaveValue(PERSON.name);
     await expect(form.getByLabel("Telefon")).toHaveValue(PERSON.phone);
     await expect(form.getByLabel("E-mail")).toHaveValue(PERSON.email);
     await expect(form.getByRole("checkbox")).toBeChecked();
 
     await form.getByRole("button", { name: "Ring mig op" }).click();
-    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+    await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toBeVisible();
     expect(api.bodies).toHaveLength(2);
     expect(api.bodies[1]!.submissionId).toBe(api.bodies[0]!.submissionId);
   });
@@ -252,10 +221,10 @@ test.describe("call-back forms send to the lead intake", () => {
     const form = page.locator("#ring-op form");
     await form.scrollIntoViewIfNeeded();
     await fill(form, "Testfirma ApS");
-    await form.getByRole("button", { name: "Kontakt mig om erhverv" }).dblclick();
+    await form.getByRole("button", { name: "Ring mig op" }).dblclick();
     await page.waitForTimeout(300);
     api.release();
-    await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+    await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toBeVisible();
     expect(api.bodies).toHaveLength(1);
   });
 
@@ -274,7 +243,7 @@ test.describe("call-back forms send to the lead intake", () => {
     test.skip(body.ok === true, "This environment has a database — the save itself is verified in the database, see docs/overdragelse.md.");
     expect(response.status()).toBe(503);
     await expect(form.getByRole("alert")).toHaveText(/kunne ikke gemme din henvendelse/);
-    await expect(page.getByText("Tak for din henvendelse")).toHaveCount(0);
+    await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toHaveCount(0);
     await expect(form.getByLabel("Navn")).toHaveValue(PERSON.name);
   });
 });

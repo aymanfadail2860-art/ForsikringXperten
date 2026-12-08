@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = buildMetadata({
   title: "Kontakt",
   description:
-    "Kontakt Forsikringxperten. Start et forsikringstjek, ring til os eller skriv — så vender en rådgiver tilbage.",
+    "Kontakt ForsikringsXperten. Start et forsikringstjek, ring til os eller skriv — så vender en rådgiver tilbage.",
   path: "/kontakt",
 });
 

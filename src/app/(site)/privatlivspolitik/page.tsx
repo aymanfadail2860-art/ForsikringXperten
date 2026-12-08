@@ -6,7 +6,7 @@ import { siteConfig, phoneIsPublic, emailIsPublic } from "@/config/site";
 export const metadata: Metadata = buildMetadata({
   title: "Privatlivspolitik",
   description:
-    "Hvordan Forsikringxperten behandler personoplysninger: hvad vi indsamler, hvorfor, hvor længe vi gemmer det, og hvilke rettigheder du har.",
+    "Hvordan ForsikringsXperten behandler personoplysninger: hvad vi indsamler, hvorfor, hvor længe vi gemmer det, og hvilke rettigheder du har.",
   path: "/privatlivspolitik",
 });
 
@@ -29,14 +29,14 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privatlivspolitik"
-      intro="Her kan du læse, hvilke oplysninger vi indsamler, når du bruger Forsikringxperten, hvad vi bruger dem til, og hvilke rettigheder du har."
+      intro="Her kan du læse, hvilke oplysninger vi indsamler, når du bruger ForsikringsXperten, hvad vi bruger dem til, og hvilke rettigheder du har."
       updated="2026-01-15"
       reviewNotice="Teksten beskriver, hvordan platformen faktisk behandler oplysninger, men den er ikke gennemgået af en jurist. Den skal godkendes — og de markerede felter udfyldes — inden siden bruges i produktion."
       sections={[
         {
           heading: "Hvem er dataansvarlig?",
           paragraphs: [
-            "Den dataansvarlige er den virksomhed, der driver Forsikringxperten.",
+            "Den dataansvarlige er den virksomhed, der driver ForsikringsXperten.",
             contactLine ? `Du kan kontakte os på ${contactLine}.` : "",
           ].filter(Boolean),
           needsReview:

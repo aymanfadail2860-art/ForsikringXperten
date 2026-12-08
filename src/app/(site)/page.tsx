@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { FrontPage } from "@/components/marketing/FrontPage";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { frontCopy } from "@/content/pageCopy";
+import { forsideCopy } from "@/content/sider";
 
 export const metadata: Metadata = buildMetadata({
-  title: frontCopy.meta.title,
-  description: frontCopy.meta.description,
+  title: forsideCopy.meta.title,
+  description: forsideCopy.meta.description,
   path: "/",
   absoluteTitle: true,
 });

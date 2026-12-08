@@ -64,11 +64,22 @@ test.describe("public pages", () => {
 });
 
 test.describe("navigation", () => {
-  test("the primary CTA reaches the funnel from the home page", async ({ page, isMobile }) => {
+  test("the primary CTA reaches the pristjek from the home page", async ({ page, isMobile }) => {
     await page.goto("/");
     await acceptCookies(page);
 
     // Desktop: the header button. Mobile: the button in the menu.
+    if (isMobile) await page.getByRole("button", { name: "Åbn menu" }).click();
+    const scope = isMobile ? page.locator("#mobile-menu") : page.getByRole("banner");
+    await scope.getByRole("link", { name: /Tjek din årspris/ }).click();
+    await expect(page).toHaveURL(/#pristjek$/);
+    await expect(page.locator("#mobile-menu")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Hvad vil du tjekke?" })).toBeInViewport();
+  });
+
+  test("the primary CTA reaches the funnel from a product page", async ({ page, isMobile }) => {
+    await page.goto("/privat/bilforsikring");
+    await acceptCookies(page);
     if (isMobile) await page.getByRole("button", { name: "Åbn menu" }).click();
     const scope = isMobile ? page.locator("#mobile-menu") : page.getByRole("banner");
     await scope.getByRole("link", { name: /^Book (gratis )?gennemgang$/ }).click();
@@ -132,11 +143,11 @@ test.describe("navigation", () => {
     // The policy cards have only small text links, so the bar must be there —
     // carrying the segment.
     await page
-      .getByRole("heading", { name: "Indboforsikring" })
+      .getByRole("heading", { name: "Det gennemgår vi" })
       .evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(bar).toBeVisible();
-    await expect(bar.getByRole("link").first()).toHaveAttribute("href", "/forsikringstjek?type=privat");
-    await expect(bar.getByRole("link").first()).toHaveText("Start forsikringstjek");
+    await expect(bar.getByRole("link").first()).toHaveAttribute("href", "#pristjek");
+    await expect(bar.getByRole("link").first()).toHaveText(/Tjek din årspris/);
   });
 
   test("footer product links resolve", async ({ page }) => {

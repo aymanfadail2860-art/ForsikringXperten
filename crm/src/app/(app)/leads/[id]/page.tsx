@@ -254,6 +254,30 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                 ["Ansatte (beregner)", lead.form_answers.employees != null ? String(lead.form_answers.employees) : null],
               ]}
             />
+            {lead.form_answers.calculator_prices || lead.form_answers.calculator_unknown_price ? (
+              <div className="mt-4 rounded-lg border border-dashed border-ink-300 p-3">
+                <p className="text-sm font-bold">Fra pristjekket</p>
+                {Array.isArray(lead.form_answers.calculator_prices) ? (
+                  <ul className="mt-1 space-y-0.5 text-sm tnum">
+                    {(lead.form_answers.calculator_prices as string[]).map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {lead.form_answers.calculator_total_yearly_dkk != null ? (
+                  <p className="mt-1 text-lg font-bold tnum">
+                    {fmtDkk(Number(lead.form_answers.calculator_total_yearly_dkk), true)} pr. år i alt
+                  </p>
+                ) : null}
+                {lead.form_answers.calculator_unknown_price === true ? (
+                  <p className="mt-1 text-sm font-semibold">Kunden kender ikke sin pris – find beløbet sammen i samtalen.</p>
+                ) : null}
+                {typeof lead.form_answers.calculator_scenario === "string" ? (
+                  <p className="mt-1 text-sm text-ink-600">Regneeksempel kunden så: {lead.form_answers.calculator_scenario}</p>
+                ) : null}
+                <p className="mt-1 text-sm text-ink-600">Kundens egne tal fra hjemmesiden – ikke kontrolleret og ikke et tilbud.</p>
+              </div>
+            ) : null}
             {lead.comment ? (
               <blockquote className="mt-3 whitespace-pre-line border-l-4 border-ink-200 pl-3 text-ink-800">{lead.comment}</blockquote>
             ) : null}

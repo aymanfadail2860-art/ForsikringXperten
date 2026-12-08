@@ -91,6 +91,14 @@ export const offerReviewCta = {
  */
 export const FUNNEL_START_LABEL = "Start forsikringstjek";
 
+/**
+ * Pages with the pristjek at the top. Their header button and sticky bar pick
+ * the calculator up where the visitor left it (PristjekCta) instead of
+ * leaving for the forsikringstjek.
+ */
+export const PRISTJEK_PATHS = ["/", "/forside-b", "/privat", "/erhverv"];
+export const hasPristjek = (pathname: string) => PRISTJEK_PATHS.includes(pathname);
+
 export function ctaForPath(pathname: string): { label: string; shortLabel: string; href: string } {
   // On a landing page the destination carries the segment and the label says
   // what happens next; everywhere else it is the original's label.

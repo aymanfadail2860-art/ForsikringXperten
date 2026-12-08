@@ -21,6 +21,9 @@ export const analyticsEvents = [
   "case_viewed",
   "guide_viewed",
   "consent_updated",
+  // Pristjekket: started, result shown (no amounts in the event).
+  "calculator_started",
+  "calculator_completed",
 ] as const;
 
 export type AnalyticsEvent = (typeof analyticsEvents)[number];
@@ -36,6 +39,7 @@ export type CtaLocation =
   | "header"
   | "hero"
   | "hero_starter"
+  | "pristjek_resume"
   | "sticky_mobile"
   | "segment_split"
   | "segment_hero"

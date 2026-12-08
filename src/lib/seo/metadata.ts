@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 
 /**
+ * True on Vercel preview and development deployments. Those are never meant
+ * for search engines, whatever the page says (Vercel also sends an
+ * X-Robots-Tag on previews; this makes the HTML say the same).
+ */
+export const isNonProductionDeploy = Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== "production";
+
+/**
  * Metadata helper. Every page gets a unique title, description and canonical —
  * building it here means a new page cannot silently ship without them.
  */
@@ -40,7 +47,7 @@ export function buildMetadata({
       title,
       description,
     },
-    robots: noIndex
+    robots: noIndex || isNonProductionDeploy
       ? { index: false, follow: false }
       : { index: true, follow: true, "max-image-preview": "large" },
   };

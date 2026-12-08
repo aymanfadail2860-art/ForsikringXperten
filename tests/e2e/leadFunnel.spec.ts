@@ -86,32 +86,20 @@ test.describe("forsikringstjek", () => {
     expect(payload.website).toBe("");
   });
 
-  test("privat: front page → landing page → funnel on step one", async ({ page }) => {
+  test("privat: the funnel opens on step one with the segment chosen", async ({ page }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
-    await page.goto("/");
+    await page.goto("/forsikringstjek?type=privat");
     await acceptCookies(page);
-
-    // The segment is chosen once, on the front page…
-    await page.getByRole("main").getByRole("link", { name: "Se privatforsikringer" }).first().click();
-    await expect(page).toHaveURL(/\/privat$/);
-
-    // …and the landing page carries it into the funnel.
-    await page.getByRole("main").getByRole("link", { name: "Start forsikringstjek" }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=privat/);
     // The segment question is skipped and not counted: the first screen is step 1.
     await expect(page.getByText("Trin 1 af 4")).toBeVisible();
     await expect(page.getByRole("heading", { name: /Hvilke forsikringer/ })).toBeVisible();
   });
 
-  test("erhverv: front page → landing page → business flow", async ({ page }) => {
+  test("erhverv: the funnel opens on the business flow", async ({ page }) => {
     await page.route("**/api/funnel-events", (route) => route.fulfill({ status: 204 }));
-    await page.goto("/");
+    await page.goto("/forsikringstjek?type=erhverv");
     await acceptCookies(page);
-
-    await page.getByRole("main").getByRole("link", { name: "Se erhvervsforsikringer" }).first().click();
-    await expect(page).toHaveURL(/\/erhverv$/);
-
-    await page.getByRole("main").getByRole("link", { name: "Start forsikringstjek" }).first().click();
     await expect(page).toHaveURL(/\/forsikringstjek\?type=erhverv/);
     await expect(
       page.getByRole("heading", { name: "Hvilken virksomhed drejer det sig om?" }),

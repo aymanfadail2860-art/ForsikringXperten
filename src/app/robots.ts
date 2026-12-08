@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { isNonProductionDeploy } from "@/lib/seo/metadata";
 
 /**
  * robots.txt
@@ -9,6 +10,8 @@ import { siteConfig } from "@/config/site";
  * only produces a thin result that competes with the pages meant to rank.
  */
 export default function robots(): MetadataRoute.Robots {
+  // A preview deployment is kept out of search entirely.
+  if (isNonProductionDeploy) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [
       {

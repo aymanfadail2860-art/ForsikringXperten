@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ctaForPath } from "@/config/cta";
+import { ctaForPath, hasPristjek } from "@/config/cta";
+import { PristjekCta } from "@/components/pristjek/PristjekCta";
 import { originalContact } from "@/content/pageCopy";
 import { useConsent } from "@/lib/analytics/useConsent";
 import { trackCtaClick } from "@/lib/analytics/track";
@@ -65,7 +66,9 @@ export function StickyMobileCta() {
 
   useEffect(() => {
     // Own green buttons, and forms the visitor may be filling in.
-    const targets = document.querySelectorAll("[data-cta-primary], [data-sticky-yield]");
+    const targets = document.querySelectorAll(
+      "[data-cta-primary], [data-sticky-yield]",
+    );
     if (targets.length === 0) return;
     const onScreen = new Set<Element>();
     const observer = new IntersectionObserver(
@@ -104,14 +107,25 @@ export function StickyMobileCta() {
           : "translate-y-0 opacity-100"
       }`}
     >
-      <Link
-        href={cta.href}
-        tabIndex={yielding ? -1 : undefined}
-        onClick={() => trackCtaClick("sticky_mobile", cta.shortLabel, cta.href)}
-        className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent-600 px-5 text-body font-bold text-navy shadow-[0_10px_24px_-10px_rgb(58_172_62/0.7)]"
-      >
-        {cta.shortLabel}
-      </Link>
+      {hasPristjek(pathname) ? (
+        <PristjekCta
+          location="sticky_mobile"
+          yieldSticky={false}
+          tabIndex={yielding ? -1 : undefined}
+          className="h-12 flex-1 px-5 shadow-[0_10px_24px_-10px_rgb(58_172_62/0.7)]"
+        />
+      ) : (
+        <Link
+          href={cta.href}
+          tabIndex={yielding ? -1 : undefined}
+          onClick={() =>
+            trackCtaClick("sticky_mobile", cta.shortLabel, cta.href)
+          }
+          className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent-600 px-5 text-body font-bold text-navy shadow-[0_10px_24px_-10px_rgb(58_172_62/0.7)]"
+        >
+          {cta.shortLabel}
+        </Link>
+      )}
       {/* The original's round call button, with the original's number (see
           docs/copy/arbejdsudkast.md — the number awaits confirmation). */}
       {originalContact.tel ? (
@@ -122,8 +136,18 @@ export function StickyMobileCta() {
           className="grid size-12 shrink-0 place-items-center rounded-full border border-ink-100 bg-surface text-ink-900"
         >
           <span className="sr-only">Ring til os</span>
-          <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" className="size-[18px]">
-            <path d="M6.2 2.5 4 2.6a1.6 1.6 0 0 0-1.5 1.7c.4 6 5.2 10.8 11.2 11.2a1.6 1.6 0 0 0 1.7-1.5l.1-2.2-3.2-1.2-1.6 1.6a8.6 8.6 0 0 1-4-4l1.6-1.6L7.4 2.5H6.2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 18 18"
+            fill="none"
+            className="size-[18px]"
+          >
+            <path
+              d="M6.2 2.5 4 2.6a1.6 1.6 0 0 0-1.5 1.7c.4 6 5.2 10.8 11.2 11.2a1.6 1.6 0 0 0 1.7-1.5l.1-2.2-3.2-1.2-1.6 1.6a8.6 8.6 0 0 1-4-4l1.6-1.6L7.4 2.5H6.2Z"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
           </svg>
         </a>
       ) : null}

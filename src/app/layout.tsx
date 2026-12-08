@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { isNonProductionDeploy } from "@/lib/seo/metadata";
 import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     siteName: siteConfig.siteName,
   },
-  robots: { index: true, follow: true },
+  robots: isNonProductionDeploy ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

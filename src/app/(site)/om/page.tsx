@@ -13,9 +13,9 @@ import {
 } from "@/config/site";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Om Forsikringxperten",
+  title: "Om ForsikringsXperten",
   description:
-    "Hvem står bag Forsikringxperten, hvordan foregår en gennemgang, og hvad kan du forvente? Læs om vores tilgang til forsikringsrådgivning.",
+    "Hvem står bag ForsikringsXperten, hvordan foregår en gennemgang, og hvad kan du forvente? Læs om vores tilgang til forsikringsrådgivning.",
   path: "/om",
 });
 
@@ -74,7 +74,7 @@ export default function AboutPage() {
             ]}
           />
           <div className="mt-6 max-w-2xl">
-            <h1 className="text-h1">Om Forsikringxperten</h1>
+            <h1 className="text-h1">Om ForsikringsXperten</h1>
             <p className="mt-4 text-body-lg text-ink-600">
               Vi hjælper private og virksomheder med at få overblik over deres
               forsikringer — og med at finde ud af, om dækning og pris stadig passer til
@@ -103,7 +103,7 @@ export default function AboutPage() {
                 summer, der er sat for lavt, og tilvalg, man betaler for to steder.
               </p>
               <p>
-                Forsikringxperten findes for at gøre den gennemgang nem at komme i gang med
+                ForsikringsXperten findes for at gøre den gennemgang nem at komme i gang med
                 — uden at man skal sætte sig ind i policesprog først.
               </p>
             </div>
@@ -142,7 +142,7 @@ export default function AboutPage() {
               <p className="text-body-lg text-ink-700">{businessModelText}</p>
             ) : (
               <Alert tone="warning" title="Denne oplysning mangler stadig">
-                Beskrivelsen af, hvilke forsikringsselskaber Forsikringxperten samarbejder
+                Beskrivelsen af, hvilke forsikringsselskaber ForsikringsXperten samarbejder
                 med, og hvordan vi honoreres, skal udfyldes i{" "}
                 <code className="rounded bg-ink-100 px-1 py-0.5 text-caption">
                   src/config/site.ts

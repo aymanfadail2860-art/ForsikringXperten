@@ -14,9 +14,9 @@ export const mainNav: NavItem[] = [
   // page; "Blog" is the guides.
   { label: "Privat", href: "/privat" },
   { label: "Erhverv", href: "/erhverv" },
-  { label: "Beregn besparelse", href: "/#beregner" },
-  { label: "Kundehistorier", href: "/#kundehistorier" },
-  { label: "Blog", href: "/guides" },
+  { label: "Pristjek", href: "/#pristjek" },
+  { label: "Brancher", href: "/brancher" },
+  { label: "Guides", href: "/guides" },
   { label: "Om os", href: "/om" },
 ];
 
@@ -24,12 +24,10 @@ export const mainNav: NavItem[] = [
 export const footerPages: NavLink[] = [
   { label: "Privatforsikringer", href: "/privat" },
   { label: "Erhvervsforsikringer", href: "/erhverv" },
-  { label: "Beregn besparelse", href: "/#beregner" },
-  { label: "Kundehistorier", href: "/#kundehistorier" },
+  { label: "Pristjek", href: "/#pristjek" },
   { label: "FAQ", href: "/kontakt#faq" },
   { label: "Guides", href: "/guides" },
-  { label: "Blog", href: "/guides" },
-  { label: "Om Forsikringxperten", href: "/om" },
+  { label: "Om ForsikringsXperten", href: "/om" },
   { label: "Kontakt", href: "/kontakt" },
   { label: "Book møde", href: "/book" },
 ];

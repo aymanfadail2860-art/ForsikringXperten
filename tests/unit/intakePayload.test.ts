@@ -38,7 +38,17 @@ const callback = callbackLeadSchema.parse({
   email: "Test@Example.com",
   company: "Test ApS",
   consent: true,
-  calculator: { products: ["ansvar", "cyber"], revenueMio: 5, employees: 8, provider: "Tryg" },
+  calculator: {
+    products: ["ansvar", "flaade"],
+    prices: [
+      { product: "ansvar", amount: 900, period: "md" },
+      { product: "flaade", amount: 24000, period: "aar" },
+    ],
+    totalYearly: 34800,
+    scenarioPct: 10,
+    employees: 8,
+    provider: "Tryg",
+  },
   submissionId: "3f1c2a8e-1b2c-4d5e-8f90-1a2b3c4d5e6f",
   attribution: { utm_source: "facebook", utm_campaign: "erhverv-nov", fbclid: "fb.1" },
 });
@@ -57,11 +67,15 @@ describe("intake payload", () => {
     expect(p.company_name).toBe("Test ApS");
   });
 
-  it("stores the calculator's figure as an estimate, separately from the customer's answers", () => {
+  it("stores the pristjek's own numbers – the customer's prices, never an invented estimate", () => {
     const p = buildCallbackPayload(callback, meta);
-    expect(p.calculator_estimate).toMatchObject({ per: "år" });
-    expect(Number(p.calculator_estimate!.low_dkk)).toBeGreaterThan(0);
-    expect(p.form_answers).toMatchObject({ calculator_products: ["Erhvervsansvar", "Cyber"], employees: 8 });
+    expect(p.calculator_estimate).toBeNull();
+    expect(p.form_answers).toMatchObject({
+      calculator_products: ["Erhvervsansvar", "Firmabiler"],
+      calculator_total_yearly_dkk: 34800,
+      calculator_unknown_price: false,
+    });
+    expect(String((p.form_answers as Record<string, unknown>).calculator_scenario)).toContain("3.480 kr.");
   });
 
   it("never contains internal CRM fields", () => {

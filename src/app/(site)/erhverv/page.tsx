@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { ErhvervPage } from "@/components/marketing/SegmentPages";
-import { erhvervCopy } from "@/content/pageCopy";
+import { erhvervSideCopy } from "@/content/sider";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
-  title: erhvervCopy.meta.title,
-  description: erhvervCopy.meta.description,
+  title: erhvervSideCopy.meta.title,
+  description: erhvervSideCopy.meta.description,
   path: "/erhverv",
   absoluteTitle: true,
 });

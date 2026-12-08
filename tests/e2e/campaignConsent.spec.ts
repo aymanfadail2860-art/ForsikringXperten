@@ -50,10 +50,10 @@ async function sendCallback(page: Page) {
   const consent = form.getByRole("checkbox");
   await center(consent);
   await consent.check();
-  const send = form.getByRole("button", { name: "Kontakt mig om erhverv" });
+  const send = form.getByRole("button", { name: "Ring mig op" });
   await center(send);
   await send.click();
-  await expect(page.getByText("Tak for din henvendelse")).toBeVisible();
+  await expect(page.getByText(/vi har modtaget din henvendelse/).first()).toBeVisible();
 }
 
 const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "fbclid", "referrer"];

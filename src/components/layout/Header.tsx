@@ -7,7 +7,8 @@ import { Logo } from "./Logo";
 import { PrimaryCta } from "@/components/ui/CtaLink";
 import { Container } from "@/components/ui/Layout";
 import { mainNav } from "@/config/navigation";
-import { ctaForPath } from "@/config/cta";
+import { ctaForPath, hasPristjek } from "@/config/cta";
+import { PristjekCta } from "@/components/pristjek/PristjekCta";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -46,7 +47,8 @@ export function Header() {
     };
   }, [mobileOpen]);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <>
@@ -77,13 +79,21 @@ export function Header() {
             </nav>
 
             <div className="hidden lg:block">
-              <PrimaryCta
-                location="header"
-                size="md"
-                label={cta.shortLabel}
-                href={cta.href}
-                className="h-11 px-5 text-[0.9375rem]"
-              />
+              {hasPristjek(pathname) ? (
+                <PristjekCta
+                  location="header"
+                  yieldSticky={false}
+                  className="h-11 px-5 text-[0.9375rem] shadow-none"
+                />
+              ) : (
+                <PrimaryCta
+                  location="header"
+                  size="md"
+                  label={cta.shortLabel}
+                  href={cta.href}
+                  className="h-11 px-5 text-[0.9375rem]"
+                />
+              )}
             </div>
 
             <button
@@ -93,14 +103,38 @@ export function Header() {
               aria-controls="mobile-menu"
               className="grid size-11 place-items-center rounded-full border border-ink-100 bg-surface text-ink-900 shadow-sm lg:hidden"
             >
-              <span className="sr-only">{mobileOpen ? "Luk menu" : "Åbn menu"}</span>
+              <span className="sr-only">
+                {mobileOpen ? "Luk menu" : "Åbn menu"}
+              </span>
               {mobileOpen ? (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <path d="m4 4 10 10M14 4 4 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m4 4 10 10M14 4 4 14"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
                 </svg>
               ) : (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 5h12M3 9h12M3 13h12"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
                 </svg>
               )}
             </button>
@@ -134,8 +168,21 @@ export function Header() {
                 ))}
               </ul>
             </nav>
-            <div className="mt-3">
-              <PrimaryCta location="header" fullWidth label={cta.label} href={cta.href} />
+            <div className="mt-3" onClickCapture={() => setMobileOpen(false)}>
+              {hasPristjek(pathname) ? (
+                <PristjekCta
+                  location="header"
+                  yieldSticky={false}
+                  className="w-full"
+                />
+              ) : (
+                <PrimaryCta
+                  location="header"
+                  fullWidth
+                  label={cta.label}
+                  href={cta.href}
+                />
+              )}
             </div>
           </Container>
         </div>

@@ -3,7 +3,8 @@ import { getIntakeClient } from "@/lib/supabase/public";
 import type { LeadInput, AttributionInput, CallbackLeadInput } from "@/lib/validation/lead";
 import { splitName } from "@/lib/validation/lead";
 import { scoreLead, scoreCallbackLead } from "@/lib/scoring/leadScore";
-import { calculatorCopy, estimateSavings, leadFormCopy } from "@/content/pageCopy";
+import { leadFormCopy } from "@/content/pageCopy";
+import { kr, productLabel, scenario as priceScenario, yearly } from "@/content/pristjek";
 import { logger } from "@/lib/observability/logger";
 import { LEAD_CONSENT_SHORT } from "@/components/funnel/consentText";
 
@@ -116,26 +117,32 @@ export function buildCallbackPayload(lead: CallbackLeadInput, meta: RequestMeta)
   const scoring = scoreCallbackLead(lead);
   const { firstName, lastName } = splitName(lead.name);
 
-  let calculatorEstimate: Record<string, unknown> | null = null;
+  // Pristjek: the customer's own amounts and the scenario they looked at.
+  // No savings estimate is computed or stored — there is no documented
+  // basis for one (see src/content/pristjek.ts).
   const answers: Record<string, unknown> = {};
   if (lead.calculator) {
     const segment = lead.leadType;
-    const labels = calculatorCopy.products[segment]
-      .filter((p) => lead.calculator!.products.includes(p.id))
-      .map((p) => p.label);
-    const est = estimateSavings(
-      segment,
-      lead.calculator.products,
-      lead.calculator.revenueMio ?? 0,
-      lead.calculator.employees ?? 0,
-    );
-    calculatorEstimate = { low_dkk: est.low, high_dkk: est.high, per: "år" };
-    answers.calculator_products = labels;
-    if (segment === "erhverv") {
-      answers.revenue_mio_dkk = lead.calculator.revenueMio ?? null;
-      answers.employees = lead.calculator.employees ?? null;
+    const calc = lead.calculator;
+    answers.calculator_products = calc.products.map((id) => productLabel(segment, id));
+    if (calc.prices?.length) {
+      answers.calculator_prices = calc.prices.map(
+        (p) =>
+          `${productLabel(segment, p.product)}: ${kr(p.amount)} ${p.period === "md" ? `pr. md. (${kr(yearly(p.amount, "md"))} pr. år)` : "pr. år"}`,
+      );
+      const total = calc.prices.reduce((a, p) => a + yearly(p.amount, p.period), 0);
+      answers.calculator_total_yearly_dkk = total;
+      if (calc.scenarioPct) {
+        answers.calculator_scenario = `${calc.scenarioPct} % lavere = ${kr(priceScenario(total, calc.scenarioPct).lowerYearly)} mindre om året (regneeksempel kunden så)`;
+      }
+    }
+    answers.calculator_unknown_price = Boolean(calc.unknownPrice) || !calc.prices?.length;
+    if (segment === "erhverv" && calc.revenueMio != null) {
+      answers.revenue_mio_dkk = calc.revenueMio;
+      answers.employees = calc.employees ?? null;
     }
   }
+  const calculatorEstimate = null;
 
   return {
     submission_id: lead.submissionId,

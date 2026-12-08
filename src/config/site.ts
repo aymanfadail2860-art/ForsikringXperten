@@ -29,7 +29,7 @@ const unverified = <T,>(value: T, note: string): VerifiableValue<T> => ({
 const verified = <T,>(value: T): VerifiableValue<T> => ({ value, verified: true });
 
 export const siteConfig = {
-  siteName: "Forsikringxperten",
+  siteName: "ForsikringsXperten",
   /** Used in <title> templates and structured data. */
   legalName: unverified(
     "Forsikringxperten",

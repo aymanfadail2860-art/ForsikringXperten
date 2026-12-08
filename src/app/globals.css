@@ -254,6 +254,11 @@
       0 28px 60px -20px rgb(16 40 77 / 0.28);
   }
 
+  /* Tabular figures: amounts line up and do not jump while they change. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
   .shadow-cta {
     box-shadow: 0 12px 28px -10px rgb(58 172 62 / 0.55);
   }

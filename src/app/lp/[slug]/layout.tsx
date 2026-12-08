@@ -41,7 +41,7 @@ export default function LandingLayout({
         <Container>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-small text-ink-500">
-              © {new Date().getFullYear()} Forsikringxperten
+              © {new Date().getFullYear()} ForsikringsXperten
             </p>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {legalNav.map((link) => (

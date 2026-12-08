@@ -6,7 +6,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildMetadata({
   title: "Cookiepolitik",
   description:
-    "Hvilke cookies bruger Forsikringxperten, hvad bruges de til, og hvordan ændrer du dit samtykke?",
+    "Hvilke cookies bruger ForsikringsXperten, hvad bruges de til, og hvordan ændrer du dit samtykke?",
   path: "/cookiepolitik",
 });
 

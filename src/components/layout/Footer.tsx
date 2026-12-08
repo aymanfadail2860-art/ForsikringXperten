@@ -30,18 +30,22 @@ export function Footer() {
           <Logo variant="stacked" />
           <p className="mt-4 max-w-md text-small text-ink-500">{originalContact.footerDescription}</p>
           <div className="mt-6 flex flex-col gap-2 text-small">
-            <a
-              href={`tel:${originalContact.tel}`}
-              className="inline-flex items-center gap-2 font-medium hover:text-accent-700"
-            >
-              <Phone className="size-4" /> {originalContact.phone}
-            </a>
-            <a
-              href={`mailto:${originalContact.email}`}
-              className="inline-flex items-center gap-2 font-medium hover:text-accent-700"
-            >
-              <Mail className="size-4" /> {originalContact.email}
-            </a>
+            {/* Phone and e-mail appear only once they are confirmed (see
+                originalContact); until then the way in is the callback form. */}
+            {originalContact.tel ? (
+              <a href={`tel:${originalContact.tel}`} className="inline-flex items-center gap-2 font-medium hover:text-accent-700">
+                <Phone className="size-4" /> {originalContact.phone}
+              </a>
+            ) : (
+              <Link href="/#ring-op" className="inline-flex items-center gap-2 font-medium hover:text-accent-700">
+                <Phone className="size-4" /> Bliv ringet op af en rådgiver
+              </Link>
+            )}
+            {originalContact.email ? (
+              <a href={`mailto:${originalContact.email}`} className="inline-flex items-center gap-2 font-medium hover:text-accent-700">
+                <Mail className="size-4" /> {originalContact.email}
+              </a>
+            ) : null}
           </div>
         </div>
 

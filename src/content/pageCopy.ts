@@ -34,47 +34,56 @@ export const CALCULATOR_PRIVAT_HREF = "/?segment=privat#beregner";
 
 /** Contact details as they appear in the original's footer and mobile bar. */
 export const originalContact = {
-  phone: "+45 70 12 34 56",
-  tel: "+4570123456",
-  email: "kontakt@forsikringxperten.dk",
+  // 2026-12-08: the original's +45 70 12 34 56 and kontakt@forsikringxperten.dk
+  // are placeholders (no confirmed number; the domain is not registered), and
+  // CVR 00000000 is not a CVR. They are no longer shown; the footer and the
+  // sticky bar lead to the callback form instead. Fill in from
+  // docs/udfyldningsliste.md before public traffic.
+  phone: "",
+  tel: "",
+  email: "",
   footerDescription:
-    "Vi sammenligner dine forsikringer, forhandler på dine vegne og finder den rigtige dækning til den rigtige pris. Gratis, uforpligtende og uden binding.",
-  copyright: "Forsikringxperten. Forsikringsformidling. CVR 00000000.",
+    "Vi gennemgår dine forsikringer med dig – pris, selvrisiko og dækning – og undersøger, om du kan få den dækning, du har brug for, til en lavere pris. Ingen binding.",
+  copyright: "ForsikringsXperten · Forsikringsformidling",
 };
 
 /** The footer's "Tryghed" column, and the trust checklist on the front page. */
 export const trustList = [
-  "100 % gratis gennemgang",
+  // 2026-12-08: only what holds without documentation. "100 % gratis",
+  // "Certificeret", "GDPR-sikker" and "Svar inden for 24 timer" are removed
+  // until documented (see docs/copy/fjernet-indhold.md).
   "Ingen binding",
-  "Certificeret forsikringsrådgiver",
-  "GDPR-sikker databehandling",
-  "SSL-krypteret",
-  "Svar inden for 24 timer",
+  "Du bestemmer selv, om du vil ændre noget",
+  "Vi ringer kun om din henvendelse",
+  "Krypteret forbindelse (HTTPS)",
 ];
 
 export const ctaBandDefaults = {
-  title: "Klar til at se, hvad du kan spare?",
-  subtitle: "Gratis gennemgang. Ingen binding. Tager kun 2 minutter at komme i gang.",
+  title: "Vil du have dine forsikringer gennemgået?",
+  subtitle: "En rådgiver gennemgår pris, selvrisiko og dækning med dig. Ingen binding.",
   primary: "Book gratis gennemgang",
   secondary: "Bliv ringet op",
-  checks: ["100 % gratis og uforpligtende", "Svar inden for 24 timer"],
+  checks: ["Uforpligtende", "Du bestemmer selv, om du vil ændre noget"],
 };
 
 export const leadFormCopy = {
   heading: "Bliv ringet op",
   cta: "Ring mig op",
-  lead: "Udfyld på 30 sekunder – vi ringer dig op og gennemgår dine forsikringer gratis.",
+  // Rewritten 2026-12-08 (owner's mandate for the night's work): says what
+  // happens, no unconfirmed "gratis", time or certification promises.
+  lead: "Skriv, hvordan vi fanger dig. En rådgiver ringer og gennemgår pris, selvrisiko og dækning med dig.",
+  phoneHint: "En rådgiver ringer dig op om din henvendelse – ikke om andet.",
   consent:
-    "Jeg accepterer, at Forsikringxperten må kontakte mig og behandle mine oplysninger i henhold til GDPR. Data videregives aldrig uden samtykke.",
-  footnote: "100 % gratis · Ingen binding · Ingen salgspres",
-  thanksTitle: "Tak for din henvendelse",
+    "Jeg accepterer, at ForsikringsXperten må kontakte mig om min henvendelse og behandle mine oplysninger efter privatlivspolitikken.",
+  footnote: "Ingen binding. Du bestemmer selv, om du vil ændre noget.",
+  thanksTitle: "Tak – vi har modtaget din henvendelse",
   thanksBody:
-    "En certificeret rådgiver kontakter dig inden for 24 timer på hverdage. Du er ikke bundet til noget.",
+    "En rådgiver ringer dig op på det nummer, du har skrevet, og gennemgår pris, selvrisiko og dækning med dig. Du er ikke bundet til noget.",
   errors: {
     name: "Skriv dit navn",
     phone: "Skriv et gyldigt telefonnummer",
     email: "Skriv en gyldig e-mail",
-    consent: "Du skal acceptere behandling af data",
+    consent: "Sæt flueben, så vi må ringe dig op om din henvendelse",
   },
 };
 
