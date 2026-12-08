@@ -32,8 +32,11 @@ export function PristjekHero({
   /** A quieter alternative under the story, e.g. a link to the callback form. */
   secondary?: ReactNode;
 }) {
+  // overflow-anchor: none — the pristjek changes height between steps, and
+  // the browser's scroll anchoring would otherwise push the page down by that
+  // much, hiding the new step's number under the header.
   return (
-    <section className="bg-hero-glow relative">
+    <section className="bg-hero-glow relative [overflow-anchor:none]">
       <div className="mx-auto grid w-full max-w-[76rem] gap-x-14 gap-y-5 px-4 pb-14 pt-5 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:pb-16 lg:pt-16">
         <div className="lg:col-start-1 lg:row-start-1">
           {eyebrow ? <p className="text-caption font-bold uppercase tracking-[0.08em] text-accent-700">{eyebrow}</p> : null}

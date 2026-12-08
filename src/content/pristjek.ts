@@ -110,8 +110,10 @@ export const pristjekCopy = {
     scenarioLead: "Hvad ville en lavere pris betyde?",
     scenarioLine: (pct: number) => `Hvis prisen var ${pct} % lavere:`,
     scenarioPer: (yearly: string, monthly: string) => `${yearly} mindre om året – ${monthly} om måneden`,
-    scenarioNote:
-      "Et regnestykke på dit eget beløb – ikke et tilbud. Om du kan få en lavere pris, afhænger af den dækning og selvrisiko, du har brug for.",
+    scenarioNote: {
+      privat: "Et regnestykke på dit eget beløb – ikke et tilbud. Om du kan få en lavere pris, afhænger af den dækning og selvrisiko, du har brug for.",
+      erhverv: "Et regnestykke på jeres eget beløb – ikke et tilbud. Om I kan få en lavere pris, afhænger af den dækning og selvrisiko, I har brug for.",
+    },
     howTitle: "Sådan er tallet regnet",
     howMonthly: (label: string, amount: string, y: string) => `${label}: ${amount} pr. md. × 12 = ${y}`,
     howYearly: (label: string, amount: string) => `${label}: ${amount} pr. år`,

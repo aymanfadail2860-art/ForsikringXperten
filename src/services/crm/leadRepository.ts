@@ -133,7 +133,7 @@ export function buildCallbackPayload(lead: CallbackLeadInput, meta: RequestMeta)
       const total = calc.prices.reduce((a, p) => a + yearly(p.amount, p.period), 0);
       answers.calculator_total_yearly_dkk = total;
       if (calc.scenarioPct) {
-        answers.calculator_scenario = `${calc.scenarioPct} % lavere = ${kr(priceScenario(total, calc.scenarioPct).lowerYearly)} mindre om året (regneeksempel kunden så)`;
+        answers.calculator_scenario = `${calc.scenarioPct} % lavere = ${kr(priceScenario(total, calc.scenarioPct).lowerYearly)} mindre om året`;
       }
     }
     answers.calculator_unknown_price = Boolean(calc.unknownPrice) || !calc.prices?.length;

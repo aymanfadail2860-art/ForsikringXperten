@@ -173,3 +173,11 @@ Annoncelinks, når domænet kendes:
 https://<domæne>/erhverv?utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-erhverv&utm_content=test
 https://<domæne>/privat?utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-privat&utm_content=test
 ```
+
+Opdateret 2026-12-08: bilannoncen (P1, "Betaler du for meget for din bilforsikring?") linker direkte til pristjekket med bil valgt. Siden åbner på bilbeløbet med overskriften "Hvad betaler du for din bilforsikring om året?"; canonical forbliver /privat.
+
+```text
+https://<domæne>/privat?forsikring=bil&utm_source=facebook&utm_medium=paid_social&utm_campaign=lanceringstest-p1-bil&utm_content=test
+```
+
+Bemærk: Knapperne på /, /privat og /erhverv hedder nu "Tjek din årspris" og åbner pristjekket øverst på siden. Testtrinnene ovenfor, der nævner "Start forsikringstjek", gælder nu pristjekkets "Få en rådgiver til at gennemgå min pris" eller "Bliv ringet op"-formularen. Forsikringstjekket (/forsikringstjek) bruges fortsat fra produktsiderne.

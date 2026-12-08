@@ -96,6 +96,8 @@ export function Pristjek({
   const segment: Segment | null = pageSegment ?? s.segment;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const lastStep = useRef<Step | null>(null);
+  const syncing = useRef(false);
+  const mountedAt = useRef(0);
   const uid = useId();
 
   // Line the shared answers up with this page once, after hydration: a
@@ -138,14 +140,40 @@ export function Pristjek({
     } else if (pageSegment && cur.step === "segment") {
       setPristjek({ step: "products" }, sync);
     }
+    syncing.current = getPristjek().step !== cur.step;
+    mountedAt.current = performance.now();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // When the visitor moves between steps, move focus to the new question so
   // keyboard and screen-reader users land where the content changed.
   useEffect(() => {
-    if (lastStep.current && lastStep.current !== s.step)
-      headingRef.current?.focus({ preventScroll: false });
+    if (syncing.current || performance.now() - mountedAt.current < 800) {
+      // The page lined the answers up on load (or restored them after a
+      // reload): no scroll, no focus theft. Only the visitor moves the page.
+      syncing.current = false;
+    } else if (lastStep.current && lastStep.current !== s.step) {
+      // Bring the card's top up under the header, so the new step and its
+      // button fit on a phone screen (the result's button used to sit just
+      // below the fold), then move focus there without a second jump.
+      const card = document.getElementById("pristjek");
+      const top = card?.getBoundingClientRect().top ?? 0;
+      const headerBottom =
+        document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const want = headerBottom + 12;
+      if (card && Math.abs(top - want) > 24 && (top < 0 || top > want)) {
+        // Explicit arithmetic rather than scrollIntoView: Chromium overshot
+        // by ~180 px with scroll-margin on this layout.
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        window.scrollTo({
+          top: window.scrollY + top - want,
+          behavior: reduce ? "auto" : "smooth",
+        });
+      }
+      headingRef.current?.focus({ preventScroll: true });
+    }
     lastStep.current = s.step;
   }, [s.step]);
 
@@ -813,16 +841,42 @@ function Result({
         </p>
         <p
           aria-live="polite"
-          className="text-[1.25rem] font-extrabold text-accent-700 tnum"
+          className="text-[1.0625rem] font-bold text-accent-800 tnum"
         >
           {c.result.scenarioPer(kr(sc.lowerYearly), kr(sc.lowerMonthly))}
         </p>
         <p className="mt-2 text-caption text-ink-600">
-          {c.result.scenarioNote}
+          {c.result.scenarioNote[segment]}
         </p>
       </div>
 
-      <details className="mt-3 rounded-xl border border-ink-100 px-4 py-3 text-small">
+      {/* The next action sits right under the number (second-round fix:
+          on a phone it used to be two screens further down). */}
+      <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => setPristjek({ step: "contact" })}
+          className={primaryBtn}
+        >
+          {c.result.cta} <ArrowRight className="size-4" />
+        </button>
+      </div>
+
+      <div className="mt-5">
+        <p className="text-small font-bold text-navy">
+          {c.result.advisorTitle}
+        </p>
+        <ul className="mt-2 space-y-1.5 text-small text-ink-700">
+          {c.result.advisor[segment].map((a) => (
+            <li key={a} className="flex gap-2">
+              <CircleCheck className="mt-0.5 size-4 shrink-0 text-accent-700" />{" "}
+              {a}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <details className="mt-4 rounded-xl border border-ink-100 px-4 py-3 text-small">
         <summary className="cursor-pointer font-semibold text-navy">
           {c.result.howTitle}
         </summary>
@@ -849,28 +903,7 @@ function Result({
         <PriceLines lines={lines} uid={`${uid}-r`} compact />
       </details>
 
-      <div className="mt-4">
-        <p className="text-small font-bold text-navy">
-          {c.result.advisorTitle}
-        </p>
-        <ul className="mt-2 space-y-1.5 text-small text-ink-700">
-          {c.result.advisor[segment].map((a) => (
-            <li key={a} className="flex gap-2">
-              <CircleCheck className="mt-0.5 size-4 shrink-0 text-accent-700" />{" "}
-              {a}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <button
-          type="button"
-          onClick={() => setPristjek({ step: "contact" })}
-          className={primaryBtn}
-        >
-          {c.result.cta} <ArrowRight className="size-4" />
-        </button>
+      <div className="mt-3">
         <button
           type="button"
           onClick={() => setPristjek({ step: "prices" })}
